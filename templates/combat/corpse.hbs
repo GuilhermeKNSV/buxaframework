@@ -3,7 +3,7 @@
   {{#if items.length}}
   <div class="bxf-corpse__grid">
     {{#each items}}
-    <button type="button" class="bxf-corpse__item" data-receipt="{{receipt}}" style="--c: {{color}}" aria-label="{{label}}"{{#if busy}} disabled{{/if}}><img src="{{img}}" alt="" draggable="false">{{#if qty}}<i>×{{qty}}</i>{{/if}}</button>
+    <button type="button" class="bxf-corpse__item" data-receipt="{{receipt}}" style="--c: {{color}}" aria-label="{{label}}"{{#if busy}} disabled{{/if}}><bxf-material mode="tile" r="{{color}}"></bxf-material><img src="{{img}}" alt="" draggable="false">{{#if qty}}<i>×{{qty}}</i>{{/if}}</button>
     {{/each}}
   </div>
   <p class="bxf-corpse__foot">{{hint}}</p>

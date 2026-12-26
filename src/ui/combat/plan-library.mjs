@@ -4,6 +4,7 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { buildPlanLibrary } from "./plan-library-context.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The Plan side of the combat pane (board 52 B, owner 2026-11-14): tabs, folders and plans; click a plan to open the
@@ -15,7 +16,6 @@ export function createPlanLibrary({ env, plans, start, openPlanner, redraw }) {
   const F = (k, d) => env.game.i18n.format(k, d);
   const id = () => env.foundry.utils.randomID();
   const ui = { tab: MAIN_TAB, query: "", open: new Set() };
-  const esc = (s) => env.foundry.utils.escapeHTML(String(s ?? ""));
 
   const actor = (actorId) => {
     const a = env.game.actors.get(actorId);
@@ -57,7 +57,7 @@ export function createPlanLibrary({ env, plans, start, openPlanner, redraw }) {
     if (k === "dup") await run({ type: "duplicatePlan", from: planId, id: id(), name: F("BUXA.Plan.CopyName", { name: p.name }) });
     if (k === "move") return moveMenu(p, anchor);
     if (k === "delete") {
-      const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Plan.Delete") }, content: `<p>${F("BUXA.Plan.DeleteAsk", { name: esc(p.name) })}</p>` });
+      const ok = await env.foundry.applications.api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.Plan.Delete") }, content: `<p>${F("BUXA.Plan.DeleteAsk", { name: esc(p.name) })}</p>` });
       if (ok) await run({ type: "removePlan", id: planId });
     }
   }

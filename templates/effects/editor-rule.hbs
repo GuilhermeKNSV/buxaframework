@@ -1,0 +1,23 @@
+{{!-- "When … do …" of one rule. Context: a row of rulesView. --}}
+<div class="bxf-fx__when"><select data-path="{{base}}.when.kind" aria-label="{{localize "BUXA.Fx.Rule.WhenCap"}}">{{#each when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+{{#if cats}}<select data-path="{{base}}.when.cat" aria-label="{{localize "BUXA.Cat.Title"}}">{{#each cats}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+{{#if reaches}}{{> bxf-fx-step path=(concat base ".when.n") value=n min=1 max=9999 label=(localize "BUXA.Fx.Rule.Count")}}<select data-path="{{base}}.when.mode" aria-label="{{localize "BUXA.Fx.Rule.Count"}}">{{#each modes}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
+{{#each actions}}
+<div class="bxf-fx__do{{#if err}} is-bad{{/if}}">
+  <b>{{label}}</b>
+  {{#if isRes}}
+  <div class="bxf-seg bxf-seg--sm">{{#each ops}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+  <input type="text" data-path="{{ab}}.amount.value" data-type="{{#if dice}}text{{else}}number{{/if}}" value="{{value}}" class="bxf-fx__dice" aria-label="{{localize "BUXA.Fx.Amount"}}">
+  <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+  <select data-path="{{ab}}.resource" aria-label="{{localize "BUXA.Fx.Resource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  {{#if ../stack}}<label class="bxf-fx__f"><span>{{localize "BUXA.Fx.PerStack"}}</span><select data-path="{{ab}}.scale">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{#if scale.percent}}<label class="bxf-fx__f"><input type="text" class="bxf-num" data-path="{{ab}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span>%</span></label>{{/if}}{{/if}}
+  {{/if}}
+  {{#if isCleanse}}<input type="text" data-path="{{ab}}.tag" value="{{tag}}" maxlength="24" placeholder="{{localize "BUXA.Fx.X.TagPlaceholder"}}" aria-label="{{localize "BUXA.Fx.X.Tag"}}">{{/if}}
+  {{#if isRoll}}<input type="text" data-path="{{ab}}.formula" value="{{formula}}" maxlength="40" class="bxf-fx__dice" aria-label="{{localize "BUXA.Fx.Formula"}}">{{/if}}
+  {{#if isPick}}<button type="button" class="bxf-fx__into" data-fx="pickRuleEffect" data-path="{{ab}}.uuid">{{#if picked}}<img src="{{picked.img}}" alt=""><span>{{picked.name}}</span>{{else}}<i class="fa-solid fa-plus" inert></i><span>{{localize "BUXA.Fx.Rule.Pick"}}</span>{{/if}}</button>{{#if give}}{{> bxf-fx-step path=(concat ab ".count") value=count min=1 max=9999 label=(localize "BUXA.Fx.IntoCount")}}{{/if}}{{/if}}
+  {{#if isTake}}{{> bxf-fx-step path=(concat ab ".n") value=n min=0 max=9999 label=(localize "BUXA.Fx.Rule.Count")}}<span class="bxf-fx__note">{{localize "BUXA.Fx.Life.ZeroAll"}}</span>{{/if}}
+  <button type="button" class="bxf-fx__x" data-fx="removeAction" data-index="{{../i}}" data-action="{{j}}" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+  {{#if err}}<span class="bxf-field-error">{{err}}</span>{{/if}}
+</div>
+{{/each}}
+<div class="bxf-fx__acts"><select data-add-action="{{i}}" aria-label="{{localize "BUXA.Fx.Life.Do"}}"><option value="">＋ {{localize "BUXA.Fx.Life.Do"}}</option>{{#each add}}<option value="{{kind}}">{{label}}</option>{{/each}}</select></div>

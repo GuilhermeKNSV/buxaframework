@@ -49,7 +49,10 @@ export function setupHiddenRolls({ env, registry }) {
     if (message.author?.id === env.game.user.id) return;
     const sender = html.querySelector(".message-sender")?.outerHTML ?? "";
     html.classList.add("bxf-hidden-roll");
-    html.innerHTML = `<header class="message-header flexrow">${sender}</header><div class="message-content"><p class="bxf-hidden-roll__q">???</p></div>`;
+    html.innerHTML = `<header class="message-header flexrow">${sender}<span class="message-metadata" hidden></span></header><div class="message-content"><p class="bxf-hidden-roll__q">???</p></div>`;
+    // dnd5e draws its own card into .message-content after this hook (dnd5e.mjs, ChatMessageDataModel render), result
+    // and all: the card of a hidden roll takes nothing more. (It also wants .message-metadata for its menu.)
+    Object.defineProperty(html.querySelector(".message-content"), "innerHTML", { get: () => "", set: () => {} });
   });
 
   return {

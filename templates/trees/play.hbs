@@ -1,0 +1,17 @@
+{{!-- A skill tree to play on (board 134): the drawing, what it gives, its plan. Filled by ui/trees/sheet-trees + tree-play.
+     Used by the character sheet, the character's own tree window and the Party Sheet. --}}
+<div class="bxf-tt__play">
+  <div class="bxf-tt__stage" data-tt-stage tabindex="0" aria-label="{{localize "BUXA.TreeSheet.Tab"}}">
+    <div class="bxf-tt__tools">
+      <input type="search" class="bxf-tt__search" data-tt-search placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}">
+      <button type="button" class="bxf-tt__tool is-word" data-tt="can" aria-pressed="false">{{localize "BUXA.TreeSheet.Can"}} <b data-tt-can></b></button>
+      <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="{{localize "BUXA.TreeSheet.ZoomOut"}}"><i class="fa-solid fa-minus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="{{localize "BUXA.TreeSheet.ZoomIn"}}"><i class="fa-solid fa-plus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="{{localize "BUXA.TreeSheet.Start"}}"><i class="fa-solid fa-location-crosshairs" inert></i></button>
+    </div>
+    <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
+  </div>
+  <aside class="bxf-tt__side" data-tt-side></aside>
+</div>
+<footer class="bxf-tt__foot" data-tt-foot></footer>

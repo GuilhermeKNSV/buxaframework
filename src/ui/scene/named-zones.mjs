@@ -1,5 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { readArea, readNamed, NAMED_STYLES } from "../../core/scene/areas.mjs";
+import { esc } from "../../core/html.mjs";
+import { isPicture } from "../../core/summons/summon.mjs";
+import { btn, flip, seg, step } from "../base/kit.mjs";
 
 /**
  * Named zones (board 99): walking into one shows the place's name on the mover's screen, like entering a new area
@@ -8,27 +11,21 @@ import { readArea, readNamed, NAMED_STYLES } from "../../core/scene/areas.mjs";
  * Verified V14: Hooks "moveToken"(document, movement, operation, user), Token#movementAnimationPromise,
  * TokenDocument#regions, foundry.audio.AudioHelper.play.
  */
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const namedOf = (r) => readArea(r?._source?.flags?.[MODULE_ID]?.area)?.named ?? null;
 
-/** The Zones tool box's extra fields for a Named zone. */
+/** A Named zone's own settings (GM drawer, Zones). `data-text` / `data-set` / `data-num` / `data-flip` named.<field> */
 export function namedFields(r, L) {
   const n = namedOf(r) ?? readNamed({});
-  const styles = NAMED_STYLES.map((s) => `<option value="${s}"${s === n.style ? " selected" : ""}>${esc(L(`BUXA.Area.Named.Style.${s}`))}</option>`).join("");
-  return `<input type="text" data-area-named="title" value="${esc(n.title)}" placeholder="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Named.Title"))}">
-<input type="text" data-area-named="subtitle" value="${esc(n.subtitle)}" placeholder="${esc(L("BUXA.Area.Named.Subtitle"))}" aria-label="${esc(L("BUXA.Area.Named.Subtitle"))}">
-<select data-area-named="style" aria-label="${esc(L("BUXA.Area.Named.StyleLabel"))}">${styles}</select>
-<span class="bxf-zonesui__line"><input type="color" data-area-named="color" value="${n.color}" aria-label="${esc(L("BUXA.Area.Named.Color"))}"><input type="number" min="1.5" max="12" step="0.5" data-area-named="seconds" value="${n.seconds}" aria-label="${esc(L("BUXA.Area.Named.Seconds"))}"><span>${esc(L("BUXA.Area.Named.Seconds"))}</span></span>
-<input type="text" data-area-named="sound" value="${esc(n.sound)}" placeholder="${esc(L("BUXA.Area.Named.Sound"))}" aria-label="${esc(L("BUXA.Area.Named.Sound"))}">
-<label class="bxf-zonesui__line"><input type="checkbox" data-area-named="once" ${n.once ? "checked" : ""}> ${esc(L("BUXA.Area.Named.Once"))}</label>`;
+  const text = (field, value, hint) => `<label class="bxf-gmd__field"><span>${esc(L(`BUXA.Area.Named.${hint}`))}</span><input class="bxf-k-in" type="text" data-text="named.${field}" value="${esc(value)}"${field === "title" ? ` placeholder="${esc(r.name)}"` : ""}></label>`;
+  return `${text("title", n.title, "Title")}${text("subtitle", n.subtitle, "Subtitle")}
+<div class="bxf-gmd__stack"><span>${esc(L("BUXA.Area.Named.StyleLabel"))}</span>${seg("named.style", NAMED_STYLES.map((s) => [s, L(`BUXA.Area.Named.Style.${s}`)]), n.style, { label: L("BUXA.Area.Named.StyleLabel") })}</div>
+<div class="bxf-gmd__line"><span>${esc(L("BUXA.Area.Named.Color"))}</span><input type="color" class="bxf-gmd__color" data-text="named.color" value="${n.color}" aria-label="${esc(L("BUXA.Area.Named.Color"))}"></div>
+<div class="bxf-gmd__line"><span>${esc(L("BUXA.Area.Named.Stays"))}</span>${step("named.seconds", n.seconds, { min: 1.5, max: 12, by: 0.5, label: L("BUXA.Area.Named.Stays"), unit: "s" })}</div>
+<div class="bxf-gmd__field"><span>${esc(L("BUXA.Area.Named.Sound"))}</span><div class="bxf-gmd__btns"><input class="bxf-k-in" type="text" data-text="named.sound" value="${esc(n.sound)}" aria-label="${esc(L("BUXA.Area.Named.Sound"))}">${btn("named-sound", L("BUXA.Gmd.Zones.PickSound"))}</div></div>${flip("named.once", n.once, L("BUXA.Area.Named.Once"))}`;
 }
 
 /** One edit of those fields. → the changes to write on the region */
-export function namedChange(r, field, input) {
-  const n = { ...(namedOf(r) ?? readNamed({})) };
-  n[field] = field === "once" ? input.checked : field === "seconds" ? Number(input.value) : input.value;
-  return { [`flags.${MODULE_ID}.area.named`]: readNamed(n) };
-}
+export const namedChange = (r, field, value) => ({ [`flags.${MODULE_ID}.area.named`]: readNamed({ ...(namedOf(r) ?? readNamed({})), [field]: value }) });
 
 export function createNamedZones({ env }) {
   const doc = env.document;
@@ -64,7 +61,7 @@ export function createNamedZones({ env }) {
   }
 
   async function onMove(tokenDoc, movement, _operation, user) {
-    if (!user?.isSelf) return;
+    if (!user?.isSelf || isPicture(tokenDoc)) return;
     try { await tokenDoc.object?.movementAnimationPromise; } catch { /* moved away meanwhile */ }
     // A move replaced mid-animation: only the newest one announces (bug hunt 2026-12-06).
     if (tokenDoc.movement?.id && movement?.id && tokenDoc.movement.id !== movement.id) return;

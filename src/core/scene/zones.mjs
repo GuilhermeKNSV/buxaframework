@@ -24,18 +24,6 @@ export function readZone(flag) {
   };
 }
 
-/** The flag to store for a zone from a form (strings from FormData); `to: ""` means "not a zone". */
-export function zoneFromForm(input) {
-  const to = typeof input?.to === "string" ? input.to : "";
-  if (!to) return undefined;
-  return {
-    schemaVersion: ZONE_VERSION, to,
-    type: ZONE_TYPES.includes(input.type) ? input.type : "ask",
-    text: clip(input.text), button: clip(input.button),
-    fade: input.fade === true || input.fade === "on" || input.fade === "true"
-  };
-}
-
 /**
  * Linking A → B links B → A too (the stairs work both ways). B keeps its own type and texts when it already is a
  * zone; a fresh B copies A's. The zone B pointed at before loses its link when it pointed back at B.
@@ -79,13 +67,6 @@ export function relativeOffset(center, bounds) {
   return { x: f((center.x - bounds.x) / bounds.width), y: f((center.y - bounds.y) / bounds.height) };
 }
 
-/** The drawer's list: every region of the scene, zones first, by name. */
-export function zoneRows(regions, nameOf) {
-  return [...regions.entries()]
-    .map(([id, r]) => ({ id, name: nameOf(id), zone: r.zone, toName: r.zone ? nameOf(r.zone.to) : "" }))
-    .sort((a, b) => Number(Boolean(b.zone)) - Number(Boolean(a.zone)) || a.name.localeCompare(b.name));
-}
-
 /*
  * Across scenes (owner 2026-12-05): a zone's `to` is a region id in the same scene (as before) or a Region UUID
  * ("Scene.<id>.Region.<id>") in another one. Inside the drawer every link is handled as a full UUID; it is stored
@@ -123,20 +104,6 @@ export function linkPlanAcross(all, aUuid, next) {
   const out = {};
   for (const [u, flag] of Object.entries(writes)) out[u] = flag ? { ...flag, to: storedRef(flag.to, all.get(u)?.sceneId) } : undefined;
   return out;
-}
-
-/**
- * The drawer's "Goes to" list: this scene's regions first, then each other scene that has regions.
- * scenes: [{ id, name, regions: [{ id, name }] }] · here: this scene's id · self: the region being edited
- * → [{ label, here, opts: [{ value, name }] }] (value: a region id here, a Region UUID elsewhere)
- */
-export function zoneTargets(scenes, here, self, hereLabel) {
-  const groups = [];
-  for (const s of scenes) {
-    const opts = s.regions.filter((r) => !(s.id === here && r.id === self)).map((r) => ({ value: s.id === here ? r.id : `Scene.${s.id}.Region.${r.id}`, name: r.name }));
-    if (opts.length) groups.push({ label: s.id === here ? hereLabel : s.name, here: s.id === here, opts });
-  }
-  return groups.sort((a, b) => Number(b.here) - Number(a.here) || a.label.localeCompare(b.label));
 }
 
 /** Who follows a token to another scene: the user who moved it, and players who were only watching it (Foundry's rule). */

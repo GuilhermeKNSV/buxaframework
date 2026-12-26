@@ -1,0 +1,11 @@
+{{!-- Configure → When it can be used (owner 2026-12-22). Context: limits-config view. --}}
+<header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Limits.Title"}}</h2></div></header>
+<div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
+  <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Limits.Cooldown"}}</span>
+    <div class="bxf-stepper"><button type="button" data-step-path="limits.cooldown" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="limits.cooldown" data-type="int0" value="{{cooldown}}" aria-label="{{localize "BUXA.Limits.Cooldown"}}"><button type="button" data-step-path="limits.cooldown" data-step="1" aria-label="+">+</button></div>
+    <span class="bxf-formc__word">{{#if form}}{{localize "BUXA.Limits.CooldownForm"}}{{else}}{{localize "BUXA.Limits.CooldownSay"}}{{/if}}</span></div>
+  <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Limits.When"}}</span><div class="bxf-seg bxf-seg--sm">{{#each combat}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-pressed="{{selected}}">{{label}}</button>{{/each}}</div></div>
+  <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Limits.Only"}}</span><select data-path="limits.needs.resource" aria-label="{{localize "BUXA.Limits.Only"}}">{{#each needs.res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    {{#if needs.on}}<div class="bxf-seg bxf-seg--sm">{{#each needs.cmp}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-pressed="{{selected}}">{{label}}</button>{{/each}}</div><input type="text" class="bxf-num" inputmode="numeric" data-path="limits.needs.pct" data-type="int" value="{{needs.pct}}" aria-label="%"><span class="bxf-formc__word">%</span>{{/if}}</div>
+  {{#if err}}<p class="bxf-field-error">{{err}}</p>{{/if}}
+</div></div>

@@ -1,6 +1,7 @@
-import { stampColors, isPictureBorder, newStamp } from "../../core/tokens/stamp.mjs";
+import { stampColors, isPictureBorder, isGrand, newStamp } from "../../core/tokens/stamp.mjs";
 import { ringSvg, backSvg, svgUrl } from "../../core/tokens/rings.mjs";
-import { pictureRing, stampLayers, drawStamp } from "./compose.mjs";
+import { stampLayers, drawStamp } from "./compose.mjs";
+import { pictureRing } from "./pictures.mjs";
 
 /**
  * The ring and background tiles (token stamper, Buxa settings → Tokens), drawn in the look's colours.
@@ -12,7 +13,7 @@ export function paintTiles(root, look, group) {
   for (const art of root.querySelectorAll("[data-ts-art]")) {
     const [kind, id] = art.dataset.tsArt.split(":");
     if (kind === "ring" && isPictureBorder(id)) { pictureTile(art, id, color, look.opacity); continue; }
-    const src = svgUrl(kind === "ring" ? ringSvg(id, { color, opacity: look.opacity, px: 56, id: `t${id}`, shadowOn: false }) : backSvg(id, { color: bgColor, opacity: look.bgOpacity, px: 56, id: `t${id}` }));
+    const src = svgUrl(kind === "ring" ? ringSvg(id, { color, opacity: look.opacity, px: 56, id: `t${id}`, shadowOn: false, room: isGrand(id) }) : backSvg(id, { color: bgColor, opacity: look.bgOpacity, px: 56, id: `t${id}` }));
     const img = imgIn(art, doc);
     if (img.src !== src) img.src = src;
   }

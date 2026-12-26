@@ -79,17 +79,18 @@
           {{/if}}
           <button type="button" class="bxf-btn bxf-lk__sc" data-action="bxfLookShowcase"><i class="fa-solid fa-crown" inert></i> {{localize "BUXA.Lk.ConfigShowcase"}}</button>
         </div>
-        <div class="bxf-lk__field">
-          <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Anim"}}</span>
-          <div class="bxf-lk__anims" role="radiogroup" aria-label="{{localize "BUXA.Lk.Anim"}}">
-            {{#each anims}}<button type="button" role="radio" class="bxf-lk__anim{{#if on}} is-on{{/if}}" aria-checked="{{#if on}}true{{else}}false{{/if}}" data-action="bxfLookAnim" data-anim="{{id}}">{{label}}</button>{{/each}}
-          </div>
-        </div>
       </div>
       <div class="bxf-lk__pv">
-        <div class="bxf-lk__stage"><span class="bxf-lk__tk" data-bxf-look-preview>{{#if card.token}}<img src="{{card.token}}" alt="">{{/if}}</span></div>
+        <div class="bxf-lk__stage"><span class="bxf-lk__tk" data-bxf-look-preview>{{#if card.token}}<img src="{{card.token}}" alt="">{{/if}}</span><canvas aria-hidden="true"></canvas></div>
         <button type="button" class="bxf-lk__play" data-action="bxfLookPlay"><i class="fa-solid fa-play" inert></i> {{localize "BUXA.Lk.Play"}}</button>
         <small>{{animHint}}</small>
+        <div class="bxf-lk__field">
+          <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Anim"}}</span>
+          {{#each animSets}}<span class="bxf-lk__set">{{label}}</span>
+          <div class="bxf-lk__anims" role="radiogroup" aria-label="{{label}}">
+            {{#each anims}}<button type="button" role="radio" class="bxf-lk__anim{{#if on}} is-on{{/if}}" aria-checked="{{#if on}}true{{else}}false{{/if}}" data-action="bxfLookAnim" data-anim="{{id}}">{{label}}</button>{{/each}}
+          </div>{{/each}}
+        </div>
       </div>
     </section>
     {{else}}

@@ -1,5 +1,6 @@
 import { nodeIcon, nodeStatText, treeIconsOn } from "../base/gives.mjs";
 import { nodeColor, SIZE_PX } from "../../core/trees/tree.mjs"; import { treeBox, clampView } from "./canvas-bounds.mjs";
+import { paintGroupFrame, paintNodeWords, paintWords, lighten } from "./canvas-words.mjs";
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
@@ -20,7 +21,7 @@ const CELL = 256;
 const MIN = 0.06;
 const MAX = 3;
 
-export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false, editing = false, onPointerDown = null, onContext = null, onDouble = null, decorate = null, bounded = false } = {}) {
+export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false, editing = false, onPointerDown = null, onContext = null, onDouble = null, decorate = null, bounded = false, say = null } = {}) {
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const canvas = doc.createElement("canvas");
@@ -42,6 +43,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   let hover = null;
   let anim = 0;
   let pendingFit = false;
+  let text = null; // the picked words (editor)
   const images = new Map();
   const stars = Array.from({ length: 220 }, (_, i) => ({ x: (Math.sin(i * 12.9898) * 43758.5453) % 1, y: (Math.sin(i * 78.233) * 12543.123) % 1, r: (i % 7) / 7 }));
 
@@ -91,7 +93,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     canvas.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // A tree drawn while its tab was hidden fits once it gets a size.
-    if (pendingFit && w > 1 && h > 1) fit(); else draw();
+    if (pendingFit && w > 1 && h > 1) fit(...pendingFit); else draw();
   }
 
   function draw() {
@@ -116,6 +118,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     paintArt(s);
     // Groups (framed look): glowing frames with their names on the top edge.
     if (!stars) for (const g of data.tree.groups) paintGroup(g, s);
+    for (const t of data.tree.texts ?? []) { const [x, y] = toScreen(t.x, t.y); if (x > -400 && x < w + 400 && y > -60 && y < h + 60) paintWords(ctx, t, { x, y, s, picked: text === t.id }); }
     // Links: only those touching the screen.
     const ids = new Set(nodes.map((n) => n.id));
     ctx.lineCap = "round";
@@ -166,28 +169,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     const [x, y] = toScreen(g.x, g.y);
     const gw = g.w * s;
     const gh = g.h * s;
-    if (x > w || y > h || x + gw < 0 || y + gh < 0) return;
-    ctx.save();
-    ctx.strokeStyle = g.color;
-    ctx.lineWidth = Math.max(1, 2 * Math.min(1, s * 1.5));
-    ctx.shadowColor = g.color;
-    ctx.shadowBlur = 14;
-    ctx.strokeRect(x, y, gw, gh);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = `${g.color}10`;
-    ctx.fillRect(x, y, gw, gh);
-    if (g.name && gw > 60) {
-      const size = Math.max(11, Math.min(30, 24 * s));
-      ctx.font = `700 ${size}px "Barlow Condensed", sans-serif`;
-      const tw = ctx.measureText(g.name).width;
-      ctx.fillStyle = "#0a0c16";
-      ctx.fillRect(x + gw / 2 - tw / 2 - 8, y - size / 2 - 2, tw + 16, size + 4);
-      ctx.fillStyle = g.color;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(g.name, x + gw / 2, y);
-    }
-    ctx.restore();
+    if (x > w || y > h || x + gw < 0 || y + gh + 30 < 0) return;
+    paintGroupFrame(ctx, g, { x, y, w: gw, h: gh, s, rule: say?.group(data.tree, g) ?? "" });
   }
 
   function crosses(a, b, [x0, y0, x1, y1]) {
@@ -396,7 +379,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     // Border.
     path();
     ctx.lineWidth = Math.max(1, (SIZE[n.size] >= 64 ? 3 : 2) * Math.min(1.4, s));
-    ctx.strokeStyle = st.state === "hidden" ? "#3a4258" : learned || st.state === "can" ? c : "#3a4258";
+    if (learned && detail >= 20) { const edge = ctx.createLinearGradient(x - half, y - half, x + half, y + half); edge.addColorStop(0, lighten(c, 0.55)); edge.addColorStop(0.45, c); edge.addColorStop(1, mix(c, 0.55)); ctx.strokeStyle = edge; } else ctx.strokeStyle = st.state === "hidden" ? "#3a4258" : learned || st.state === "can" ? c : "#3a4258";
     if (st.state === "can" || st.state === "hidden") ctx.setLineDash([5 * Math.max(0.6, s), 4 * Math.max(0.6, s)]);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -442,7 +425,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.fill();
     }
     if (st.max > 1 && st.state !== "hidden" && detail >= 22) {
-      const label = `${st.rank}/${st.max}`;
+      const label = editing ? `×${st.max}` : `${st.rank}/${st.max}`;
       ctx.font = `700 ${Math.max(10, Math.min(13, 11 * s + 2))}px "Barlow", sans-serif`;
       const tw = ctx.measureText(label).width + 8;
       const bx = x + half - tw + 8;
@@ -458,6 +441,10 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.fillText(label, bx + tw / 2, by + 8.5);
     }
     ctx.restore();
+    if (say && data.tree.names !== false && st.state !== "hidden") {
+      const low = shape === "diamond" ? half * 1.15 : shape === "hex" ? half * 1.08 : half;
+      paintNodeWords(ctx, { x, top: y + low + Math.max(5, 7 * s), s, name: n.label, gives: say.node(n), color: c, dim: !learned && st.state !== "can" });
+    }
     return pulsing;
   }
 
@@ -484,14 +471,15 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   // Board 61 (editor): left-drag belongs to the editor (select, move, link); right-drag, middle-drag or Space + drag
   // move the view; a right-click that did not move opens the menu. Outside the editor a left-drag moves the view.
   let space = false;
+  let cursor = "default"; // the editor's: a cross while a tool is held
   if (editing) {
-    host.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); if (!space) { space = true; canvas.style.cursor = "grab"; } } });
+    host.addEventListener("keydown", (e) => { if (editing && e.code === "Space" && !e.target.closest?.("input, textarea, select, button")) { e.preventDefault(); e.stopPropagation(); if (!space) { space = true; canvas.style.cursor = "grab"; } } });
     host.addEventListener("keyup", (e) => { if (e.code === "Space") { e.stopPropagation(); space = false; canvas.style.cursor = "default"; } });
     // Space let go while the focus was elsewhere (another window, a field): never stay in "pan" mode.
     host.addEventListener("focusout", (e) => { if (!host.contains(e.relatedTarget)) { space = false; canvas.style.cursor = "default"; } });
   }
   canvas.addEventListener("pointerdown", (e) => {
-    const pan = editing ? e.button === 1 || e.button === 2 || (e.button === 0 && space) : e.button === 0 || e.button === 1;
+    const pan = editing ? e.button === 1 || e.button === 2 || (e.button === 0 && space) : e.button === 0 || e.button === 1 || (e.button === 2 && onContext);
     if (!pan && onPointerDown && e.button === 0) {
       const [sx, sy] = local(e);
       if (onPointerDown(e, hit(sx, sy), toWorld(sx, sy)) === true) return;
@@ -513,7 +501,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     const [sx, sy] = local(e);
     const id = hit(sx, sy);
     if (id !== hover) { hover = id; draw(); }
-    canvas.style.cursor = id ? "pointer" : drag ? "grabbing" : editing ? (space ? "grab" : "default") : "grab";
+    canvas.style.cursor = id ? "pointer" : drag ? "grabbing" : editing ? (space ? "grab" : cursor) : "grab";
     onHover(id, e.clientX, e.clientY);
   });
   canvas.addEventListener("pointerup", (e) => {
@@ -539,15 +527,15 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   const ro = new win.ResizeObserver(() => resize());
   ro.observe(host);
 
-  function fit(pad = 60) {
+  function fit(pad = 60, floor = MIN, foot = 0) { /* foot: a strip at the bottom to leave free (the editor's dock) */
     if (!data) return;
-    if (w <= 1 || h <= 1) { pendingFit = true; return; }
+    if (w <= 1 || h <= 1) { pendingFit = [pad, floor, foot]; return; }
     pendingFit = false;
     const box = treeBox(data.tree, shown, data.look === "framed");
     if (!box) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
     const { x0, y0, x1, y1 } = box;
-    const scale = Math.max(MIN, Math.min(1, Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 64), (h - pad * 2) / Math.max(1, y1 - y0 + 64)))); // owner 2026-12-12: never past life size
-    view = { scale, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    const scale = Math.max(MIN, floor, Math.min(1, Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 64), (h - foot - pad * 2) / Math.max(1, y1 - y0 + 64)))); // owner 2026-12-12: never past life size
+    view = { scale, x: (x0 + x1) / 2, y: (y0 + y1) / 2 + foot / 2 / scale };
     draw();
     onView(view);
   }
@@ -574,7 +562,10 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     get view() { return view; },
     setView(v) { view = bound({ ...v }); draw(); onView(view); },
     highlight(ids) { lit = new Set(ids); draw(); },
-    select(ids) { picked = new Set(ids); draw(); },
+    select(ids, words = null) { picked = new Set(ids); text = words; draw(); },
+    /** The same drawing to edit on, or only to look at and click (Characters, Try it). */
+    edit(on) { editing = on; draw(); },
+    cursor(c) { cursor = c; canvas.style.cursor = c; },
     plan(ids) { plan = new Set(ids); draw(); },
     preview(ids) { const next = new Set(ids); if (next.size === preview.size && [...next].every((x) => preview.has(x))) return; preview = next; draw(); },
     celebrate(id) { if (reduced()) return; bursts.push({ id, at: win.performance.now(), seed: Math.random() * 6 }); draw(); },
@@ -584,7 +575,6 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     screenOf: (x, y) => toScreen(x, y),
     el: canvas,
     redraw: draw,
-    worldOf: (sx, sy) => toWorld(sx, sy),
     destroy() { ro.disconnect(); win.cancelAnimationFrame(frame); canvas.remove(); }
   };
 }

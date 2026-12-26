@@ -1,0 +1,12 @@
+{{!-- Try it (board 134): the draft played by nobody. Context: ui/trees/editor-try. --}}
+<section class="bxf-ti__sec is-top bxf-try">
+  <h3 class="bxf-ti__h">{{localize "BUXA.TreeEd.Nav.try"}}</h3>
+  <label class="bxf-ti__line"><span>{{localize "BUXA.TreeEd.Try.level"}}</span><input type="number" class="bxf-ti__num" min="0" max="1000" data-try-level value="{{level}}"></label>
+  {{#each points}}<p class="bxf-try__left" style="--c: {{color}}"><b>{{left}}</b> {{name}}</p>{{/each}}
+</section>
+<section class="bxf-ti__sec">
+  <h4>{{localize "BUXA.TreeEd.Try.gives"}}<span>{{nodes}} / {{of}} {{localize "BUXA.TreeEd.N.nodes"}}</span></h4>
+  {{#each stats}}<p class="bxf-try__gain">{{this}}</p>{{/each}}
+  {{#each things}}<p class="bxf-try__gain">{{label}} <b>{{n}}</b></p>{{/each}}
+</section>
+<section class="bxf-ti__sec is-row"><button type="button" class="bxf-ti__link" data-try="again">{{localize "BUXA.TreeEd.Try.again"}}</button><button type="button" class="bxf-ti__link" data-try="stop">{{localize "BUXA.TreeEd.Try.stop"}}</button></section>

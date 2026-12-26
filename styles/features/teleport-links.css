@@ -1,21 +1,5 @@
-/* Board 115 B: teleport links in the Zones panel (Goes to card) and the map-preview picker. */
+/* Board 115 B: the map-preview picker of teleport links. */
 @layer bxf.features {
-  /* Goes to card in the Zones panel editor. */
-  .bxf.bxf-zonesui .bxf-zp__tp { display: flex; flex-direction: column; gap: 6px; }
-  .bxf.bxf-zonesui .bxf-tpcard { display: flex; align-items: stretch; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); }
-  .bxf.bxf-zonesui .bxf-tpcard.is-gone { border-color: var(--bxf-invalid); }
-  .bxf.bxf-zonesui button.bxf-tpcard__main { flex: 1; min-width: 0; height: auto; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; text-align: left; }
-  .bxf.bxf-zonesui button.bxf-tpcard__main:hover { background: var(--bxf-surface-2); }
-  .bxf.bxf-zonesui .bxf-tpcard__thumb { flex: none; width: 46px; height: 30px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2) center / cover no-repeat; }
-  .bxf.bxf-zonesui .bxf-tpcard__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .bxf.bxf-zonesui .bxf-tpcard__txt b { overflow: hidden; color: var(--bxf-text-strong); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf.bxf-zonesui .bxf-tpcard__txt small { overflow: hidden; color: var(--bxf-ink-muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf.bxf-zonesui .bxf-tpcard__change { color: var(--bxf-ink-muted); font-weight: 500; }
-  .bxf.bxf-zonesui button.bxf-tpcard__x { width: 28px; height: auto; padding: 0; border: 0; border-left: 1px solid var(--bxf-line); background: none; color: var(--bxf-ink-muted); }
-  .bxf.bxf-zonesui button.bxf-tpcard__x:hover { color: var(--bxf-invalid); }
-  .bxf.bxf-zonesui button.bxf-tpcard.is-empty { display: flex; align-items: center; justify-content: center; height: 36px; border-style: dashed; background: none; color: var(--bxf-accent); font-weight: 600; }
-  .bxf.bxf-zonesui button.bxf-tpcard.is-empty:hover { border-color: var(--bxf-accent); }
-  .bxf.bxf-zonesui input.bxf-zp__input { width: 100%; height: 26px; border-radius: 0; }
 
   /* The picker: centred, maps on the left, the chosen map with its zones on the right. */
   .bxf.bxf-tpl { position: fixed; left: 50%; top: 50%; z-index: 70; translate: -50% -50%; width: min(880px, 92vw); max-height: 86vh; display: flex; flex-direction: column; background: var(--bxf-surface-0); border: 1px solid var(--bxf-accent); box-shadow: 0 18px 60px rgb(0 0 0 / 0.6); color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); }
@@ -23,8 +7,8 @@
   .bxf.bxf-tpl .bxf-tpl__hd { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--bxf-line); }
   .bxf.bxf-tpl .bxf-tpl__hd b { color: var(--bxf-text-strong); font: 700 15px var(--bxf-font-display); white-space: nowrap; }
   .bxf.bxf-tpl input.bxf-tpl__search { flex: 1; min-width: 0; height: 28px; border-radius: 0; }
-  .bxf.bxf-tpl .bxf-zonesui__x { width: 28px; height: 28px; padding: 0; border: 1px solid transparent; background: none; color: var(--bxf-ink-muted); }
-  .bxf.bxf-tpl .bxf-zonesui__x:hover { border-color: var(--bxf-line-strong); color: var(--bxf-ink); }
+  .bxf.bxf-tpl .bxf-tpl__x { width: 28px; height: 28px; padding: 0; border: 1px solid transparent; background: none; color: var(--bxf-ink-muted); }
+  .bxf.bxf-tpl .bxf-tpl__x:hover { border-color: var(--bxf-line-strong); color: var(--bxf-ink); }
   .bxf.bxf-tpl .bxf-tpl__bd { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
   .bxf.bxf-tpl .bxf-tpl__maps { overflow-y: auto; border-right: 1px solid var(--bxf-line); }
   .bxf.bxf-tpl button.bxf-tpl__map { width: 100%; height: auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--bxf-line); background: none; color: var(--bxf-ink); text-align: left; }

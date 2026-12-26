@@ -1,10 +1,11 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
+import { effectWords } from "../base/effect-words.mjs";
 import { effectDrag, EFFECT_DRAG_TYPE } from "../base/effect-drag.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { canRemove } from "../../core/effects/instances.mjs";
-import { seenAs } from "../../core/effects/display.mjs";
+import { seenNow } from "../../core/effects/special.mjs";
 import { buildStripView, buildCardsView, buildChipTip } from "./effects-strip-context.mjs";
 import { createEffectCards } from "./effect-cards.mjs";
 
@@ -25,7 +26,7 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
   const context = (actor) => buildStripView(effects.list(actor), { canDrop: actor.isOwner === true, format: F, localize: L, isGM: isGM(), mode: settings().show });
   const isEffect = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item)?.kind === "effect";
   // What a player cannot read, a player cannot remove (a Locked or Hidden effect is the GM's to end).
-  const allowed = (actor, instance) => seenAs(instance.effect.discovery, isGM()) === "full"
+  const allowed = (actor, instance) => seenNow(instance, isGM()) === "full"
     && canRemove({ isGM: isGM(), isOwner: actor.isOwner === true, nature: instance.effect.nature, playersRemoveHarmful: playersRemoveHarmful() === true });
   const found = (actor, id) => effects.list(actor).find((c) => c.id === id);
 
@@ -49,13 +50,14 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
     const c = found(sheet.actor, id);
     if (!c || c.instance.via === "equipped") return;
     if (allowed(sheet.actor, c.instance)) remove(sheet, c.id);
-    else if (seenAs(c.instance.effect.discovery, isGM()) === "full") notices.toast({ text: F("BUXA.FxChip.GmOnlyNote", { name: "{name}" }), name: c.instance.name, color: "var(--bxf-invalid)", warn: true });
+    else if (seenNow(c.instance, isGM()) === "full") notices.toast({ text: F("BUXA.FxChip.GmOnlyNote", { name: "{name}" }), name: c.instance.name, color: "var(--bxf-invalid)", warn: true });
   }
 
   async function tip(actor, id) {
     const c = found(actor, id);
     if (!c) return null;
     const view = buildChipTip(c.id, c.instance, {
+      ...effectWords(env),
       localize: L, format: F, resource: resourceLabel, attribute, field: (f) => L(`BUXA.Fx.Field.${f}`),
       userName: (uid) => env.game.users.get(uid)?.name ?? "", canRemove: allowed(actor, c.instance), isGM: isGM()
     });

@@ -15,7 +15,7 @@
   </div>
   {{/if}}
   {{#if skc.item}}
-  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.LearnTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.LearnDesc"}}</p></div></header>
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.LearnTitle"}}</h2></div></header>
   <div class="bxf-skc">
     {{#if skc.learn}}
     <div class="bxf-skc__row is-big{{#if skc.learn.bad}} is-bad{{/if}}" data-skc-drop="learn" style="--r: {{skc.learn.color}}">
@@ -30,7 +30,7 @@
     <div class="bxf-skc__drop is-tall" data-skc-drop="learn">{{localize "BUXA.SkillCfg.DropLearn"}}</div>
     {{/if}}
   </div>
-  <header class="bxf-config__head" style="margin-top: 18px"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.SlotsTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.SlotsDesc"}}</p></div></header>
+  <header class="bxf-config__head" style="margin-top: 18px"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.SlotsTitle"}}</h2></div></header>
   <div class="bxf-skc__slots">
     <span>{{localize "BUXA.SkillCfg.SkillSlots"}}</span>
     <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="skill" data-step="-1" aria-label="−">−</button><b>+{{skc.slots.skill}}</b><button type="button" data-skc="slot" data-k="skill" data-step="1" aria-label="+">+</button></span>

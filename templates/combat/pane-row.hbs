@@ -1,19 +1,24 @@
-{{!-- One combatant row of the combat pane (board 36); the open one shows its tray. --}}
-<li class="bxf-cp__row is-{{side}}{{#if on}} is-on{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if dead}} is-dead{{/if}}" data-cid="{{id}}"{{#unless dead}} draggable="true"{{/unless}}>
+{{!-- One combatant of the combat pane (board 36; 2026-12-24): initiative and HP are typed in place; the open one shows its tools. --}}
+<li class="bxf-cp__row is-{{side}}{{#if boss}} is-boss{{/if}}{{#if on}} is-on{{/if}}{{#if acted}} is-acted{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if dead}} is-dead{{/if}}{{#if picked}} is-picked{{/if}}{{#if open}} is-open{{/if}}" data-cid="{{id}}"{{#if gm}}{{#unless dead}} draggable="true"{{/unless}}{{/if}}>
   {{#if canRollIni}}<button type="button" class="bxf-cp__rollini" data-cp="rollIni" data-id="{{id}}"><i class="fa-solid fa-dice-d20" inert></i>{{localize "BUXA.Cp.RollIni"}}</button>{{/if}}
   <div class="bxf-cp__line">
-    {{#if iniEdit}}<button type="button" class="bxf-cp__ini is-edit" data-cp="ini" data-id="{{id}}" aria-label="{{iniLabel}}">{{ini}}</button>{{else}}<span class="bxf-cp__ini">{{ini}}</span>{{/if}}
+    {{#if iniEdit}}<span class="bxf-cp__ini is-edit"><input type="text" name="ini-{{id}}" data-cp-edit="ini" data-id="{{id}}" value="{{ini}}" aria-label="{{iniLabel}}" inputmode="numeric" autocomplete="off">{{#unless ini}}<button type="button" data-cp="iniRoll" data-id="{{id}}" aria-label="{{localize "BUXA.Cp.RollIni"}}"><i class="fa-solid fa-dice-d20" inert></i></button>{{/unless}}</span>
+    {{else}}<span class="bxf-cp__ini">{{#if ini}}{{ini}}{{else}}–{{/if}}</span>{{/if}}
     <img class="bxf-cp__av" src="{{img}}" alt="" draggable="false">
-    <span class="bxf-cp__nm"><b>{{name}}</b><small>{{sub}}</small></span>
-    {{#if unplaced}}<span class="bxf-cp__badge">{{localize "BUXA.Cp.NotPlaced"}}</span>{{/if}}
-    {{#if hp}}{{#unless dead}}<span class="bxf-cp__hp{{#if hp.low}} is-low{{/if}}"><i>{{#if hp.pct}}<u style="width: {{hp.pct}}%"></u>{{/if}}</i><span>{{hp.text}}</span></span>{{/unless}}{{/if}}
-    {{#if dead}}<button type="button" class="bxf-cp__revive" data-cp="revive" data-id="{{id}}">{{localize "BUXA.Cp.Revive"}}</button>{{/if}}
+    <span class="bxf-cp__nm"><b>{{name}}</b>{{#if unplaced}}<small class="is-warn">{{localize "BUXA.Cp.NotPlaced"}}</small>{{else if hidden}}<small>{{localize "BUXA.Cp.HiddenNow"}}</small>{{else}}{{#if fx.length}}<span class="bxf-cp__fx">{{#each fx}}<span style="--f: {{color}}" data-tooltip="{{name}}"><img src="{{img}}" alt="" draggable="false">{{#if left}}<i>{{left}}</i>{{/if}}</span>{{/each}}</span>{{else}}<small>{{sub}}</small>{{/if}}{{/if}}</span>
+    {{#if dead}}{{#if gm}}<button type="button" class="bxf-cp__revive" data-cp="revive" data-id="{{id}}">{{localize "BUXA.Cp.Revive"}}</button>{{/if}}
+    {{else if hp}}<span class="bxf-cp__hp{{#if hp.low}} is-low{{/if}}"><span>{{#if gm}}<input type="text" name="hp-{{id}}" data-cp-edit="hp" data-id="{{id}}" value="{{hp.value}}" aria-label="{{hpLabel}}" autocomplete="off">{{else}}<b>{{hp.value}}</b>{{/if}}<em>/ {{hp.max}}</em></span><i>{{#if hp.pct}}<u style="width: {{hp.pct}}%"></u>{{/if}}</i></span>{{/if}}
   </div>
-  {{#if open}}{{#if tray}}
-  <div class="bxf-cp__tray">
-    {{#each tray.attrs}}<button type="button" class="bxf-cp__attr" data-cp="roll" data-id="{{../id}}" data-attr="{{id}}"><b>{{mod}}</b>{{label}}</button>{{/each}}
-    {{#each tray.items}}<button type="button" class="bxf-cp__item" data-cp="use" data-id="{{../id}}" data-item="{{id}}" style="--c: {{color}}" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"></button>{{/each}}
-    {{#if tray.toggle}}<button type="button" class="bxf-cp__toggle" data-cp="trayMode" data-id="{{id}}">{{tray.toggle}}</button>{{/if}}
+  {{#if open}}
+  <div class="bxf-cp__tools">
+    <button type="button" data-cp="sheetOf" data-id="{{id}}">{{localize "BUXA.Cp.Sheet"}}</button>
+    {{#unless dead}}
+    <button type="button" data-cp="target" data-id="{{id}}" aria-pressed="{{#if targeted}}true{{else}}false{{/if}}" class="{{#if targeted}}is-on{{/if}}">{{localize "BUXA.Cp.Target"}}</button>
+    <button type="button" data-cp="hide" data-id="{{id}}">{{#if hidden}}{{localize "BUXA.Cp.Show"}}{{else}}{{localize "BUXA.Cp.Hide"}}{{/if}}</button>
+    <button type="button" data-cp="defeat" data-id="{{id}}">{{localize "BUXA.Cp.Defeat"}}</button>
+    {{/unless}}
+    <button type="button" class="is-danger" data-cp="remove" data-id="{{id}}">{{localize "BUXA.Cp.Remove"}}</button>
   </div>
-  {{/if}}{{/if}}
+  {{#unless on}}{{#if tray}}{{> bxf-cp-tray}}{{/if}}{{/unless}}
+  {{/if}}
 </li>

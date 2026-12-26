@@ -12,6 +12,7 @@ import { enhanceFormulaBoxes } from "../base/formula-box.mjs";
 import { setupFormulaContext } from "../base/formula-context.mjs";
 import { formulaNames, resolverFor } from "../../core/progression/calculated.mjs";
 import { evaluateCalculated } from "../../core/formula/formula.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * GM Player Sheet settings (spec progression R44-R64; design m3/Settings.dc.html).
@@ -149,7 +150,7 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
 
     /** Reset this window only (R63); the module-wide reset lives in module config. */
     static async #reset() {
-      const ok = await DialogV2.confirm({
+      const ok = await DialogV2.confirm({ classes: ["bxf", "bxf-dialog"],
         window: { title: L("BUXA.PS.ResetTitle") }, content: `<p>${L("BUXA.PS.ResetText")}</p>`,
         yes: { label: L("BUXA.PS.Reset"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
       });
@@ -166,7 +167,7 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
       const actors = (env.game.actors?.contents ?? []).filter((a) => a.type === "character" || value.general.actorTypes.includes(a.type));
       const affected = configImpact(value, actors.map((a) => progression.impactInput(a)));
       if (affected.length) {
-        const rows = affected.map((a) => `<li><b>${foundryEscape(a.name)}</b>: ${F("BUXA.PS.ImpactRow", { refunded: a.refunded, revoked: a.revoked })}</li>`).join("");
+        const rows = affected.map((a) => `<li><b>${esc(a.name)}</b>: ${F("BUXA.PS.ImpactRow", { refunded: a.refunded, revoked: a.revoked })}</li>`).join("");
         const ok = await DialogV2.confirm({
           window: { title: L("BUXA.PS.ImpactTitle") }, classes: ["bxf", "bxf-dialog"],
           content: `<div class="bxf-dlg"><p>${F("BUXA.PS.ImpactText", { n: affected.length })}</p><ul>${rows}</ul></div>`,
@@ -196,5 +197,3 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
     }
   };
 }
-
-const foundryEscape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

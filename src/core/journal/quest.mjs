@@ -1,5 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity, cleanRarity } from "../rarity.mjs";
 
 /**
  * Quest journals (board 99, owner 2026-11-29). Pure. Real player quests ("kill 10 goblins"), not item quests.
@@ -35,7 +35,7 @@ export function readQuest(raw) {
     id: r.id, kind: r.kind, uuid: str(r.uuid, 300), amount: int(r.amount, 1, 1000000000, 1), coin: str(r.coin, 300), treeId: str(r.treeId, 64), hidden: r.hidden === true || r.kind === "unknown"
   }));
   return {
-    img: str(q.img, 500), rarity: RARITIES.includes(q.rarity) ? q.rarity : "common", level: int(q.level, 0, QUEST_LIMITS.level, 0),
+    img: str(q.img, 500), rarity: cleanRarity(q.rarity, "common"), level: int(q.level, 0, QUEST_LIMITS.level, 0),
     giver: str(q.giver, 80), text: str(q.text, QUEST_LIMITS.body), objectives, rewards,
     advance: q.advance === "players" ? "players" : "gm", acceptBy: q.acceptBy === "party" ? "party" : "player",
     status: QUEST_STATUS.includes(q.status) ? q.status : "open",
@@ -75,7 +75,7 @@ export function questEdit(q, op) {
     case "field": {
       const f = op.field;
       if (f === "level") return { ...q, level: int(Number.parseInt(op.value, 10), 0, QUEST_LIMITS.level, q.level) };
-      if (f === "rarity") return RARITIES.includes(op.value) ? { ...q, rarity: op.value } : q;
+      if (f === "rarity") return isRarity(op.value) ? { ...q, rarity: op.value } : q;
       if (f === "advance" || f === "acceptBy" || f === "status") return { ...q, [f]: op.value };
       if (f === "img" || f === "giver" || f === "text") return { ...q, [f]: String(op.value ?? "") };
       return q;
@@ -88,6 +88,15 @@ export function questEdit(q, op) {
     }
     case "set": return { ...q, [list]: q[list].map((x) => (x.id === op.id ? { ...x, ...op.patch } : x)) };
     case "remove": return { ...q, [list]: q[list].filter((x) => x.id !== op.id) };
+    // Dropped on another one: it takes that one's place.
+    case "move": {
+      const from = q[list].findIndex((x) => x.id === op.id);
+      const to = q[list].findIndex((x) => x.id === op.to);
+      if (from < 0 || to < 0 || from === to) return q;
+      const next = [...q[list]];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      return { ...q, [list]: next };
+    }
     default: return q;
   }
 }

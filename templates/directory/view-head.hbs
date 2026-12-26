@@ -1,0 +1,6 @@
+{{!-- A folder window's tools (owner 2026-12-26). --}}
+<header class="bxf-fv__head">
+  <search class="bxf-dir__row"><input type="search" name="fvsearch" autocomplete="off" value="{{query}}" placeholder="{{placeholder}}" aria-label="{{placeholder}}"></search>
+  <button type="button" class="bxf-dir__ibtn" data-action="bxfFvSort" aria-label="{{sortLabel}}" title="{{sortLabel}}"><i class="fa-solid {{sortIcon}}" inert></i></button>
+  {{#if canCreate}}<button type="button" class="bxf-dir__ibtn is-primary" data-action="bxfFvNew" aria-label="{{localize "BUXA.Dir.CreateHere"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+</header>

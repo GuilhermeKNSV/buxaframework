@@ -20,7 +20,4 @@
   @keyframes bxf-nz-slide { from { opacity: 0; translate: -24px 0; } }
   @keyframes bxf-nz-bar { from { transform: scaleY(0); } }
   @media (prefers-reduced-motion: reduce) { .bxf.bxf-namedz, .bxf.bxf-namedz * { animation-duration: 0.01ms; } .bxf.bxf-namedz { animation: none; } }
-  .bxf.bxf-zonesui .bxf-zonesui__line { display: flex; align-items: center; gap: 6px; font-weight: 500; }
-  .bxf.bxf-zonesui .bxf-zonesui__line input[type="color"] { flex: none; width: 32px; height: 26px; padding: 0; border: 0; background: none; }
-  .bxf.bxf-zonesui .bxf-zonesui__line input[type="number"] { width: 64px; height: 26px; }
 }

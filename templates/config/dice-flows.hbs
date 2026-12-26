@@ -1,0 +1,36 @@
+{{!-- Dice page: what the roll does with resources, and the dice it adds by itself (2026-12-24). Context: the open group (flow = flow-config flowView). --}}
+<section class="bxf-grp__blk is-flow">
+  <header class="bxf-grp__bt"><span>{{localize "BUXA.Flow.Title"}}</span></header>
+  {{#each flow.flows}}
+  <div class="bxf-grp__flow">
+    <div class="bxf-grp__line"><b class="bxf-grp__kind">{{name}}</b>
+      {{#if who}}<span class="bxf-seg">{{#each who}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.who" data-seg-value="{{value}}">{{label}}</button>{{/each}}</span>{{/if}}
+      {{#unless isEq}}<input type="text" class="bxf-num" data-path="{{path}}.amount" value="{{amount}}" aria-label="{{localize "BUXA.Config.Amount"}}">{{/unless}}
+      {{#if refund}}<span class="bxf-grp__dim">{{localize "BUXA.Flow.OfCost"}}</span>{{/if}}
+      {{#if by}}<select data-path="{{path}}.by" aria-label="{{localize "BUXA.Config.Amount"}}">{{#each by}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+      {{#if resources}}<select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Grp.Resource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+      <button type="button" class="bxf-ibtn bxf-grp__x" data-grp="flow-off" data-j="{{j}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button></div>
+    {{#if isEq}}<div class="bxf-fbox" data-fbox data-fpath="{{path}}.eq" data-value="{{eqText}}" data-label="{{name}}" data-flast></div>{{/if}}
+    <div class="bxf-grp__line bxf-grp__sub">
+      <select data-path="{{path}}.when" aria-label="{{localize "BUXA.Grp.WhenLbl"}}">{{#each when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <span class="bxf-grp__pct"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.chance" value="{{chance}}" aria-label="{{localize "BUXA.Grp.Chance"}}">%</span>
+      {{#if into}}<span class="bxf-grp__pair"><span class="bxf-grp__dim">{{localize "BUXA.Flow.Into"}}</span><select data-path="{{path}}.into" aria-label="{{localize "BUXA.Flow.Into"}}">{{#each into}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></span>{{/if}}
+      {{#if over}}<span class="bxf-grp__pair"><span class="bxf-grp__dim">{{localize "BUXA.Flow.Over"}}</span><select data-path="{{path}}.over" aria-label="{{localize "BUXA.Flow.Over"}}">{{#each over}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></span>{{/if}}</div>
+    {{#if err}}<p class="bxf-field-error">{{err}}</p>{{/if}}
+  </div>
+  {{/each}}
+  {{#if flow.canFlow}}<div class="bxf-grp__adds">{{#each flow.addFlows}}<button type="button" class="bxf-grp__add" data-grp="flow" data-kind="{{value}}">＋ {{label}}</button>{{/each}}</div>{{/if}}
+</section>
+<section class="bxf-grp__blk is-more">
+  <header class="bxf-grp__bt"><span>{{localize "BUXA.Flow.More"}}</span></header>
+  {{#each flow.more}}
+  <div class="bxf-grp__flow"><div class="bxf-grp__line"><span class="bxf-grp__dim">+</span><input type="text" class="bxf-num" data-path="{{path}}.dice" value="{{dice}}" placeholder="1d6" aria-label="{{localize "BUXA.Grp.Blk.dice"}}">
+    <select data-path="{{path}}.if" aria-label="{{localize "BUXA.Grp.WhenLbl"}}">{{#each ifs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    {{#if share}}<span class="bxf-grp__pct"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.pct" value="{{pct}}" aria-label="%">%</span><select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Grp.Resource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    {{#if isFx}}<select data-path="{{path}}.effect" aria-label="{{localize "BUXA.Grp.ApplyEffect"}}"><option value="">—</option>{{#each effects}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    {{#if isRound}}<input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.n" value="{{n}}" aria-label="{{localize "BUXA.Flow.If.round"}}">{{/if}}
+    <button type="button" class="bxf-ibtn bxf-grp__x" data-grp="more-off" data-j="{{j}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button></div>
+  {{#if err}}<p class="bxf-field-error">{{err}}</p>{{/if}}</div>
+  {{/each}}
+  {{#if flow.canMore}}<div class="bxf-grp__adds"><button type="button" class="bxf-grp__add" data-grp="more">＋ {{localize "BUXA.Flow.AddMore"}}</button></div>{{/if}}
+</section>

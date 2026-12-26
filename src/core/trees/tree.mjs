@@ -1,6 +1,7 @@
 import { isPlainObject } from "../deep.mjs";
 import { readFog } from "./fog.mjs";
-import { RARITY_HEX, RARITIES } from "../rarity.mjs";
+import { readGroupRules } from "./groups.mjs";
+import { RARITY_HEX, cleanRarity } from "../rarity.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14). Pure. Built for small trees and very large ones (thousands of nodes).
@@ -12,8 +13,14 @@ import { RARITY_HEX, RARITIES } from "../rarity.mjs";
  *   bg: picture behind the tree, flow: learned lines glow and flow,
  *   currencies: [{ id, name, img, color, levels: { on, every, points }, gm, items: [uuid] }]  (board 60 B: point types),
  *   unlockItems: [uuid] (using one adds this tree to the character), resetItems: [uuid] (using one resets it),
+ *   names: names under the nodes, texts: [{ id, x, y, text, size, color }] (free words on the board),
+ *   refundCost: { kind: "none" | "money" | "item", cur, amount, uuid } (what taking a point back costs a player),
+ *   earn.max: most points from levels, quests and items (0: no limit; the GM's own gifts come on top),
+ *   earn.quests: { on, points, uuids } (points per finished quest; no uuids: every quest) (board 134),
  *   builds: { on, swap: "free" | "peace" (out of combat) | "item" (one used up), items: [uuid] } (board 60 C) }
  * A group may have a capstone (a node inside it, learned for free once every other node of the group is learned).
+ * Groups may also have rules: core/trees/groups.
+ * node.grow (board 134): { cost, by: { [reward index]: n } }: ranks 2+ are made from rank 1 (edit.grown).
  * A rank may cost a currency (`cur`: its id) instead of the tree's points.
  * node = { id, x, y, size: "xs" | "sm" | "md" | "lg" | "xl", shape: "square" | "round" | "diamond" | "hex", img, label, color, rarity, start,
  *          lore, ranks: [{ cost, rewards: [reward] }], needs: [need], hidden: "no" | "shape" | "none" }
@@ -28,9 +35,11 @@ import { RARITY_HEX, RARITIES } from "../rarity.mjs";
  * reward dna (board 101): { uuid, mode: "give" | "evolve", from? (evolve), activate: "no" | "empty" | "replace" }.
  */
 export const TREE_VERSION = 1;
-export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400, ranks: 20, rewards: 12, needs: 8, text: 4000, name: 80, cost: 99, every: 100, points: 20, coord: 100000, currencies: 6, items: 20 });
+export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400, ranks: 20, rewards: 12, needs: 8, text: 4000, name: 80, cost: 99, every: 100, points: 20, coord: 100000, currencies: 6, items: 20, texts: 60 });
 export const LOOKS = Object.freeze(["framed", "stars"]);
 export const REFUNDS = Object.freeze(["players", "gm"]);
+export const REFUND_COSTS = Object.freeze(["none", "money", "item"]);
+export const TEXT_SIZES = Object.freeze(["sm", "md", "lg"]);
 export const PROGRESS = Object.freeze(["individual", "shared"]);
 // Owner 2026-11-29: more sizes and shapes.
 export const SIZES = Object.freeze(["xs", "sm", "md", "lg", "xl"]);
@@ -69,7 +78,8 @@ export function defaultTree(name = "Skill tree") {
   return {
     schemaVersion: TREE_VERSION, name: str(name, TREE_LIMITS.name) || "Skill tree", img: "", color: "#d9b25a", bg: "", flow: true,
     look: "framed", refunds: "players", progress: "individual",
-    earn: { levels: { on: true, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
+    earn: { levels: { on: true, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] }, quests: { on: false, points: 1, uuids: [] }, max: 0 },
+    names: true, texts: [], refundCost: { kind: "none", cur: "", amount: 1, uuid: "" },
     assigned: [], nodes: {}, links: [], groups: [], currencies: [], unlockItems: [], resetItems: [],
     builds: { on: true, swap: "free", items: [] }
   };
@@ -123,6 +133,22 @@ function readNeed(n) {
   return typeof n.treeId === "string" && n.treeId ? { kind: "tree", treeId: n.treeId } : null;
 }
 
+/** "Each rank after" (board 134): what every rank past the first adds; null when the ranks are set by hand. */
+export function readGrow(g) {
+  if (!isPlainObject(g)) return null;
+  const by = {};
+  for (const [k, v] of Object.entries(isPlainObject(g.by) ? g.by : {})) if (/^\d{1,2}$/.test(k) && Number.isFinite(v) && v !== 0) by[k] = v;
+  return { cost: int(g.cost, -TREE_LIMITS.cost, TREE_LIMITS.cost, 0), by };
+}
+
+function readRefundCost(c) {
+  const kind = pick(c?.kind, REFUND_COSTS, "none");
+  const out = { kind, cur: str(c?.cur, 40), amount: int(c?.amount, 1, 1000000000, 1), uuid: uuid(c?.uuid) ?? "" };
+  return (kind === "money" && !out.cur) || (kind === "item" && !out.uuid) ? { ...out, kind: "none" } : out;
+}
+
+const readText = (t) => (isPlainObject(t) && ID.test(t.id ?? "") && str(t.text, 200).trim() ? { id: t.id, x: num(t.x), y: num(t.y), text: str(t.text, 200), size: pick(t.size, TEXT_SIZES, "md"), color: color(t.color, "#e6e9f0") } : null);
+
 export function readNode(id, n) {
   if (!ID.test(id) || !isPlainObject(n)) return null;
   const ranks = (Array.isArray(n.ranks) ? n.ranks : []).slice(0, TREE_LIMITS.ranks).map((r) => ({
@@ -132,13 +158,14 @@ export function readNode(id, n) {
   return {
     id, x: num(n.x), y: num(n.y),
     size: pick(n.size, SIZES, "sm"), shape: pick(n.shape, SHAPES, "square"),
-    img: str(n.img, 400), label: str(n.label, TREE_LIMITS.name), color: color(n.color), rarity: pick(n.rarity, RARITIES, "common"),
+    img: str(n.img, 400), label: str(n.label, TREE_LIMITS.name), color: color(n.color), rarity: cleanRarity(n.rarity, "common"),
     start: n.start === true, lore: str(n.lore, TREE_LIMITS.text),
     ranks: ranks.length ? ranks : [{ cost: 1, rewards: [] }],
     needs: (Array.isArray(n.needs) ? n.needs : []).slice(0, TREE_LIMITS.needs).map(readNeed).filter(Boolean),
     hidden: pick(n.hidden, HIDDEN, "no"),
     // Board 91: from this node on, only N nodes ahead show (core/trees/fog).
-    fog: readFog(n.fog)
+    fog: readFog(n.fog),
+    ...(readGrow(n.grow) ? { grow: readGrow(n.grow) } : {})
   };
 }
 
@@ -170,7 +197,7 @@ export function readTree(flag) {
   }).map((l) => ({ ...(l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }), ...readLinkLook(l) }));
   const groups = (Array.isArray(flag.groups) ? flag.groups : []).slice(0, TREE_LIMITS.groups).filter((g) => isPlainObject(g) && ID.test(g.id ?? "")).map((g) => ({
     id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400),
-    capstone: ID.test(g.capstone) && nodes[g.capstone] ? g.capstone : ""
+    capstone: ID.test(g.capstone) && nodes[g.capstone] ? g.capstone : "", ...readGroupRules(g)
   }));
   const currencies = (Array.isArray(flag.currencies) ? flag.currencies : []).slice(0, TREE_LIMITS.currencies).map(readCurrency).filter(Boolean);
   // A rank priced in a currency the tree no longer has costs the tree's points.
@@ -189,8 +216,13 @@ export function readTree(flag) {
       on: e.on !== false, name: str(e.name, TREE_LIMITS.name), img: str(e.img, 400), color: color(e.color, ""),
       levels: { on: e.on !== false && e.levels?.on !== false, every: int(e.levels?.every, 1, TREE_LIMITS.every, 1), points: int(e.levels?.points, 1, TREE_LIMITS.points, 1) },
       gm: e.on !== false && e.gm !== false,
-      item: { on: e.on !== false && e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) }
+      item: { on: e.on !== false && e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) },
+      quests: { on: e.on !== false && e.quests?.on === true, points: int(e.quests?.points, 1, TREE_LIMITS.points, 1), uuids: uuids(e.quests?.uuids) },
+      max: int(e.max, 0, 9999, 0)
     },
+    names: flag.names !== false,
+    texts: (Array.isArray(flag.texts) ? flag.texts : []).slice(0, TREE_LIMITS.texts).map(readText).filter(Boolean),
+    refundCost: readRefundCost(flag.refundCost),
     assigned: (Array.isArray(flag.assigned) ? flag.assigned : []).filter((x) => typeof x === "string" && x).slice(0, 200),
     nodes, links, groups, currencies, unlockItems: uuids(flag.unlockItems), resetItems: uuids(flag.resetItems),
     builds: { on: flag.builds?.on !== false, swap: pick(flag.builds?.swap, SWAPS, "free"), items: uuids(flag.builds?.items) }
@@ -198,7 +230,7 @@ export function readTree(flag) {
 }
 
 /** Whether the tree's own points can be earned at all (not removed, and at least one way to earn them is on). */
-export const basePointsOn = (tree) => tree.earn?.on !== false && (tree.earn?.levels?.on === true || tree.earn?.gm === true || tree.earn?.item?.on === true);
+export const basePointsOn = (tree) => tree.earn?.on !== false && (tree.earn?.levels?.on === true || tree.earn?.gm === true || tree.earn?.item?.on === true || tree.earn?.quests?.on === true);
 /** The point type a new rank costs: the tree's own points while they can be earned, else its first point type. */
 export const defaultCur = (tree) => (basePointsOn(tree) || !tree.currencies?.length ? "" : tree.currencies[0].id);
 /** The shown name of the tree's own points. */
@@ -233,16 +265,6 @@ export function graphOf(tree) {
   g = { into, out, excl };
   graphs.set(tree, g);
   return g;
-}
-
-/** Where a new node can go without overlapping: the bounding box of the tree (for zoom to fit and the minimap). */
-export function boundsOf(tree) {
-  const ns = Object.values(tree.nodes);
-  if (!ns.length) return { x: 0, y: 0, w: 0, h: 0 };
-  let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
-  for (const n of ns) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
-  for (const g of tree.groups) { x0 = Math.min(x0, g.x); y0 = Math.min(y0, g.y); x1 = Math.max(x1, g.x + g.w); y1 = Math.max(y1, g.y + g.h); }
-  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
 /** The nodes inside a group's frame (by position). */

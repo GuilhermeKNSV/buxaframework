@@ -16,6 +16,8 @@ export const PREFS = Object.freeze([
   { id: "hotbarSize", kind: "range", world: "pdHotbarSize", def: 100, min: 60, max: 140, step: 5, section: "display" },
   { id: "noticeSeconds", kind: "number", world: "pdNoticeSeconds", def: 3, min: 1, max: 10, step: 1, section: "display" },
   { id: "motion", kind: "choice", world: "pdMotion", def: "full", choices: ["full", "reduced"], section: "display" },
+  // Owner 2026-12-23: your own dice open the chat (ui/chat/chat-on-roll).
+  { id: "chatOnRoll", kind: "toggle", world: "pdChatOnRoll", def: true, section: "display" },
   // Board 72 A: right-clicking a token opens Buxa's card, or Foundry's own HUD.
   { id: "tokenMenu", kind: "choice", world: "pdTokenMenu", def: "buxa", choices: ["buxa", "foundry"], section: "display" }
 ].map((p) => Object.freeze(p)));

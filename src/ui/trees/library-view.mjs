@@ -1,5 +1,6 @@
 import { MAIN_TAB, indexFolders, viewOf, contentsOf } from "../../core/directory/model.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The tree editor's Library (board 116, owner 2026-12-12: "a copy of the Foundry sidebar"). Pure HTML.
@@ -16,7 +17,6 @@ export const TOPS = Object.freeze(["items", "effects", "categories", "node"]);
 export const SUBS = Object.freeze(["attribute", "resource", "proficiency", "stats", "saved"]);
 const ROWS = 200;
 const SUB_KIND = { attribute: "attribute", resource: "resource", proficiency: "proficiency", stats: "other" };
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** Which top tab a thing shows under. */
 export const segmentOf = (thing) => (thing.kind === "effect" ? "effects" : "items");
@@ -52,7 +52,7 @@ function bodyHtml(s, data, { L, F }) {
   const thingRow = (t, sub = null) => {
     count += 1;
     if (count > ROWS) return "";
-    const line = sub ?? `${L(`BUXA.Disc.ItemKind.${t.kind}`)} · ${L(`BUXA.Rarity.${t.rarity}`)}`;
+    const line = sub ?? `${L(`BUXA.Disc.ItemKind.${t.kind ?? "item"}`)} · ${L(`BUXA.Rarity.${t.rarity}`)}`;
     return `<li class="bxf-tl__row" draggable="true" data-tl-uuid="${esc(t.uuid)}" style="--c: ${rarityColorVar(t.rarity)}"><span class="bxf-tl__ic">${t.img ? `<img src="${esc(t.img)}" alt="" draggable="false">` : ""}</span><span class="bxf-tl__name"><b>${esc(t.name)}</b><small>${esc(line)}</small></span></li>`;
   };
   const folderRow = (id, name, color, inner, n) => `<li class="bxf-tl__fold${open.has(id) ? " is-open" : ""}"><button type="button" class="bxf-tl__fhead" data-tl-fold="${esc(id)}" aria-expanded="${open.has(id)}" style="--fc: ${esc(color || "var(--bxf-line-strong)")}"><i class="fa-solid fa-folder${open.has(id) ? "-open" : ""}" inert></i><b>${esc(name)}</b><small>${n}</small></button>${open.has(id) ? `<ul class="bxf-tl__in">${inner() || say(L("BUXA.Dir.FolderEmpty"))}</ul>` : ""}</li>`;

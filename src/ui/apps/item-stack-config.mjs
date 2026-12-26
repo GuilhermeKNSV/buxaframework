@@ -3,6 +3,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { groupsOf } from "../../core/items/groups.mjs";
 import { scopeView } from "./group-scope.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Configure → Function → Stacks (board 68 C): one ordered list of rows — Needs · Use up · Give · If — read top to
@@ -37,7 +38,6 @@ export function buildStackRowsView({ draft, info, localize: L }) {
  * Clicks of the Stacks card. deps: { scope, get(), set(draft), newId(), stacks() → [{ uuid, name, img, rarity, line }], L }
  */
 export function wireStackRows(root, { scope, get, set, newId, stacks, L }) {
-  const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const setPath = (d, path, value) => {
     const parts = path.split(".");
     const out = structuredClone(d);

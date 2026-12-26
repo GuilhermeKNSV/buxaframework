@@ -58,17 +58,27 @@ export const useGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.las
  */
 export function takeOut(dna, itemId, ownedIds) {
   const owned = new Set(ownedIds.filter((x) => x !== itemId));
-  const sources = dna.sources[itemId] ?? [];
+  let next = dna;
   const restored = [];
-  const active = { ...dna.active };
-  for (const [field, id] of Object.entries(dna.active)) {
-    if (id !== itemId) continue;
-    const back = sources.find((s) => s.field === field && s.fallback && owned.has(s.fallback))?.fallback ?? null;
-    if (back) active[field] = back; else delete active[field];
-    restored.push({ field, itemId: back });
+  const fields = new Set([...Object.keys(dna.active).filter((f) => dna.active[f] === itemId), ...(dna.sources[itemId] ?? []).map((s) => s.field).filter(Boolean)]);
+  for (const field of fields) {
+    const back = (dna.sources[itemId] ?? []).find((s) => s.field === field && s.fallback && owned.has(s.fallback))?.fallback ?? null;
+    if (dna.active[field] === itemId) restored.push({ field, itemId: back });
+    next = handBack(next, field, itemId, back);
   }
-  return { dna: forget({ ...dna, active }, itemId), restored };
+  return { dna: forget(dropFallback(next, itemId), itemId), restored };
 }
+
+const mapSources = (dna, fn) => ({ ...dna, sources: Object.fromEntries(Object.entries(dna.sources).map(([id, list]) => [id, list.map((s) => fn(s, id))])) });
+/** `itemId` leaves a field: what was there before it comes back, now or (when another DNA covers it) once that one ends. */
+function handBack(dna, field, itemId, back) {
+  const active = { ...dna.active };
+  if (active[field] === itemId) { if (back) active[field] = back; else delete active[field]; }
+  return mapSources({ ...dna, active }, (s) => (s.field === field && s.fallback === itemId ? { ...s, fallback: back } : s));
+}
+/** Nothing waits for a DNA that is gone any more. */
+const dropFallback = (dna, itemId) => mapSources(dna, (s) => (s.fallback === itemId ? { ...s, fallback: null } : s));
+
 /** Grants that hold while the item is worn / carried. */
 export const heldGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.mode === "give" && (g.lasts === "equipped" || g.lasts === "carried" || g.lasts === "form"));
 
@@ -88,12 +98,20 @@ export function addSource(dna, itemId, source, { dnaRules, fieldIds, grant }) {
   const mode = grant?.activate ?? "no";
   const field = mode === "no" ? null : fieldFor(grant, dnaRules, fieldIds);
   if (!field || (mode === "empty" && next.active[field])) return { dna: next, activated: null };
-  if (next.active[field] === itemId) return { dna: next, activated: null };
+  const temp = source.kind === "item" || source.kind === "timed";
+  if (next.active[field] === itemId) {
+    // Already there because of another temporary source: this one holds the field too, with the same way back. For good:
+    // the field is its own now, so the temporary ones no longer give it back when they end.
+    const holder = list.find((s) => s.field === field);
+    if (!holder) return { dna: next, activated: null };
+    const mine = temp ? next.sources[itemId].map((s) => (s.id === source.id ? { ...s, field, fallback: holder.fallback ?? null } : s))
+      : next.sources[itemId].map(({ field: f, fallback: b, ...s }) => (f && f !== field ? { ...s, field: f, fallback: b } : s));
+    return { dna: { ...next, sources: { ...next.sources, [itemId]: mine } }, activated: null };
+  }
   const prev = next.active[field] ?? null;
   const r = setActive(next, field, itemId, { rulesOf: () => dnaRules });
   if (!r.ok) return { dna: next, activated: null };
   // A temporary activation remembers what was there, to put it back when it ends.
-  const temp = source.kind === "item" || source.kind === "timed";
   const sources = { ...r.dna.sources, [itemId]: r.dna.sources[itemId].map((s) => (s.id === source.id && temp ? { ...s, field, fallback: prev } : s)) };
   next = { ...r.dna, sources };
   return { dna: next, activated: field };
@@ -101,30 +119,27 @@ export function addSource(dna, itemId, source, { dnaRules, fieldIds, grant }) {
 
 /**
  * Remove sources (by id) everywhere. A DNA left with no source at all, that only ever had temporary ones, is no
- * longer owned (→ removeIds). A field a temporary source activated goes back to its fallback when still owned.
+ * longer owned (→ removeIds). A field a temporary source activated goes back to what was there before it (when still
+ * owned), unless another source holds the field too; a field covered by another DNA goes back once that one ends.
  * ownedIds: ids still on the actor. → { dna, removeIds: [itemId], restored: [{ field, itemId|null }] }
  */
 export function endSources(dna, ids, ownedIds) {
-  const gone = new Set(ids);
   const owned = new Set(ownedIds);
-  let next = { ...dna, sources: { ...dna.sources }, active: { ...dna.active } };
+  let next = dna;
   const removeIds = [];
-  const restored = [];
-  for (const [itemId, list] of Object.entries(dna.sources)) {
-    const ending = list.filter((s) => gone.has(s.id));
-    if (!ending.length) continue;
-    const left = list.filter((s) => !gone.has(s.id));
-    next.sources[itemId] = left;
-    for (const s of ending) {
-      if (!s.field || next.active[s.field] !== itemId) continue;
-      // Still held by another source: it stays where it is.
-      if (left.length) continue;
-      const back = s.fallback && owned.has(s.fallback) && s.fallback !== itemId ? s.fallback : null;
-      if (back) next.active[s.field] = back; else delete next.active[s.field];
-      restored.push({ field: s.field, itemId: back });
+  for (const sourceId of ids) {
+    for (const itemId of Object.keys(next.sources)) {
+      const s = next.sources[itemId].find((x) => x.id === sourceId);
+      if (!s) continue;
+      const left = next.sources[itemId].filter((x) => x.id !== sourceId);
+      next = { ...next, sources: { ...next.sources, [itemId]: left } };
+      if (s.field && !left.some((x) => x.field === s.field)) {
+        next = handBack(next, s.field, itemId, s.fallback && owned.has(s.fallback) && s.fallback !== itemId ? s.fallback : null);
+      }
+      if (!left.length) { removeIds.push(itemId); owned.delete(itemId); next = forget(dropFallback(next, itemId), itemId); }
     }
-    if (!left.length) { removeIds.push(itemId); next = forget(next, itemId); }
   }
+  const restored = Object.keys(dna.active).filter((f) => next.active[f] !== dna.active[f]).map((field) => ({ field, itemId: next.active[field] ?? null }));
   return { dna: next, removeIds, restored };
 }
 
@@ -168,14 +183,21 @@ export function heldNow(dna) {
 }
 
 /**
- * Evolve: the DNA item that came from `fromUuid` becomes the one from `toUuid` — same fields, same sources.
- * originOf(itemId) → uuid · newId: the new DNA item's id → { dna, oldId } | null when the character lacks `from`.
+ * Evolve: the DNA item that came from `fromUuid` becomes the one from `toUuid` — same fields, same sources, and a field
+ * that was waiting to go back to the old one goes back to the new one.
+ * originOf(itemId) → uuid · newId: the new DNA item's id · owned: the character already had the new one
+ * → { dna, oldId } | null when the character lacks `from` (or it would become itself).
  */
-export function evolveIn(dna, ownedIds, originOf, fromUuid, newId) {
+export function evolveIn(dna, ownedIds, originOf, fromUuid, newId, { owned = false } = {}) {
   const oldId = ownedIds.find((id) => originOf(id) === fromUuid);
-  if (!oldId) return null;
-  const active = Object.fromEntries(Object.entries(dna.active).map(([f, id]) => [f, id === oldId ? newId : id]));
-  const sources = { ...dna.sources, [newId]: [...(dna.sources[newId] ?? []), ...(dna.sources[oldId] ?? [{ id: `evo${oldId}`, kind: "permanent" }])] };
+  if (!oldId || oldId === newId) return null;
+  // A DNA is active in one field at a time: the evolved one takes the old one's field.
+  const moved = Object.values(dna.active).includes(oldId);
+  const active = Object.fromEntries(Object.entries(dna.active).filter(([, id]) => !(moved && id === newId)).map(([f, id]) => [f, id === oldId ? newId : id]));
+  const mine = dna.sources[newId]?.length ? dna.sources[newId] : owned ? [{ id: `own${newId}`, kind: "permanent" }] : [];
+  const old = dna.sources[oldId]?.length ? dna.sources[oldId] : [{ id: `evo${oldId}`, kind: "permanent" }];
+  const sources = { ...dna.sources, [newId]: [...mine, ...old] };
   delete sources[oldId];
-  return { dna: { ...dna, active, sources }, oldId };
+  const next = mapSources({ ...dna, active, sources }, (s, id) => (s.fallback === oldId ? { ...s, fallback: id === newId ? null : newId } : id === newId && s.fallback === newId ? { ...s, fallback: null } : s));
+  return { dna: next, oldId };
 }

@@ -1,6 +1,7 @@
 import { isPlainObject } from "../deep.mjs";
 import { graphOf, groupNodes, capstoneGroup } from "./tree.mjs";
 import { foggedNodes } from "./fog.mjs";
+import { capstoneNeed, groupBlock, ruledGroups } from "./groups.mjs";
 
 /**
  * Progress in a skill tree (board 59). Pure.
@@ -94,17 +95,32 @@ export function spentIn(tree, prog, groupId = "") {
   return [""].concat((tree.currencies ?? []).map((c) => c.id)).reduce((n, c) => n + spentPoints(tree, prog, c, only), 0);
 }
 
+/** Points spent in the tree outside one group: what opens a closed group (board 134). */
+export const spentOutside = (tree, prog, group) => spentIn(tree, prog) - spentIn(tree, prog, group.id);
+
+/** How many of a group's nodes are learned, and how many its free node asks for. */
+function capstoneCount(tree, prog, g) {
+  const members = groupNodes(tree, g).filter((id) => id !== g.capstone && !capstoneGroup(tree, id));
+  return { have: members.filter((id) => (prog.ranks[id] ?? 0) > 0).length, need: capstoneNeed(g, members.length), count: members.length };
+}
+
 /** Capstones whose group is complete and that are not learned yet (the service learns them for free). */
 export function capstonesReady(tree, prog) {
   return tree.groups.filter((g) => g.capstone && tree.nodes[g.capstone] && !(prog.ranks[g.capstone] > 0)).filter((g) => {
-    const members = groupNodes(tree, g).filter((id) => id !== g.capstone && !capstoneGroup(tree, id));
-    return members.length > 0 && members.every((id) => (prog.ranks[id] ?? 0) > 0);
+    const c = capstoneCount(tree, prog, g);
+    return c.count > 0 && c.have >= c.need;
   }).map((g) => g.capstone);
 }
 
-/** Points earned and left. level: the character's level (shared trees: the lowest level among the assigned). */
-export function pointsOf(tree, prog, level) {
-  const earned = levelPoints(tree, level) + (tree.earn.gm ? prog.gm : 0) + prog.item;
+/** What the levels, finished quests and items give, up to the tree's limit (board 134); the GM's gifts come on top. */
+export function earnedPoints(tree, prog, level, quests = 0) {
+  const own = levelPoints(tree, level) + (tree.earn.quests?.on ? quests * tree.earn.quests.points : 0) + prog.item;
+  return tree.earn.max > 0 ? Math.min(tree.earn.max, own) : own;
+}
+
+/** Points earned and left. quests: how many of the tree's quests are done. level: the character's level (shared trees: the lowest level among the assigned). */
+export function pointsOf(tree, prog, level, quests = 0) {
+  const earned = earnedPoints(tree, prog, level, quests) + (tree.earn.gm ? prog.gm : 0);
   const spent = spentPoints(tree, prog);
   return { earned, spent, left: earned - spent };
 }
@@ -141,7 +157,8 @@ export function needsOf(node, ctx, tree = null, prog = null) {
 /**
  * How a node shows and whether its next rank can be learned.
  * → { state: "learned" | "maxed" | "can" | "locked" | "hidden", rank, max, next: { cost } | null, reason, needs }
- * reason: "max" | "path" | "needs" | "points" | "excluded" | "capstone" | null
+ * reason: "max" | "path" | "needs" | "points" | "excluded" | "capstone" | "group-level" | "group-spent" | "group-max" | null
+ * (a group reason comes with `group` and `groupN`: which group, and its number)
  * ctx.pointsLeft: the tree's points; ctx.curLeft: { currencyId: left } (a rank priced in a currency checks that).
  */
 export function nodeState(tree, prog, id, ctx) {
@@ -163,6 +180,9 @@ export function nodeState(tree, prog, id, ctx) {
   // A capstone is never bought: it comes free once its group is complete (board 60 B).
   const cap = rank === 0 ? capstoneGroup(tree, id) : null;
   if (cap) return { state: "locked", rank, max, next: { cost: 0, cur: "" }, reason: "capstone", capstoneOf: cap.id, needs };
+  // Board 134: a closed or full group.
+  const shut = rank === 0 ? groupBlock(tree, prog, id, { level: ctx.level, spentOutside: (g) => spentOutside(tree, prog, g) }) : null;
+  if (shut) return { state: "locked", rank, max, next, reason: shut.reason, group: shut.group.id, groupN: shut.n, needs };
   const left = next.cur ? ctx.curLeft?.[next.cur] ?? 0 : ctx.pointsLeft ?? Infinity;
   const reason = !path ? "path" : !needsOk ? "needs" : left < next.cost ? "points" : null;
   return { state: reason ? (rank > 0 ? "learned" : "locked") : rank > 0 ? "learned" : "can", rank, max, next, reason, needs, canLearn: !reason };
@@ -204,13 +224,23 @@ export function canRefund(tree, prog, id) {
       if (need.kind === "spent" && spentOf(prog, need.groupId) >= need.min && spentOf(after, need.groupId) < need.min) return { ok: false, reason: "needed" };
     }
   }
+  // A group opened by points spent in the rest of the tree must stay open while it has learned nodes (board 134).
+  for (const { group, ids } of ruledGroups(tree).list) {
+    if (group.openSpent && ids.some((k) => !gone(k)) && spentOutside(tree, prog, group) >= group.openSpent && spentOutside(tree, after, group) < group.openSpent) return { ok: false, reason: "needed" };
+  }
   return { ok: true, entry, capstones: lost };
+}
+
+/** Does the group fall under what its free node asks for once this node is gone? */
+function capstoneBreaks(tree, prog, g, id) {
+  const c = capstoneCount(tree, prog, g);
+  return c.have - ((prog.ranks[id] ?? 0) > 0 ? 1 : 0) < c.need;
 }
 
 /** The learned capstones taken back when the last rank of a node goes (it leaves their group incomplete). */
 export function capstonesLost(tree, prog, id) {
   if (capstoneGroup(tree, id)) return [];
-  return [...new Set(tree.groups.filter((g) => g.capstone && g.capstone !== id && (prog.ranks[g.capstone] ?? 0) > 0 && groupNodes(tree, g).includes(id)).map((g) => g.capstone))];
+  return [...new Set(tree.groups.filter((g) => g.capstone && g.capstone !== id && (prog.ranks[g.capstone] ?? 0) > 0 && groupNodes(tree, g).includes(id) && capstoneBreaks(tree, prog, g, id)).map((g) => g.capstone))];
 }
 
 /** The learned nodes a path reaches: from start nodes, capstones and nodes given for free (by the GM). */
@@ -279,4 +309,17 @@ export function pathTo(tree, prog, target) {
   const ids = [];
   for (let id = best.id; id; id = next.get(id)) ids.push(id);
   return { ids, cost: best.d };
+}
+
+/** What a plan's next ranks cost: { need: { "" | currencyId: n }, total }. The same node twice counts its next ranks. */
+export function planCost(tree, prog, plan) {
+  const need = {};
+  const at = {};
+  for (const id of plan) {
+    const rank = at[id] ?? prog.ranks[id] ?? 0;
+    const r = tree.nodes[id]?.ranks[rank];
+    at[id] = rank + 1;
+    if (r) need[r.cur || ""] = (need[r.cur || ""] ?? 0) + r.cost;
+  }
+  return { need, total: Object.values(need).reduce((n, x) => n + x, 0) };
 }

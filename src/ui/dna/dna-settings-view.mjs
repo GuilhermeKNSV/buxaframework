@@ -1,6 +1,6 @@
 import { readDna, dnaFieldsOf, fitsOf, isDnaKind } from "../../core/dna/dna.mjs";
 import { thumbStyle } from "../../core/items/thumb.mjs";
-import { RARITIES } from "../../core/rarity.mjs";
+import { cleanRarity } from "../../core/rarity.mjs";
 
 /**
  * DNA settings for one character (ADR 0017 phase 3; owner brief §14): the GM's one place for this character's DNA.
@@ -10,7 +10,7 @@ import { RARITIES } from "../../core/rarity.mjs";
 export function buildDnaSettingsView({ cfg, owned, flag, world, L, F }) {
   const dna = readDna(flag);
   const mine = owned.filter((o) => isDnaKind(o.rules?.kind));
-  const rarityOf = (r) => (RARITIES.includes(r) ? r : "common");
+  const rarityOf = (r) => (cleanRarity(r, "common"));
   const opt = (value, label, selected) => ({ value, label, selected });
 
   const fields = dnaFieldsOf(cfg).map((f) => {

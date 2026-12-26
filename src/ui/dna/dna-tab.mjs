@@ -1,10 +1,13 @@
+import { cleanRarity } from "../../core/rarity.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-import { readDna, setActive, forget, fitsOf, dnaFieldsOf, isDnaKind, DNA_VERSION } from "../../core/dna/dna.mjs";
+import { readDna, setActive, switchBlock, forget, fitsOf, dnaFieldsOf, isDnaKind, DNA_VERSION } from "../../core/dna/dna.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
 import { buildDnaView } from "./dna-view.mjs";
+import { esc } from "../../core/html.mjs";
+import { clashIn } from "../../services/dna-live.mjs";
 
 /**
  * The DNA tab on the character sheet (board 86 A, ADR 0017 phase 1) and the DNA fields in its header.
@@ -13,9 +16,9 @@ import { buildDnaView } from "./dna-view.mjs";
  * - Search; double-click a DNA opens its sheet.
  * - GM right-click a DNA: Make active in a field, Remove (asks first; the DNA item is deleted and leaves every field).
  * The actor's own flag is written by its owner through the write gateway (no other actor is touched).
- * deps: { env, gateway, registry, cardHtml?(item) → Promise<html> (the item hover card) }
+ * deps: { env, gateway, registry, cardHtml?(item) → Promise<html> (the item hover card), levelOf?(actor) }
  */
-export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
+export function createDnaTab({ env, gateway, registry, cardHtml = null, levelOf = () => 0 }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const ui = new WeakMap();
@@ -27,13 +30,24 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
   function context(actor, sheet) {
     if (actor.type !== "character") return null;
     const u = uiOf(sheet);
-    return buildDnaView({ cfg: registry.get("progression"), owned: owned(actor), flag: actor._source?.flags?.[MODULE_ID]?.dna, isGM: env.game.user.isGM, isOwner: actor.isOwner, query: u.query, filter: u.filter, field: u.field, all: u.all, L });
+    return buildDnaView({ cfg: registry.get("progression"), owned: owned(actor), flag: actor._source?.flags?.[MODULE_ID]?.dna, isGM: env.game.user.isGM, isOwner: actor.isOwner, level: levelOf(actor), query: u.query, filter: u.filter, field: u.field, all: u.all, L });
   }
 
   const write = (actor, produce, action) => gateway.updateFlag(actor, "dna", (cur) => ({ ...produce(readDna(cur ?? { schemaVersion: DNA_VERSION })), schemaVersion: DNA_VERSION }), { context: { action } });
 
+  /** Says so when another active DNA rejects this one there (the GM too: they can't be active together). */
+  function rejected(actor, fieldId, itemId) {
+    const name = itemId ? clashIn(actor, MODULE_ID, fieldId, itemId) : null;
+    if (name) notices.warn(F("BUXA.Dna.Why.clash", { name }));
+    return Boolean(name);
+  }
+
   async function setField(actor, fieldId, itemId) {
-    const r = setActive(readDna(actor._source?.flags?.[MODULE_ID]?.dna ?? { schemaVersion: DNA_VERSION }), fieldId, itemId, { rulesOf: rulesOf(actor) });
+    const now = readDna(actor._source?.flags?.[MODULE_ID]?.dna ?? { schemaVersion: DNA_VERSION });
+    const stop = env.game.user.isGM ? null : switchBlock(now, fieldId, itemId, { rulesOf: rulesOf(actor), level: levelOf(actor) });
+    if (stop) return notices.warn(F(`BUXA.Dna.Why.${stop.reason}`, { n: stop.level ?? 0 }));
+    if (rejected(actor, fieldId, itemId)) return;
+    const r = setActive(now, fieldId, itemId, { rulesOf: rulesOf(actor) });
     if (!r.ok) return notices.warn(L(`BUXA.Dna.Why.${r.reason}`));
     const res = await write(actor, (d) => setActive(d, fieldId, itemId, { rulesOf: rulesOf(actor) }).dna ?? d, "dna-set");
     if (!res.ok) notices.error(L("BUXA.Dna.Why.failed"));
@@ -153,10 +167,9 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
     const rules = readItemRules(dnaDoc._source?.flags?.[MODULE_ID]?.item);
     const labels = new Map(dnaFieldsOf(registry.get("progression")).map((f) => [f.id, f.label]));
     const field = fitsOf(rules).find((f) => labels.has(f)) ?? null;
-    const esc = (t) => env.foundry.utils.escapeHTML(String(t));
     const pick = await env.foundry.applications.api.DialogV2.confirm({
       window: { title: L("BUXA.Dna.InjectTitle") }, classes: ["bxf", "bxf-dialog"],
-      content: `<div class="bxf-dna-inject"><img src="${esc(dnaDoc.img)}" alt="" style="--r: var(--bxf-rarity-${esc(rules?.rarity ?? "common")})"><div><b style="color: var(--bxf-rarity-${esc(rules?.rarity ?? "common")}-name)">${esc(dnaDoc.name)}</b><em>${esc(F("BUXA.Dna.InjectInto", { actor: actor.name }))}</em></div></div>
+      content: `<div class="bxf-dna-inject"><img src="${esc(dnaDoc.img)}" alt="" style="--r: var(--bxf-rarity-${esc(cleanRarity(rules?.rarity, "common"))})"><div><b style="color: var(--bxf-rarity-${esc(cleanRarity(rules?.rarity, "common"))}-name)">${esc(dnaDoc.name)}</b><em>${esc(F("BUXA.Dna.InjectInto", { actor: actor.name }))}</em></div></div>
         ${field ? `<label class="bxf-dna-inject__on"><input type="checkbox" name="activate" checked> ${esc(F("BUXA.Dna.InjectActivate", { field: labels.get(field) }))}</label>` : ""}`,
       yes: { label: L("BUXA.Dna.Inject"), icon: "", callback: (_e, b) => ({ activate: b.form?.elements?.activate?.checked === true }) },
       no: { label: L("BUXA.Common.Cancel"), icon: "" }
@@ -177,6 +190,7 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
       try { [own] = await actor.createEmbeddedDocuments("Item", [data], { buxa: { via: "dna" } }); } catch { own = null; }
       if (!own) { notices.error(L("BUXA.Dna.Why.failed")); return false; }
     }
+    if (activate && rejected(actor, activate, own.id)) activate = null;
     const res = await write(actor, (d) => {
       const sources = { ...d.sources, [own.id]: [...(d.sources[own.id] ?? []).filter((x) => x.kind !== "gm"), { id: `gm${Date.now().toString(36)}`, kind: "gm" }] };
       const next = { ...d, sources };
@@ -207,5 +221,5 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
     return true;
   }
 
-  return { context, wire, setField, inject, give, write, drop, canvasDrop };
+  return { context, wire, setField, rejected, inject, give, write, drop, canvasDrop };
 }

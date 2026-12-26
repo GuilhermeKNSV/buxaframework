@@ -1,0 +1,7 @@
+{{!-- One happening that gives charges or takes them. Context: a row of chargesExtra.gains / drains. --}}
+<div class="bxf-trow bxf-ch bxf-ch__ev">
+  <select class="bxf-ch__pick" data-path="{{path}}.on" aria-label="{{localize "BUXA.Charges.When"}}">{{#each whens}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  <span class="bxf-ch__dim">{{sign}}</span><input type="text" class="bxf-num bxf-ch__num" data-path="{{path}}.n" value="{{n}}" placeholder="{{localize "BUXA.Charges.All"}}" aria-label="{{localize "BUXA.Charges.Amount"}}">
+  <input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="{{path}}.chance" data-type="int" value="{{chance}}" aria-label="{{localize "BUXA.Charges.Chance"}}"><span class="bxf-ch__dim">%</span>
+  <button type="button" class="bxf-ibtn" data-wr="chargeRowOff" data-dir="{{dir}}" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+</div>

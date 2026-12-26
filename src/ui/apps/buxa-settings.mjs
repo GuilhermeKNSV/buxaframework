@@ -84,7 +84,7 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
       await super._onFirstRender(context, options);
       const own = (el) => el && !el.closest(".bxf-embedded");
       listenTokenGroups(this.element, this.bxfScope, {
-        env, cfg: () => env.game.settings.get(MODULE_ID, "tokenGroups"), pick: (current) => pickImage({ current, last: true }),
+        env, redraw: () => this.render(), cfg: () => env.game.settings.get(MODULE_ID, "tokenGroups"), pick: (current) => pickImage({ current, last: true }),
         write: (edit) => this.#write("tokenGroups", "tokenGroups", { current: env.game.settings.get(MODULE_ID, "tokenGroups"), ...edit })
       });
       this.bxfScope.listen(this.element, "change", (e) => {
@@ -150,7 +150,7 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
       const key = el.dataset.run;
       const fn = settingsRun(key);
       if (!fn || env.game.user.isGM !== true) return;
-      const yes = await api.DialogV2.confirm({ window: { title: L(`BUXA.Set.Action.${key}.Name`) }, content: `<p>${L(`BUXA.Set.Action.${key}.Confirm`)}</p>` });
+      const yes = await api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L(`BUXA.Set.Action.${key}.Name`) }, content: `<p>${L(`BUXA.Set.Action.${key}.Confirm`)}</p>` });
       if (!yes) return;
       el.disabled = true;
       el.textContent = L("BUXA.Set.Action.Run");

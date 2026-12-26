@@ -7,14 +7,18 @@
  *   stamp = { schemaVersion, src, zoom, x, y, rot, group, border, borderImg, color, opacity, bg, bgColor, bgOpacity,
  *             token (the saved PNG), face (the same picture without ring: the sheet portrait),
  *             pop (owner 2026-12-13, a "3D" token: a shape around part of the picture, drawn again over the ring) }
+ *   rarity (owner 2026-12-23): the ring wears this rarity's material instead of a colour, or null; moves: the material is
+ *   alive on the map (false: a still picture).
  * color / bgColor null: the group's colour. group null: the group of the actor's kind (module settings).
  */
 import { isPlainObject } from "../deep.mjs";
+import { RING_SHARE as RING } from "./ring-tools.mjs";
+import { cleanRarity, RARITY_HEX } from "../rarity.mjs";
 
 export const STAMP_VERSION = 1;
 export const GROUPS_VERSION = 1;
 /** Ring width as a share of the token's width, measured on the owner's sample tokens (20 px of 256). */
-export const RING = 0.078;
+export { RING_SHARE as RING } from "./ring-tools.mjs";
 /** The picture reaches a little under the ring so no gap shows between them. */
 export const UNDER = 0.012;
 export const TOKEN_PX = 512;
@@ -29,7 +33,12 @@ export const isPictureBorder = (id) => Object.hasOwn(PICTURE_BORDERS, id ?? "");
 export const borderPicture = (id) => (isPictureBorder(id) ? `modules/buxaframework/assets/tokens/borders/${id}.png` : "");
 /** A picture ring's colour: its own metal (no tint). */
 export const NATURAL = "natural";
-export const BORDERS = Object.freeze(["silver", "pearl", "bronze", "steel", "classic", "flat", "double", "studded", "notched", "thorny", "gem", "braided", "none"]);
+export const BORDERS = Object.freeze(["silver", "pearl", "bronze", "steel", "classic", "flat", "double", "studded", "notched", "thorny", "gem", "braided",
+  "runes", "chain", "scales", "circuit", "filigree", "moons", "clockwork", "eyes", "brush", "fangs", "briar",
+  "wings", "horns", "crown", "swords", "flames", "crystal", "bones", "tentacles", "thunder", "laurel", "sun", "frost", "serpent", "none"]);
+/** Borders with something standing out past the token (rings-grand.mjs): saved with room around the ring. */
+export const GRAND_BORDERS = Object.freeze(["wings", "horns", "crown", "swords", "flames", "crystal", "bones", "tentacles", "thunder", "laurel", "sun", "frost", "serpent"]);
+export const isGrand = (id) => GRAND_BORDERS.includes(id);
 export const BACKS = Object.freeze(["solid", "glow", "rays", "dots", "stripes", "none"]);
 /** Where the token picture comes from (module setting `tokenImageMode`). */
 export const TOKEN_MODES = Object.freeze(["body", "own", "single"]);
@@ -43,7 +52,7 @@ const num = (v, [lo, hi], d) => (typeof v === "number" && Number.isFinite(v) ? M
 
 export const DEFAULT_STAMP = Object.freeze({
   schemaVersion: STAMP_VERSION, src: "", zoom: 100, x: 0, y: 0, rot: 0, group: null,
-  border: "steel", borderImg: "", color: null, opacity: 100, bg: "glow", bgColor: null, bgOpacity: 100, token: "", face: "", pop: []
+  border: "steel", borderImg: "", color: null, rarity: null, moves: true, opacity: 100, bg: "glow", bgColor: null, bgOpacity: 100, token: "", face: "", pop: []
 });
 
 /**
@@ -91,6 +100,8 @@ export function readPop(v) {
   return out;
 }
 
+const readRarity = (r) => cleanRarity(r);
+
 /** A stored stamp, cleaned (ADR 0001: anything unreadable is the default, never misread); null when there is none. */
 export function readStamp(s) {
   if (!isPlainObject(s) || s.schemaVersion !== STAMP_VERSION) return null;
@@ -100,7 +111,7 @@ export function readStamp(s) {
     zoom: num(s.zoom, STAMP_LIMITS.zoom, d.zoom), x: num(s.x, STAMP_LIMITS.x, 0), y: num(s.y, STAMP_LIMITS.y, 0), rot: num(s.rot, STAMP_LIMITS.rot, 0),
     group: typeof s.group === "string" && GROUP_ID.test(s.group) ? s.group : null,
     border: BORDERS.includes(s.border) || (s.border === "custom" && path(s.borderImg)) ? s.border : d.border,
-    borderImg: path(s.borderImg), color: isHex(s.color) ? s.color.toLowerCase() : s.color === NATURAL ? NATURAL : null, opacity: num(s.opacity, STAMP_LIMITS.opacity, 100),
+    borderImg: path(s.borderImg), color: isHex(s.color) ? s.color.toLowerCase() : s.color === NATURAL ? NATURAL : null, rarity: readRarity(s.rarity), moves: s.moves !== false, opacity: num(s.opacity, STAMP_LIMITS.opacity, 100),
     bg: BACKS.includes(s.bg) ? s.bg : d.bg, bgColor: isHex(s.bgColor) ? s.bgColor.toLowerCase() : null, bgOpacity: num(s.bgOpacity, STAMP_LIMITS.bgOpacity, 100),
     token: path(s.token), face: path(s.face), pop: readPop(s.pop)
   };
@@ -115,7 +126,7 @@ export function groupLook(group = null) {
   const border = BORDERS.includes(g.border) || (g.border === "custom" && path(g.borderImg)) ? g.border : DEFAULT_STAMP.border;
   return {
     border, borderImg: border === "custom" ? path(g.borderImg) : "", color: g.natural === true && isPictureBorder(border) ? NATURAL : null,
-    opacity: num(g.opacity, STAMP_LIMITS.opacity, 100), bg: BACKS.includes(g.bg) ? g.bg : DEFAULT_STAMP.bg,
+    rarity: readRarity(g.rarity), moves: g.moves !== false, opacity: num(g.opacity, STAMP_LIMITS.opacity, 100), bg: BACKS.includes(g.bg) ? g.bg : DEFAULT_STAMP.bg,
     bgColor: isHex(g.bgColor) ? g.bgColor.toLowerCase() : null, bgOpacity: num(g.bgOpacity, STAMP_LIMITS.bgOpacity, 100)
   };
 }
@@ -145,7 +156,7 @@ const readGroup = (g) => {
   const look = groupLook(g);
   return {
     id: g.id, name: (typeof g.name === "string" && g.name.trim() ? g.name.trim() : g.id).slice(0, GROUP_LIMITS.name), color: g.color.toLowerCase(),
-    border: look.border, borderImg: look.borderImg, natural: g.natural === true, opacity: look.opacity, bg: look.bg, bgColor: look.bgColor, bgOpacity: look.bgOpacity
+    border: look.border, borderImg: look.borderImg, natural: g.natural === true, rarity: look.rarity, moves: look.moves, opacity: look.opacity, bg: look.bg, bgColor: look.bgColor, bgOpacity: look.bgOpacity
   };
 };
 
@@ -196,7 +207,10 @@ export function editTokenGroups(raw, a) {
     if (a.field === "border" && BORDERS.includes(a.value)) Object.assign(g, { border: a.value, borderImg: "" });
     if (a.field === "borderImg" && path(a.value)) Object.assign(g, { border: "custom", borderImg: path(a.value) });
     if (a.field === "bg" && BACKS.includes(a.value)) g.bg = a.value;
-    if (a.field === "natural") g.natural = a.value === true || a.value === "true";
+    // Its own metal, the group's colour or a rarity: one of the three.
+    if (a.field === "natural") Object.assign(g, { natural: a.value === true || a.value === "true", rarity: null });
+    if (a.field === "rarity") Object.assign(g, { rarity: readRarity(a.value) }, readRarity(a.value) ? { natural: false } : {});
+    if (a.field === "moves") g.moves = a.value === true || a.value === "true";
     if (a.field === "bgColor") g.bgColor = isHex(a.value) ? a.value.toLowerCase() : null;
     if (a.field === "opacity" || a.field === "bgOpacity") g[a.field] = num(Number(a.value), STAMP_LIMITS[a.field], g[a.field]);
   } else if (a?.op === "kind" && ACTOR_KINDS.includes(a.kind) && find(a.value)) {
@@ -232,6 +246,8 @@ export function placeImage(stamp, iw, ih, size = TOKEN_PX) {
  */
 export const POP_SCALE = 1.5;
 export const hasPop = (stamp) => readPop(stamp?.pop).some((m) => m.k !== "erase");
+/** The token needs that room: a part of the picture pops out, or its border stands out past the ring. */
+export const needsRoom = (stamp) => hasPop(stamp) || isGrand(stamp?.border);
 export const popScaleOf = (src) => (typeof src === "string" && /-pop\.png$/i.test(src.split("?")[0]) ? POP_SCALE : 1);
 /**
  * A token's picture changes from `from` to `to`: the texture scale it needs (keeping a mirror), or null to leave it.
@@ -265,7 +281,14 @@ export function stampColors(stamp, group) {
   const g = group?.color ?? DEFAULT_GROUPS.groups[0].color;
   // "natural" is only for picture rings; Buxa's own rings are drawn in the group's colour then.
   const color = stamp.color === NATURAL ? (isPictureBorder(stamp.border) ? NATURAL : g) : stamp.color ?? g;
-  return { color, bgColor: stamp.bgColor ?? g };
+  return { color: stamp.rarity ? RARITY_HEX[stamp.rarity] : color, bgColor: stamp.bgColor ?? g };
+}
+
+/** The stamp a token picture was made with: the actor's own, or one of its looks'. flags: the actor's Buxa flags. */
+export function stampOfPicture(flags, src) {
+  if (!src || !flags) return null;
+  const own = [flags.tokenStamp, ...(Array.isArray(flags.looks?.cards) ? flags.looks.cards.map((c) => c?.stamp) : [])];
+  return readStamp(own.find((s) => s?.token === src));
 }
 
 /**

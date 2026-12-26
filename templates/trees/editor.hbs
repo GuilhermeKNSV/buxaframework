@@ -1,34 +1,29 @@
-{{!-- Tree editor (board 59, phase 3). The canvas lives in [data-te-stage]; the side panel is drawn into [data-te-ins]. --}}
-<div class="bxf-te">
-  <aside class="bxf-te__lib" data-te-lib hidden aria-label="{{localize "BUXA.TreeEd.Lib.Title"}}"></aside>
-  <div class="bxf-te__main">
-    <div class="bxf-te__tools" role="toolbar">
-      <button type="button" class="bxf-te__tool is-add" data-te="add" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.TreeEd.Add"}} <i class="fa-solid fa-caret-down bxf-te__car" inert></i></button>
-      <button type="button" class="bxf-te__tool is-lib" data-te="library" aria-pressed="false"><i class="fa-solid fa-book-open" inert></i> {{localize "BUXA.TreeEd.Lib.Title"}}</button>
-      <span class="bxf-te__sep"></span>
-      <div class="bxf-te__links" role="radiogroup" aria-label="{{localize "BUXA.TreeEd.LinkType"}}">
-        <button type="button" class="bxf-te__tool is-icon" role="radio" aria-checked="true" data-te="link" data-mode="to" aria-label="{{localize "BUXA.TreeEd.Link.to"}}"><i class="fa-solid fa-arrow-right-long" inert></i></button>
-        <button type="button" class="bxf-te__tool is-icon" role="radio" aria-checked="false" data-te="link" data-mode="both" aria-label="{{localize "BUXA.TreeEd.Link.both"}}"><i class="fa-solid fa-arrows-left-right" inert></i></button>
-        <button type="button" class="bxf-te__tool is-icon is-or" role="radio" aria-checked="false" data-te="link" data-mode="or" aria-label="{{localize "BUXA.TreeEd.Link.or"}}"><i class="fa-solid fa-diamond" inert></i></button>
-      </div>
-      <span class="bxf-te__sep"></span>
-      <button type="button" class="bxf-te__tool is-icon" data-te="undo" aria-label="{{localize "BUXA.TreeEd.Undo"}}"><i class="fa-solid fa-rotate-left" inert></i></button>
-      <button type="button" class="bxf-te__tool is-icon" data-te="redo" aria-label="{{localize "BUXA.TreeEd.Redo"}}"><i class="fa-solid fa-rotate-right" inert></i></button>
-      <button type="button" class="bxf-te__tool is-icon" data-te="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
-      <span class="bxf-te__grow"></span>
+{{!-- The skill tree window (board 134 A). The canvas lives in [data-te-stage]; panels and pages are drawn into their own boxes. --}}
+<div class="bxf-te" data-tab="build">
+  <header class="bxf-te__nav">
+    <div class="bxf-te__tabs" role="tablist">{{#each tabs}}<button type="button" class="bxf-te__tab" role="tab" data-te-tab="{{id}}">{{label}}</button>{{/each}}</div>
+    <span class="bxf-te__status" data-te-status role="status"></span>
+    <button type="button" class="bxf-te__act is-quiet" data-te="discard">{{localize "BUXA.TreeEd.Nav.discard"}}</button>
+    <button type="button" class="bxf-te__act" data-te="undo">{{localize "BUXA.TreeEd.Nav.undo"}}</button>
+    <button type="button" class="bxf-te__act" data-te="redo">{{localize "BUXA.TreeEd.Nav.redo"}}</button>
+    <button type="button" class="bxf-te__act" data-te="try" aria-pressed="false">{{localize "BUXA.TreeEd.Nav.try"}}</button>
+    <button type="button" class="bxf-te__act is-gold" data-te="save">{{localize "BUXA.TreeEd.Nav.save"}}</button>
+  </header>
+  <div class="bxf-te__body">
+    <aside class="bxf-te__lib" data-te-lib hidden aria-label="{{localize "BUXA.TreeEd.Lib.Title"}}"></aside>
+    <aside class="bxf-te__people" data-te-people hidden></aside>
+    <div class="bxf-te__main">
+      <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="{{localize "BUXA.TreeEd.Canvas"}}"></div>
+      <div class="bxf-te__tpls" data-te-tpls hidden></div>
       <span class="bxf-te__as" data-te-as hidden></span>
-      <button type="button" class="bxf-te__tool" data-te="more" aria-haspopup="menu"><i class="fa-solid fa-ellipsis" inert></i> {{localize "BUXA.TreeEd.More"}}</button>
+      <div class="bxf-te__findbar" data-te-findbar hidden><input type="search" data-te-find placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}"><span data-te-found></span></div>
+      <canvas class="bxf-te__mini" data-te-mini width="256" height="184" hidden></canvas>
+      <div class="bxf-te__dock" role="toolbar" data-te-dock>
+        {{#each tools}}<button type="button" class="bxf-te__tool" data-te="{{id}}"{{#if held}} aria-pressed="false"{{/if}}{{#if menu}} aria-haspopup="menu"{{/if}}>{{label}}</button>{{/each}}
+      </div>
     </div>
-    <div class="bxf-te__tpls" data-te-tpls hidden></div>
-    <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="{{localize "BUXA.TreeEd.Canvas"}}">
-      {{!-- Board 85: the mouse help stays out of the way until asked for. --}}
-      <details class="bxf-te__help"><summary aria-label="{{localize "BUXA.TreeEd.KeysOpen"}}">?</summary>      <div class="bxf-te__keys"><span><b>{{localize "BUXA.TreeEd.Keys.drag"}}</b> {{localize "BUXA.TreeEd.Keys.select"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rdrag"}}</b> {{localize "BUXA.TreeEd.Keys.pan"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.wheel"}}</b> {{localize "BUXA.TreeEd.Keys.zoom"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rclick"}}</b> {{localize "BUXA.TreeEd.Keys.menu"}}</span></div></details>
-    </div>
-    <footer class="bxf-te__ft">
-      <span class="bxf-te__status" data-te-status></span>
-      <button type="button" class="bxf-btn bxf-btn--quiet" data-te="discard">{{localize "BUXA.TreeEd.Discard"}}</button>
-      <button type="button" class="bxf-btn bxf-btn--primary" data-te="save">{{localize "BUXA.TreeEd.Save"}}</button>
-    </footer>
+    <aside class="bxf-te__ins" data-te-ins></aside>
+    <section class="bxf-te__page" data-te-page hidden></section>
   </div>
-  <aside class="bxf-te__ins" data-te-ins></aside>
+  <footer class="bxf-te__strip" data-te-strip></footer>
 </div>

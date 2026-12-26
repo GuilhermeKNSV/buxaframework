@@ -2,7 +2,7 @@ import { traitChanges, cleansed, resisted } from "../core/effects/extras.mjs";
 import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
-import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
+import { readLoadout, slottedSkillIds, skillFacts } from "../core/skills/skills.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
@@ -13,6 +13,9 @@ import { runTransaction } from "./transactions.mjs";
 import { AuthorityRejection } from "./authority.mjs";
 import { createRuleRunner } from "./effect-rules.mjs";
 import { isStack } from "../core/effects/stacks.mjs";
+import { firesAt } from "../core/effects/turn-cue.mjs";
+import { createRollsAhead } from "./effect-ahead.mjs";
+import { nextAge } from "../core/effects/special.mjs";
 
 /**
  * Applied effects (M5-6; spec effects R19–R27, R30, R34, R39; ADR 0009): apply, stack, replace, remove, effects that
@@ -32,7 +35,7 @@ import { isStack } from "../core/effects/stacks.mjs";
  */
 export const APPLY_OPERATION = "effects.apply";
 
-export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, resistChance = () => 0, random = Math.random, typedDamage = null, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, confirmOthers = () => true, now = () => Date.now(), pickTargets = null, pointTargets = null, announce = () => {}, events = null }) {
+export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, resistChance = () => 0, random = Math.random, typedDamage = null, typedAmount = null, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, confirmOthers = () => true, now = () => Date.now(), pickTargets = null, pointTargets = null, announce = () => {}, events = null }) {
   const flagOf = (ae) => ae._source?.flags?.[moduleId]?.effect ?? ae.flags?.[moduleId]?.effect;
   const list = (actor) => docs.effectsOf(actor).flatMap((ae) => {
     const instance = readInstance(flagOf(ae));
@@ -53,6 +56,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     return effect ? { uuid, name: item.name, img: item.img, rarity: rules.rarity, description: descriptionOf(rules).text, effect } : null;
   }
 
+  const ahead = createRollsAhead({ list: (a) => list(a), roll, resources, typedAmount });
   /** Runs one trigger's payloads on an actor. → { lines, undo() }; throws when a change cannot be written. */
   const runTrigger = (actor, instance, trigger) => runSteps(actor, triggerSteps(instance, trigger), instance.key);
 
@@ -76,7 +80,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
         }
         const res = resources.get(actor, step.resource);
         if (!res) { lines.push({ kind: "missing", resource: step.resource }); continue; }
-        const rolled = step.mode === "dice" ? (await roll(String(step.value))).total : 0;
+        const rolled = step.mode === "dice" ? ahead.take(actor, String(step.value)) ?? (await roll(String(step.value))).total : 0;
         const { delta } = resourceDelta(step, rolled, res);
         // extras: typed damage on hit points goes through dnd5e, so resistances and immunities count.
         if (delta < 0 && step.dtype && step.resource === "hp" && typedDamage) {
@@ -117,15 +121,28 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   /** Applies a template on an actor this client may write. o: { via, source, attachment, sourceItemId, by } */
   /** One apply at a time per actor: two at once would plan from the same stacks (lost stack or a double effect). */
   function applyLocal(actor, template, o) { return queued(`apply:${actor.uuid}`, () => applyNow(actor, template, o)); }
+  // Effects that can't land again for some turns (services/use-limits): { blocked(actor, uuid), start(actor, instance) }
+  let guard = null;
+  // Special rules (services/effect-special): { incoming, landed, ended }
+  let special = null;
   async function applyNow(actor, template, o, depth = 0) {
     const count = Math.max(1, Math.min(9999, Number.isInteger(o.count) ? o.count : 1));
-    const next = makeInstance(template, { ...o, count, by: o.by ?? getUser().id, at: now() });
+    let next = makeInstance(template, { ...o, count, by: o.by ?? getUser().id, at: now() });
     const current = list(actor);
     // extras: a harmful effect that may be resisted rolls against the holder's Effect resist (from items, skills…).
     if (resisted(template.effect, resistChance(actor), Math.ceil(random() * 100))) {
       announce("effectResisted", { actor, instance: next });
       return { ok: false, reason: "resisted", name: next.name };
     }
+    // extras: it ended a moment ago and can't land again yet (no endless stun).
+    if (guard?.blocked(actor, template.uuid ?? next.template)) {
+      announce("effectResisted", { actor, instance: next, guarded: true });
+      return { ok: false, reason: "guarded", name: next.name };
+    }
+    const pre = await special?.incoming(actor, template, o, current, depth);
+    if (pre?.done) return pre.done;
+    if (pre?.refuse) { announce("effectResisted", { actor, instance: next }); return { ok: false, reason: pre.refuse, name: next.name }; }
+    if (pre?.template) next = makeInstance(pre.template, { ...o, count, by: o.by ?? getUser().id, at: now() });
     const plan = planApply(current, next, count);
     if (plan.action === "refuse") return { ok: false, reason: plan.reason };
     // Board 68: a stack already at its max that ignores more: nothing is written, the caller still hears about it.
@@ -191,6 +208,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     // Board 68: one more at the max turns the stack into another (Bleed → Severe Blood Loss). Never deeper than 3
     // steps, so two stacks that turn into each other cannot loop.
     if (plan.turn && depth < 3) result.turned = await turnInto(actor, tx.ctx.id, plan.instance, plan.turn, o, depth);
+    else if (special) { const t = await special.landed(actor, tx.ctx.id, plan.instance, o, depth); if (t?.ok) result.turned = { name: t.name, stacks: t.stacks }; }
     changed(actor);
     return result;
   }
@@ -308,9 +326,11 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       return { ok: false, reason: "failed" };
     }
     announce("effectRemoved", { actor, id, instance: found.instance, reason, lines: ended.lines });
+    await guard?.start(actor, found.instance)?.catch?.(() => {});
     // Board 68: a stack that ends runs its "expires" / "drops below" / "reaches zero" rules (not when it turned into another).
     if (!quiet && isStack(found.instance.effect)) await rules.run(actor, { id, ae: null, instance: found.instance }, rules.countEvents(found.instance.stacks, 0, counterMax(found.instance.effect), reason === "expired" ? [{ kind: "expires" }] : []));
     else if (!quiet) await rules.run(actor, { id, ae: null, instance: found.instance }, [{ kind: "removed" }, ...(reason === "expired" ? [{ kind: "expires" }] : [])]);
+    await special?.ended(actor, found.instance, reason);
     changed(actor);
     return { ok: true, name: found.instance.name, lines: ended.lines };
   }
@@ -324,6 +344,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     try {
       const ended = await runTrigger(actor, instance, "remove");
       announce("effectRemoved", { actor, id: ae.id, instance, reason: "manual", lines: ended.lines });
+      await guard?.start(actor, instance)?.catch?.(() => {});
     } catch (error) {
       logger.error("an effect's ending could not run", error);
     }
@@ -342,7 +363,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
 
   /** Skills in the Skills panel count as equipped (board 57 A): equipped, passive, and the moves of an equipped branch. */
   function equippedSkillIds(actor, mod) {
-    const items = [...(actor?.items ?? [])].map((item) => ({ id: item.id, branchOf: item._source?.flags?.[mod]?.skill?.branchOf }));
+    const items = [...(actor?.items ?? [])].map((item) => skillFacts(item.id, item._source?.flags?.[mod]));
     const ids = slottedSkillIds(readLoadout(actor?._source?.flags?.[mod]?.skills), items);
     // DNA (ADR 0017): its "while equipped" effects are on while it is active in a header field.
     for (const id of activeIds(readDna(actor?._source?.flags?.[mod]?.dna), items.map((i) => i.id))) ids.add(id);
@@ -422,7 +443,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
         // Owner 2026-11-12 (vision pillar 3): on anyone else the effect waits in the chat card until the GM confirms
         // it (the table plays out the hit first). On yourself it lands at once. A world setting skips the wait.
         if (actor && uuid !== me && confirmOthers()) {
-          results.push({ ok: true, pending: true, id: `p${now().toString(36)}${results.length}`, name, rarity, target: uuid, targetName: actor.name, item: item.uuid, attachment: attachment.id, by: getUser().id });
+          results.push({ ok: true, pending: true, id: `p${now().toString(36)}${results.length}`, uuid: attachment.uuid, name, rarity, target: uuid, targetName: actor.name, item: item.uuid, attachment: attachment.id, by: getUser().id });
           continue;
         }
         const res = actor
@@ -448,7 +469,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    * passed: { n, all } for turns jumped over (time only). → [{ name, lines, expired }]
    */
   // Same per-actor queue as apply/take: a tick must not interleave with an apply or take on the same actor.
-  const tick = (actor, phase, own, passed = null) => queued(`apply:${actor.uuid}`, () => tickNow(actor, phase, own, passed));
+  const tick = (actor, phase, own, passed = null) => queued(`apply:${actor.uuid}`, () => tickNow(actor, phase, own, passed).finally(() => ahead.clear(actor)));
+  /** Ids of the effects that will change something at this point of the turn. Any client may ask; nothing is written. */
+  const due = (actor, phase, own) => list(actor).filter(({ instance }) => firesAt(instance, phase, own, (id) => resources.get(actor, id))).map((c) => c.id);
   async function tickNow(actor, phase, own, passed = null) {
     const out = [];
     for (const { id } of list(actor)) {
@@ -466,7 +489,10 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
         ({ ae, instance } = fresh);
       }
       const t = passed ? passOf(instance, passed.n, passed.all) : tickOf(instance, phase, own);
-      if (!t) continue;
+      // Special rules: how long it has been on ("grows each turn", "shows itself after 2 turns").
+      const age = nextAge(instance, phase, own, passed);
+      const grow = () => (age === null ? null : docs.update(ae, { [`flags.${moduleId}.effect.age`]: age }, { buxa: { via: "effects" } }));
+      if (!t) { await grow(); continue; }
       let ran = null;
       try {
         ran = t.run ? await runTrigger(actor, instance, phase) : { lines: [] };
@@ -481,6 +507,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
             await rules.run(actor, { id, ae, instance: { ...instance, stacks: t.stacks, timers: t.timers } }, rules.countEvents(instance.stacks, t.stacks, counterMax(instance.effect), [{ kind: "expires" }]));
           }
         } else if (t.remaining !== instance.remaining) await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining }, { buxa: { via: "effects" } });
+        if (!t.expires) await grow();
         if (ran.lines.length) announce("effectTicked", { actor, id, instance, phase, lines: ran.lines });
         out.push({ name: instance.name, lines: ran.lines, expired: t.expires });
       } catch (error) {
@@ -543,5 +570,5 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     if (f) await gateway.updateFlag(f.ae, "effect", (cur) => fn(cur), { context: { action: "effect-patch" } });
   });
 
-  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, takeStacks, react, patch, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
+  return { register, due, foresee: ahead.foresee, setGuard: (g) => { guard = g; }, setSpecial: (make) => { special = make({ applyNow, removeNow, loadTemplate, announce }); }, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, takeStacks, react, patch, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
 }

@@ -1,3 +1,4 @@
+import { chargeRowEdit } from "./charges-context.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { wireThumbEditor } from "./thumb-editor.mjs";
 import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
@@ -9,9 +10,9 @@ import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
  *
  * Also the Visuals extras (items R79-R80): stack artwork thresholds, pile layers, the map look, image picking.
  *
- * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) }, pickImage?(current) → Promise<string|null> }
+ * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) }, pickImage?(current) → Promise<string|null>, showAnimated?(on) }
  */
-export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null, setItemImage = null }) {
+export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null, setItemImage = null, showAnimated = null }) {
   // Board 90 A: the small picture framing lives in Visuals too.
   wireThumbEditor(root, { scope, get, set });
   const move = (list, i, delta) => {
@@ -53,6 +54,10 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pic
         return withDecorations((list) => move(list, i, Number(b.dataset.delta)));
       case "addOnUse":
         return set({ ...get(), onUse: [...(get().onUse ?? []), { id: newId(), resource: b.dataset.resource ?? "", amount: "+1" }] });
+      case "chargeRow":
+      case "chargeRowOff":
+      case "chargeMax":
+        return set(chargeRowEdit(get(), b.dataset, newId));
       case "removeOnUse":
         return set({ ...get(), onUse: (get().onUse ?? []).filter((_, k) => k !== i) });
       case "addStack": {
@@ -100,6 +105,8 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pic
       case "openStyle":
         styleOpen.set(styleOpen.get() === b.dataset.path ? null : b.dataset.path);
         return set(get());
+      case "showAnimated":
+        return showAnimated?.(b.getAttribute("aria-pressed") !== "true");
       case "closeStyle":
         styleOpen.set(null);
         return set(get());

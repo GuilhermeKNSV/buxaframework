@@ -53,7 +53,7 @@ export function installHotbarFit({ env }) {
   function schedule() { if (!frame) frame = env.requestAnimationFrame(measure); }
 
   env.addEventListener("resize", schedule);
-  for (const h of ["collapseSidebar", "renderChatInput", "renderPlayers", "renderSidebar", "changeSidebarTab"]) env.Hooks.on(h, () => env.setTimeout(schedule, 50));
+  for (const h of ["collapseSidebar", "renderChatInput", "renderPlayers", "renderSidebar", "changeSidebarTab"]) env.Hooks.on(h, () => { env.setTimeout(schedule, 50); env.setTimeout(schedule, 500); }); // the second once the sidebar has finished sliding
   env.Hooks.once("ready", () => env.setTimeout(schedule, 200));
   return { schedule };
 }

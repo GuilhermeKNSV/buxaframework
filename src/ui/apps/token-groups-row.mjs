@@ -1,5 +1,7 @@
-import { readTokenGroups, editTokenGroups, isPictureBorder, BORDERS, BACKS, ACTOR_KINDS } from "../../core/tokens/stamp.mjs";
+import { readTokenGroups, editTokenGroups, isPictureBorder, BACKS, ACTOR_KINDS } from "../../core/tokens/stamp.mjs";
 import { isPlainObject } from "../../core/deep.mjs";
+import { ringChoices } from "../tokens/ring-choices.mjs";
+import { showsAnimated } from "../tokens/group-looks.mjs";
 
 /**
  * Buxa settings → Tokens: the token groups (owner 2026-12-12). Pure. Each group is a colour with the whole look the
@@ -15,10 +17,10 @@ export function tokenGroupsRow(key, v, L) {
     canRemove: c.groups.length > 1, canAdd: c.groups.length < 24,
     groups: c.groups.map((g) => ({
       ...g,
-      natural: { show: isPictureBorder(g.border), on: g.natural },
+      natural: { show: isPictureBorder(g.border), on: g.natural }, plainOn: !g.natural && !g.rarity,
       bgOwn: Boolean(g.bgColor), bgShown: g.bgColor ?? g.color,
       custom: { on: g.border === "custom", img: g.borderImg },
-      borders: BORDERS.map((id) => ({ id, label: L(`BUXA.Ts.Border.${id}`), on: g.border === id })),
+      ...ringChoices(g, L, showsAnimated(g.id)),
       backs: BACKS.map((id) => ({ id, label: L(`BUXA.Ts.Back.${id}`), on: g.bg === id }))
     })),
     kinds: ACTOR_KINDS.map((k) => ({ id: k, label: L(`BUXA.Set.TokenGroups.Kind.${k}`), options: c.groups.map((g) => ({ id: g.id, name: g.name, on: c.byKind[k] === g.id })) }))

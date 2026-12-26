@@ -1,4 +1,5 @@
 import { notices } from "../base/notices.mjs";
+import { refuse } from "../base/feedback.mjs";
 import { readPlacements } from "../../core/inventory/board.mjs";
 import { cellsFree, footprint, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
@@ -25,7 +26,8 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     return buildBagsContext(inventory.bagsOf(actor), {
       shown: (id) => worn.has(id) || (sheet ? opened(sheet).has(id) : false), folded: sheet ? folded(sheet) : new Set(),
       bagParent: (id) => bags[id]?.bag ?? null, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault(),
-      popped: (id) => Boolean(windows) && !sheet?.bxfBagWin && windows.isOpen(actor, id), canPop: Boolean(windows) && actor.isOwner
+      popped: (id) => Boolean(windows) && !sheet?.bxfBagWin && windows.isOpen(actor, id), canPop: Boolean(windows) && actor.isOwner,
+      locked: (id) => inventory.bagLock?.shut(actor, id) === true
     });
   }
 
@@ -33,6 +35,7 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
   function check(actor, id, target) {
     const item = inventory.itemsOf(actor).find((i) => i.id === id);
     if (!item) return { ok: false, reason: "missing" };
+    if (inventory.bagLock?.shut(actor, target.bag)) return { ok: false, reason: "bag-locked" };
     if (!canHold(bagsOf(actor), target.bag, id)) return { ok: false, reason: "bag-cycle" };
     const board = inventory.bagBoards(actor, target.bag).find((b) => b.comp.id === target.comp);
     if (!board) return { ok: false, reason: "missing" };
@@ -72,10 +75,22 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
   }
   function onMenu(sheet, key, id) {
     if (key === "bag-open") opened(sheet).add(id);
-    else if (key === "bag-close") opened(sheet).delete(id);
+    else if (key === "bag-close") { opened(sheet).delete(id); inventory.bagLock?.close(sheet.actor, id); }
     else return false;
     sheet.render({ parts: ["inventory"] });
     return true;
+  }
+
+  /** Unlock a carried bag with its key. Refused: the lock shakes and the reason says which key. */
+  async function unlock(sheet, btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const res = await inventory.bagLock.open(sheet.actor, btn.dataset.bagUnlock);
+    if (res.ok) { sheet.render({ parts: ["inventory"] }); return; }
+    btn.disabled = false;
+    const [code, key] = String(res.reason ?? "").split("|");
+    notices.warn(env.game.i18n.has?.(`BUXA.Open.Why.${code}`) ? F(`BUXA.Open.Why.${code}`, { key: key ?? "" }) : tr(`BUXA.Bag.Why.${code}`, code));
+    refuse(btn.closest(".bxf-bag__locked"));
   }
 
   function wire(sheet) {
@@ -86,6 +101,8 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
         windows.openActor(sheet.actor, pop.dataset.bagPop, r ? { left: Math.round(r.right + 16), top: Math.round(r.top) } : null);
         return;
       }
+      const un = e.target.closest?.("[data-bag-unlock]");
+      if (un) { unlock(sheet, un); return; }
       const dock = e.target.closest?.("[data-bag-dock]");
       if (dock && windows) { windows.dock(sheet.actor, dock.dataset.bagDock); return; }
       const b = e.target.closest?.("[data-bag-fold]");

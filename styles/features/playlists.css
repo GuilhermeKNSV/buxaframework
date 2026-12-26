@@ -1,0 +1,185 @@
+/* The Playlists tab (board 125 A): covers, one page per playlist, the player always at the bottom. */
+@layer bxf.features {
+  .bxf-mu-on > :not(.bxf-mu) { display: none; }
+  .bxf.bxf-mu { flex: 1; display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: hidden; background: var(--bxf-surface-0); color: var(--bxf-ink); text-shadow: none; user-select: none; }
+  .bxf.bxf-mu-back { flex: none; width: auto; height: 28px; min-height: 0; margin: 6px 10px; padding: 0 10px; border: 0; border-radius: 0; background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 600 12.5px var(--bxf-font-sans); }
+
+  .bxf-k .bxf-mu__ico { flex: none; width: 30px; height: 32px; color: var(--bxf-ink-muted); font-size: 13.5px; transition: color 140ms ease, background-color 140ms ease, transform 140ms var(--bxf-ease); }
+  .bxf-k .bxf-mu__ico.is-box { width: 32px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); color: var(--bxf-ink); }
+  .bxf-k .bxf-mu__ico.is-go { border: 1px solid var(--bxf-accent); background: var(--bxf-accent); box-shadow: var(--bxf-shadow-bevel); color: var(--bxf-accent-ink); }
+  .bxf-k .bxf-mu__ico[aria-pressed="true"] { color: var(--bxf-accent); }
+  .bxf-k .bxf-mu__ico:disabled { color: var(--bxf-ink-faint); }
+  .bxf-k .bxf-mu__ico.is-go:disabled { color: var(--bxf-accent-ink); opacity: 0.35; }
+  .bxf-k .bxf-mu__ico:active:not(:disabled) { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .bxf-k .bxf-mu__ico:not(.is-go, [aria-pressed="true"], :disabled):hover { color: var(--bxf-accent); }
+    .bxf-k .bxf-mu__ico.is-box:hover { border-color: var(--bxf-accent); }
+    .bxf-k .bxf-mu__ico.is-go:hover { background: color-mix(in srgb, var(--bxf-accent) 88%, white); }
+  }
+
+  .bxf-mu .bxf-mu__head { flex: none; display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf-mu .bxf-mu__head > b { flex: 1; color: var(--bxf-text-strong); font: 700 18px/1 var(--bxf-font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+  /* A playlist's page: its picture, its name over it, then what you do with it */
+  .bxf-mu .bxf-mu__hero { flex: none; position: relative; isolation: isolate; height: clamp(104px, 21vh, 196px); overflow: hidden; }
+  .bxf-mu .bxf-mu__hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-surface-0) 45%, transparent), transparent 34%, color-mix(in srgb, var(--bxf-surface-0) 62%, transparent) 64%, var(--bxf-surface-0)); }
+  .bxf-mu img.bxf-mu__art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; border: 0; object-fit: cover; }
+  .bxf-mu .bxf-mu__top { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; }
+  .bxf-mu .bxf-mu__top .bxf-mu__ico { width: 34px; height: 34px; background: color-mix(in srgb, var(--bxf-surface-0) 74%, transparent); color: var(--bxf-text-strong); }
+  .bxf-k input.bxf-mu__name { position: absolute; right: 8px; bottom: 18px; left: 8px; width: calc(100% - 16px); height: 42px; padding: 0 8px; color: var(--bxf-text-strong); font: 700 34px/1 var(--bxf-font-display); text-overflow: ellipsis; text-shadow: 0 2px 12px var(--bxf-surface-0); text-transform: uppercase; }
+  .bxf-k input.bxf-mu__name:focus { background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-accent); }
+  .bxf-mu .bxf-mu__hero small { position: absolute; bottom: 2px; left: 16px; color: var(--bxf-text-body); font-size: 12.5px; }
+  .bxf-mu .bxf-mu__acts { flex: none; display: flex; align-items: center; gap: 3px; padding: 10px 10px 10px 14px; }
+  .bxf-mu .bxf-mu__acts > span { flex: 1; }
+  .bxf-mu .bxf-mu__acts .bxf-mu__ico { width: 34px; height: 34px; font-size: 14.5px; }
+  .bxf-mu .bxf-mu__acts .bxf-mu__ico.is-big { width: 46px; height: 46px; margin-right: 7px; box-shadow: var(--bxf-shadow-bevel), var(--bxf-gold-glow); font-size: 17px; }
+  .bxf-mu .bxf-mu__ico.is-mode { position: relative; }
+  .bxf-mu .bxf-mu__ico.is-mode::after { content: ""; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 4px; background: var(--bxf-accent); opacity: 0; transform: scale(0.4); transition: opacity 140ms ease, transform 180ms var(--bxf-ease); }
+  .bxf-mu .bxf-mu__ico.is-mode[aria-pressed="true"]::after { opacity: 1; transform: none; }
+  .bxf-mu .bxf-mu__ico.is-mode[data-state="one"]::before { content: "1"; position: absolute; top: 3px; right: 3px; font: 700 12px/1 var(--bxf-font-display); }
+
+  /* The player */
+  .bxf-mu .bxf-mu__quiet { flex: none; margin: 0; padding: 12px 12px 0; color: var(--bxf-ink-muted); }
+  .bxf-mu .bxf-mu__dock { flex: none; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 14px 10px 7px 12px; overflow: hidden; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  /* The cover again, blurred: every song brings its own colour. */
+  .bxf-mu img.bxf-mu__glow { position: absolute; inset: -30px; z-index: -1; width: calc(100% + 60px); height: calc(100% + 60px); max-width: none; border: 0; object-fit: cover; opacity: 0.38; filter: blur(24px) saturate(1.5); transition: opacity 260ms ease; }
+  .bxf-mu .bxf-mu__scrub { position: absolute; inset: 0 0 auto; height: 12px; touch-action: none; }
+  .bxf-mu .bxf-mu__scrub::before, .bxf-mu .bxf-mu__scrub > i { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--bxf-line-strong); transition: height 140ms var(--bxf-ease); }
+  .bxf-mu .bxf-mu__scrub > i { background: var(--bxf-accent); transform-origin: 0 50%; }
+  .bxf-mu .bxf-mu__scrub[data-scrub] { cursor: pointer; }
+  .bxf-mu .bxf-mu__scrub.is-held::before, .bxf-mu .bxf-mu__scrub.is-held > i { height: 8px; }
+  @media (hover: hover) and (pointer: fine) { .bxf-mu .bxf-mu__scrub[data-scrub]:hover::before, .bxf-mu .bxf-mu__scrub[data-scrub]:hover > i { height: 8px; } }
+  .bxf-mu .bxf-mu__now { display: flex; align-items: center; gap: 2px; }
+  .bxf-mu .bxf-mu__who { flex: 1; justify-content: flex-start; gap: 10px; min-width: 0; margin-right: 4px; text-align: left; opacity: 1; transition: opacity 200ms ease, transform 200ms var(--bxf-ease); }
+  .bxf-mu img.bxf-mu__pic { flex: none; width: 38px; height: 38px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); object-fit: cover; }
+  .bxf-mu .bxf-mu__who img.bxf-mu__pic { width: 44px; height: 44px; border-color: var(--bxf-accent); }
+  .bxf-mu .bxf-mu__who > span { min-width: 0; }
+  .bxf-mu .bxf-mu__who :is(b, small) { display: block; overflow: hidden; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf-mu .bxf-mu__who b { color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf-mu .bxf-mu__who small { color: var(--bxf-text-body); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .bxf-mu em { color: var(--bxf-accent); font-style: normal; }
+  .bxf-mu .bxf-mu__ctl { display: flex; align-items: center; gap: 2px; margin-left: -4px; }
+  .bxf-mu .bxf-mu__ctl > .bxf-mu__ico { width: 32px; height: 36px; color: var(--bxf-text-strong); }
+  .bxf-mu .bxf-mu__ctl > .bxf-mu__ico.is-go { width: 38px; height: 38px; color: var(--bxf-accent-ink); font-size: 15px; }
+  .bxf-mu .bxf-mu__vol { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; margin-left: 12px; color: var(--bxf-text-body); font-size: 11px; }
+  .bxf-mu .bxf-mu__also { display: flex; align-items: center; gap: 9px; height: 26px; }
+  .bxf-mu .bxf-mu__also b { flex: 1; overflow: hidden; color: var(--bxf-text-body); font-weight: 500; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf-mu .bxf-mu__also .bxf-mu__ico { width: 26px; height: 26px; font-size: 12px; }
+
+  /* Three bars that move while the song does */
+  .bxf-mu .bxf-mu__eq { display: inline-flex; align-items: flex-end; gap: 2px; flex: none; width: 13px; height: 13px; }
+  .bxf-mu .bxf-mu__eq i { flex: 1; height: 100%; background: var(--bxf-accent); transform: scaleY(0.35); transform-origin: 50% 100%; animation: bxf-mu-eq 900ms ease-in-out infinite alternate; }
+  .bxf-mu .bxf-mu__eq i:nth-child(2) { animation-duration: 640ms; animation-delay: -300ms; }
+  .bxf-mu .bxf-mu__eq i:nth-child(3) { animation-duration: 780ms; animation-delay: -520ms; }
+
+  /* What to do with the songs being picked */
+  .bxf-mu .bxf-mu__picked { flex: none; display: flex; align-items: center; gap: 5px; padding: 11px 10px 11px 12px; border-top: 1px solid var(--bxf-accent); background: var(--bxf-surface-2); transition: transform 200ms var(--bxf-ease), opacity 160ms ease; }
+  .bxf-mu .bxf-mu__picked .bxf-k-btn { height: 36px; }
+  .bxf-mu .bxf-mu__picked .bxf-k-btn.is-go { flex: 1; }
+  .bxf-mu .bxf-mu__picked .bxf-mu__ico { color: var(--bxf-text-strong); }
+  @starting-style {
+    .bxf-mu .bxf-mu__picked { opacity: 0; transform: translateY(100%); }
+    .bxf-mu .bxf-mu__who { opacity: 0; transform: translateX(8px); }
+    .bxf-mu img.bxf-mu__glow { opacity: 0; }
+  }
+
+  .bxf-k input[type="range"].bxf-mu__range { flex: 1; min-width: 0; width: 100%; height: 20px; appearance: none; background: transparent; cursor: pointer; }
+  .bxf-k input.bxf-mu__range::-webkit-slider-runnable-track { height: 6px; border: 0; border-radius: 0; background: linear-gradient(90deg, var(--bxf-accent) var(--p), var(--bxf-surface-0) var(--p)); box-shadow: 0 0 0 1px var(--bxf-line-strong); }
+  .bxf-k input.bxf-mu__range::-webkit-slider-thumb { appearance: none; width: 8px; height: 16px; margin-top: -5px; border: 0; border-radius: 0; background: var(--bxf-text-strong); box-shadow: 0 0 0 1px var(--bxf-surface-0); }
+  .bxf-k input.bxf-mu__range::-moz-range-track { height: 4px; background: linear-gradient(90deg, var(--bxf-accent) var(--p), var(--bxf-surface-3) var(--p)); }
+  .bxf-k input.bxf-mu__range::-moz-range-thumb { width: 8px; height: 16px; border: 0; border-radius: 0; background: var(--bxf-text-strong); }
+
+  .bxf-mu .bxf-mu__find { flex: none; margin: 12px 12px 0; }
+  .bxf-mu .bxf-mu__found { flex: none; display: grid; gap: 8px; margin: 10px 12px 0; padding: 10px; border: 1px solid var(--bxf-accent); background: var(--bxf-surface-1); }
+  .bxf-mu img.bxf-mu__pic.is-wide { width: 100%; height: 130px; }
+  .bxf-mu .bxf-mu__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .bxf-mu .bxf-mu__btns.is-pad { justify-content: flex-start; padding: 12px; }
+  .bxf-mu .bxf-mu__bad { margin: 0; color: var(--bxf-invalid); font-size: 12.5px; }
+
+  /* The page: every playlist, or one of them */
+  .bxf-mu .bxf-mu__page { flex: 1; min-height: 0; overflow: hidden auto; padding: 12px 0 16px; }
+  .bxf-mu .bxf-mu__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; padding: 0 12px 14px; }
+  .bxf-mu .bxf-mu__card { position: relative; min-width: 0; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); transition: border-color 140ms ease, box-shadow 200ms ease; }
+  .bxf-mu .bxf-mu__open { display: block; width: 100%; text-align: left; }
+  .bxf-mu img.bxf-mu__pic.is-cover { width: 100%; height: 92px; border: 0; border-bottom: 1px solid var(--bxf-line); transition: filter 160ms ease; }
+  .bxf-mu .bxf-mu__open :is(b, small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf-mu .bxf-mu__open b { margin: 6px 8px 0; color: var(--bxf-text-strong); font: 700 15.5px/1.25 var(--bxf-font-display); letter-spacing: 0.03em; }
+  .bxf-mu .bxf-mu__open small { margin: 0 8px 7px; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf-mu .bxf-mu__card.is-on b { color: var(--bxf-accent); }
+  .bxf-mu .bxf-mu__card.is-on { border-color: var(--bxf-accent); box-shadow: 0 0 0 1px var(--bxf-accent), var(--bxf-gold-glow); }
+  .bxf-mu .bxf-mu__card > .bxf-mu__ico { position: absolute; top: 60px; right: 0; width: 32px; opacity: 0; transition: opacity 140ms ease, transform 140ms var(--bxf-ease); }
+  .bxf-mu .bxf-mu__card:is(.is-on, :focus-within) > .bxf-mu__ico:not(:disabled) { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .bxf-mu .bxf-mu__card:hover > .bxf-mu__ico:not(:disabled) { opacity: 1; }
+    .bxf-mu .bxf-mu__card:not(.is-on):hover { border-color: var(--bxf-gold-line); }
+    .bxf-mu .bxf-mu__open:hover .is-cover { filter: brightness(1.12); }
+  }
+  @media (hover: none) { .bxf-mu .bxf-mu__card > .bxf-mu__ico:not(:disabled) { opacity: 1; } }
+
+  .bxf-mu .bxf-mu__ghead { display: flex; justify-content: flex-start; gap: 9px; width: calc(100% - 24px); height: 34px; margin: 0 12px 8px; padding: 0 9px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--bxf-accent); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font-weight: 600; transition: background-color 140ms ease; }
+  .bxf-mu .bxf-mu__ghead.is-still { align-items: center; border-left-color: var(--bxf-line-strong); }
+  .bxf-mu .bxf-mu__ghead i { width: 10px; color: var(--bxf-ink-muted); font-size: 10px; transition: transform 200ms var(--bxf-ease); }
+  .bxf-mu .bxf-mu__ghead[aria-expanded="false"] i { transform: rotate(-90deg); }
+  .bxf-mu .bxf-mu__ghead span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf-mu .bxf-mu__ghead small { margin-left: auto; color: var(--bxf-ink-muted); font-weight: 400; font-size: 12px; }
+  @media (hover: hover) and (pointer: fine) { .bxf-mu button.bxf-mu__ghead:hover { background: var(--bxf-surface-2); } }
+  .bxf-mu .bxf-mu__fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 220ms var(--bxf-ease), opacity 160ms ease; }
+  .bxf-mu .bxf-mu__fold.is-open { grid-template-rows: 1fr; opacity: 1; }
+  .bxf-mu .bxf-mu__fold > div { min-height: 0; overflow: hidden; }
+  .bxf-mu .bxf-mu__fold .bxf-mu__cards { padding-top: 2px; }
+
+  .bxf-float .bxf-mu__line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+  .bxf-float .bxf-mu__line > span { flex: none; }
+  .bxf-float .bxf-mu__line > .bxf-k-step { width: 116px; }
+  .bxf-float .bxf-mu__line > input { max-width: 140px; }
+  .bxf.bxf-float.is-list { gap: 6px; width: 310px; padding: 12px 14px 14px; }
+
+  .bxf-mu .bxf-mu__rows { padding: 0 8px; }
+  .bxf-mu .bxf-mu__track { position: relative; display: flex; align-items: center; margin-bottom: 2px; border: 1px solid transparent; transition: background-color 120ms ease, border-color 120ms ease; }
+  .bxf-mu .bxf-mu__mark { flex: none; width: 34px; height: 50px; color: var(--bxf-ink-muted); font: 600 15px/1 var(--bxf-font-display); font-variant-numeric: tabular-nums; }
+  .bxf-mu .bxf-mu__mark > .is-set { color: var(--bxf-accent); }
+  .bxf-mu .bxf-mu__mark > b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 700 15px/1 var(--bxf-font-display); }
+  /* An empty box where the number was: on the row under the pointer, and on every row while songs are being picked. */
+  .bxf-mu .bxf-mu__mark::before { content: ""; display: none; width: 18px; height: 18px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); }
+  .bxf-mu.is-picking .bxf-mu__track:not(.is-picked) .bxf-mu__mark::before { display: block; }
+  .bxf-mu.is-picking .bxf-mu__track:not(.is-picked) .bxf-mu__mark > * { display: none; }
+  .bxf-mu .bxf-mu__play { flex: 1; justify-content: flex-start; gap: 10px; min-width: 0; height: 50px; text-align: left; }
+  .bxf-mu .bxf-mu__play > i { color: var(--bxf-ink-muted); font-size: 10px; }
+  .bxf-mu .bxf-mu__two { flex: 1; min-width: 0; }
+  .bxf-mu .bxf-mu__two :is(b, small) { display: block; overflow: hidden; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf-mu .bxf-mu__two b { color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf-mu .bxf-mu__two small { color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf-mu .bxf-mu__len { flex: none; color: var(--bxf-ink-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .bxf-mu .bxf-mu__track.is-on { border-color: var(--bxf-accent); background: var(--bxf-gold-wash); box-shadow: inset 3px 0 var(--bxf-accent); }
+  .bxf-mu .bxf-mu__track.is-on img { border-color: var(--bxf-accent); }
+  .bxf-mu .bxf-mu__track.is-on b { color: var(--bxf-accent); }
+  .bxf-mu .bxf-mu__track.is-picked { border-color: var(--bxf-accent); background: var(--bxf-surface-1); }
+  .bxf-mu .bxf-mu__track .bxf-mu__mark > b { color: var(--bxf-accent-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .bxf-mu .bxf-mu__track:not(.is-on, .is-picked):hover { border-color: var(--bxf-line); background: var(--bxf-surface-1); }
+    .bxf-mu .bxf-mu__track:not(.is-picked):hover .bxf-mu__mark::before { display: block; }
+    .bxf-mu .bxf-mu__track:not(.is-picked):hover .bxf-mu__mark > * { display: none; }
+    .bxf-mu .bxf-mu__mark:hover::before { border-color: var(--bxf-accent); }
+  }
+  .bxf-mu :is(.bxf-mu__track, .bxf-mu__card)::after { content: ""; position: absolute; background: var(--bxf-accent); opacity: 0; pointer-events: none; }
+  .bxf-mu .bxf-mu__track::after { right: 0; left: 0; height: 2px; }
+  .bxf-mu .bxf-mu__card::after { top: 0; bottom: 0; width: 2px; }
+  .bxf-mu :is(.is-before, .is-after)::after { opacity: 1; }
+  .bxf-mu .bxf-mu__track.is-before::after { top: -3px; }
+  .bxf-mu .bxf-mu__track.is-after::after { bottom: -3px; }
+  .bxf-mu .bxf-mu__card.is-before::after { left: -6px; }
+  .bxf-mu .bxf-mu__card.is-after::after { right: -6px; }
+
+  .bxf-k .bxf-mu__none { padding: 22px 20px; text-align: center; }
+  .bxf-k .bxf-mu__none b { color: var(--bxf-text-strong); font: 700 18px/1.2 var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf-k .bxf-mu__none .bxf-mu__btns { justify-content: center; margin-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bxf-mu .bxf-mu__fold, .bxf-mu .bxf-mu__ghead i { transition: none; }
+    .bxf-k .bxf-mu__ico:active:not(:disabled) { transform: none; }
+    .bxf-mu .bxf-mu__eq i { animation: none; transform: scaleY(0.6); }
+    .bxf-mu .bxf-mu__eq i:nth-child(2) { transform: none; }
+    .bxf-mu :is(.bxf-mu__picked, .bxf-mu__who) { transition: opacity 160ms ease; transform: none; }
+  }
+}
+
+@keyframes bxf-mu-eq { to { transform: scaleY(1); } }

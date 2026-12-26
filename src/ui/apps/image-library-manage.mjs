@@ -5,6 +5,7 @@ import { RARITIES } from "../../core/rarity.mjs";
 import {
   readAlbums, albumById, addAlbum, renameAlbum, colorAlbum, moveAlbum, deleteAlbum, addImages, removeImages, moveTargets, ALBUM_COLORS
 } from "../../core/media/albums.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Image library: managing folders and albums (board 66 C + E, owner 2026-11-21).
@@ -17,7 +18,6 @@ export function createLibraryManage(ctx) {
   const { io, env, registry } = ctx;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const isGM = () => env.game.user?.isGM === true;
 
   /** A one-field popover form. → the text, or null when closed. */

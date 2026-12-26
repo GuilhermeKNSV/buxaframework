@@ -1,11 +1,11 @@
 import { wireLooksDrag } from "./looks-drag.mjs";
-import { createEffectInfo } from "../base/effect-info.mjs";
+import { createEffectInfo } from "../base/effect-info.mjs"; import { itemLookups } from "../sheets/item-lookups.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { isBuxaItem, isPickable } from "../base/buxa-items.mjs";
+import { isBuxaItem, isPickable } from "../base/buxa-items.mjs"; import { realJournals } from "../../core/journal/internal.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { buildEquipConfigView } from "./equip-config-context.mjs";
-import { rarityColorVar } from "../../core/rarity.mjs";
+import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 import { wireEquipConfig } from "./equip-config.mjs";
 import { buildAttachView } from "./attach-config-context.mjs";
 import { buildStorageView, wireStorageConfig } from "./storage-config.mjs";
@@ -28,8 +28,9 @@ import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
-import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonRuleView, summonRuleEdit } from "../summons/summon-config.mjs";
+import { chargeEdit } from "./charges-context.mjs"; import { limitsConfigView, limitsEdit } from "./limits-config.mjs"; import { plusPage, plusEdit, wirePlus } from "../options/plus-page.mjs"; import { dnaEdit } from "./dna-grant-config.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonBodyOf, summonRuleView, summonRuleEdit } from "../summons/summon-rule.mjs"; import { linkOf } from "../base/links.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
+import { usedOf } from "../../core/items/uses.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
 import { buildThingsView, wireThingsConfig, newThing } from "./item-things-config.mjs";
@@ -49,7 +50,7 @@ const drafts = new Map();
  * typing updates the draft only (no re-render), switching groups is pure DOM, and nothing is written
  * until Save, which validates first and goes through the write gateway.
  */
-export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null, resourceChoices = null, getLayout = null, openArtEditor = null, effects = null }) {
+export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, levelOf = () => null, itemDisplay = null, resourceChoices = null, getLayout = null, openArtEditor = null, effects = null }) {
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
@@ -120,7 +121,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     #resetDraft() {
       // A new item starts from the world's new-item defaults (ADR 0015, items R94).
       this.draft = editableRules(this.item._source.flags?.[MODULE_ID]?.item, itemDisplay?.()?.newItem ?? {});
-      this.styleOpen = null;
+      this.styleOpen = this.animated = null;
       this.draftName = this.item.name;
       this.draftImg = this.item.img;
       this.lastValid = deepClone(this.draft);
@@ -144,7 +145,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       return {
         actorName: actor.name,
         templateRules: template && !template.parent ? readItemRules(template._source?.flags?.[MODULE_ID]?.item) : null,
-        usageUsed: this.item._source.flags?.[MODULE_ID]?.usage?.used ?? 0,
+        usageUsed: usedOf(this.draft, this.item._source.flags?.[MODULE_ID]?.usage),
         template
       };
     }
@@ -155,7 +156,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       // A compendium entry not loaded yet is only an index (no flags): trusted as a skill, details unknown.
       if (doc.pack && !doc.flags && !doc._source?.flags) return { name: doc.name, img: doc.img, kind: "magic", rarity: "common", moves: [], index: true };
       const rules = readItemRules(doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item);
-      return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: rules?.moves ?? [] };
+      return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: cleanRarity(rules?.rarity, "common"), moves: rules?.moves ?? [], summonBody: summonBodyOf(doc) };
     }
 
     #native() { return { type: this.item.type, subtype: this.item._source?.system?.type?.value }; }
@@ -168,7 +169,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const out = this.#context(context);
-      out.cats = categoryTagsView(env, this.draft); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) }); out.sumc = summonRuleView(this.draft, { env, L: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] });
+      out.cats = categoryTagsView(env, this.draft); out.limits = limitsConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], errors: this.errors }); out.plus = plusPage(env, this.draft, { errors: this.errors, resources: resourceChoices?.() ?? [], cats: out.cats.all }); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) }); out.sumc = summonRuleView(this.draft, { env, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [] });
       Object.assign(out, groupTabFor(env, this.draft, { effects, resources: resourceChoices?.() ?? [], items: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })), sel: this.cmbSel ?? 0, errors: this.errors, postWords: formulaWords }, out));
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
@@ -185,7 +186,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         canSaveForAll: env.game.user.isGM && Boolean(this.#templateFor()),
         // Configure → Evolutions (board 70 D): not for an effect. On a copy someone owns, the GM also sees its progress.
         evoc: this.draft.kind !== "effect" ? buildEvolutionConfigView(this.draft, this.evoUi, {
-          L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors, journals: (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree).map((j) => ({ value: j.uuid, label: j.name, quest: j.flags?.[MODULE_ID]?.journal?.type === "quest" })).sort((a, b) => a.label.localeCompare(b.label)),
+          L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors, journals: realJournals(env.game.journal).map((j) => ({ value: j.uuid, label: j.name, quest: j.flags?.[MODULE_ID]?.journal?.type === "quest" })).sort((a, b) => a.label.localeCompare(b.label)),
           resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
           progressFlag: this.item.parent ? (this.item._source.flags?.[MODULE_ID]?.evolution ?? {}) : null,
           savedIds: new Set((readItemRules(this.item._source.flags?.[MODULE_ID]?.item)?.evolutions ?? []).map((x) => x.id))
@@ -200,7 +201,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         st: this.draft.kind !== "effect" && !isSkillKind(this.draft.kind) ? buildStorageView({ draft: this.draft, selected: this.bxfStoreSel, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), users: (env.game.users?.contents ?? []).filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name })), itemChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)) }) : null,
         // Configure → Skills (board 57 A): what an item teaches and the slots it gives; a branch's moves.
         skc: buildSkillConfigView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
-        att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
+        att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), skill: isSkillKind(this.draft.kind), errors: this.errors, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         stk: buildStackRowsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k) }),
         things: buildThingsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] }),
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
@@ -213,7 +214,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
             .map((i) => ({ value: i.uuid, label: i.name }))
             .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
-          styleOpen: this.styleOpen,
+          styleOpen: this.styleOpen, animated: this.animated,
           resources: resourceChoices?.() ?? [],
           materialChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid && isBuxaItem(i)).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)),
           name: this.draftName,
@@ -262,7 +263,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         await evolutionService()?.progress.set(this.item, evo, box.dataset.evoGmValue, Number(box.value));
         this.render({ parts: ["body"] });
       });
-      wireCategoryConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) }); wireFormConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) });
+      wireCategoryConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) }); wireFormConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) }); wirePlus(this.element, { scope: this.bxfScope, edit: (path, v) => set(plusEdit(this.draft, path, v) ?? this.draft), pickGive: (a, c, f) => this.#pickGive(a, c, f) });
       wireRoleplayConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) });
       wireStackRows(this.element, { scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k),
         stacks: () => (effects?.list?.() ?? []).filter((r) => isStack(r.effect)).map((r) => ({ uuid: r.uuid, name: r.name, img: r.img, rarity: r.rarity, line: shortLine(r.effect, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d) }) })) });
@@ -293,12 +294,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
         setItemImage: (img) => { this.draftImg = img; this.#remember(); this.render({ parts: ["body", "preview"] }); },
         pickImage: (current) => pickImage({ current }),
-        styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
+        styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }, showAnimated: (on) => { this.animated = on; this.render({ parts: ["body"] }); }
       });
     }
 
     /** Segmented buttons and − / + steppers are clicks, applied through the same edit path. */
     #onClick(event) {
+      const calls = event.target.closest?.("[data-sum-open]"); if (calls) return linkOf("summons")?.open(calls.dataset.sumOpen);
       const seg = event.target.closest?.("[data-seg-path]");
       if (seg && this.element.contains(seg)) return this.#apply(seg.dataset.segPath, seg.dataset.segValue, seg.dataset.segType ?? "text", true);
       const step = event.target.closest?.("[data-step-path]");
@@ -330,25 +332,18 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.render({ parts: ["body", "preview"] });
         return;
       }
-      const de = groupEdit(this.draft, path, raw) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw);
+      const de = chargeEdit(this.draft, path, raw, { resources: resourceChoices?.() ?? [], itemChoices: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })) }) || groupEdit(this.draft, path, raw) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || limitsEdit(this.draft, path, raw) || plusEdit(this.draft, path, raw) || dnaEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw);
       if (de) this.draft = de; else if (path === "name") this.draftName = String(raw);
       else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
-      else if (path === "uses.on") {
-        this.draft = { ...this.draft, uses: raw ? { max: 1, onExhaust: "disable", recharge: { button: true } } : null };
-      } else if (path === "uses.recharge.turns.on") {
-        this.draft = setPath(this.draft, "uses.recharge.turns", raw ? { every: 3, rule: "own" } : null);
-      }
       else if (roleplayEdit(this.draft, path, raw)) this.draft = roleplayEdit(this.draft, path, raw);
       else if (dnaGrantEdit(this.draft, path, raw)) this.draft = dnaGrantEdit(this.draft, path, raw); // ADR 0017 phase 2
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
       // ADR 0017: a DNA's "Fits in" fields toggle one by one.
-      else if (path === "dna.fit") { const cur = this.draft.dna?.fields ?? []; this.draft = { ...this.draft, dna: { fields: cur.includes(raw) ? cur.filter((x) => x !== raw) : [...cur, raw] } }; }
       else if (path.startsWith("art.")) {
         // Art starts from the default transform; a field left empty while typing keeps the old value.
         const n = coerce(raw, "int");
         if (Number.isFinite(n)) this.draft = { ...this.draft, art: { ...ART_DEFAULT, ...(this.draft.art ?? {}), [path.slice(4)]: n } };
       }
-      else if (chargeEdit(this.draft, path, raw)) this.draft = chargeEdit(this.draft, path, raw, { resources: resourceChoices?.() ?? [], itemChoices: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })) });
       else if (path === "stack.on") {
         // The stack identity is generated once and kept; copies of this item share it (items R78).
         const key = this.draft.stack?.key ?? `stk${env.foundry.utils.randomID(12)}`;
@@ -411,11 +406,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           native: this.#native(),
           weight: typeof weight === "number" ? weight : null,
           usageFlag: item._source.flags?.[MODULE_ID]?.usage,
-          actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: actor.system.details?.level ?? null } : null
+          actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: levelOf(actor) } : null
         },
         defaults: itemDisplay?.(),
         // The effects this draft attaches show in the preview too (owner 2026-11-12).
-        effectInfo: fxInfo.info, attributeLabel: fxInfo.attribute, skillInfo: (uuid) => this.#skillInfo(uuid),
+        effectInfo: fxInfo.info, attributeLabel: fxInfo.attribute, skillInfo: (uuid) => this.#skillInfo(uuid), lookups: itemLookups(env), resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id, materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
         gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
         localize: (k) => game.i18n.localize(k),
         format: (k, d) => game.i18n.format(k, d),

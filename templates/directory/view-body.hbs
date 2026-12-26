@@ -1,0 +1,18 @@
+{{!-- A folder window's folders and pictures (owner 2026-12-26). --}}
+<div class="bxf-fv__body">
+  {{#each rows}}
+  <nav class="bxf-fv__folders">
+    {{#each this}}<div class="folder bxf-fv__fold" data-folder-id="{{id}}" {{#unless all}}draggable="true"{{/unless}} style="--f: {{color}}"><button type="button" class="folder-header{{#if on}} is-on{{/if}}" data-action="bxfFvGo" aria-pressed="{{on}}">{{name}}</button></div>{{/each}}
+  </nav>
+  {{/each}}
+  <ol class="bxf-fv__grid{{#if wide}} is-wide{{/if}} plain" data-panel-list="{{listId}}">
+    {{#each entries}}
+    <li class="directory-item entry document bxf-fv__tile" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
+      <span class="bxf-fv__art{{#if thumbStyle}} bxf-thumb{{/if}}" style="{{#if thumbStyle}}{{thumbStyle}}{{/if}}{{#if wide}}background-color: {{bg}}{{/if}}">{{#unless round}}{{#unless wide}}<bxf-material mode="tile" r="{{color}}"></bxf-material>{{/unless}}{{/unless}}{{#if pic}}<img src="{{pic}}" alt="" loading="lazy" draggable="false">{{/if}}{{#if quantity}}<span class="bxf-fv__qty">{{quantity}}</span>{{/if}}{{#if kind}}<span class="bxf-kt is-{{kind.id}}">{{kind.text}}</span>{{/if}}</span>
+      {{#if hp}}<span class="bxf-fv__hp" aria-label="{{hp.text}}"><b style="width: {{hp.pct}}%"></b></span>{{/if}}
+      <a class="entry-name bxf-fv__name" data-action="activateEntry">{{name}}</a>
+    </li>
+    {{/each}}
+    {{#if empty}}<li class="bxf-dir__empty">{{emptyText}}</li>{{/if}}
+  </ol>
+</div>

@@ -1,4 +1,5 @@
 import { readEconomy, readPrice, priceText, activeCurrencies, priceCurrency } from "../core/economy/economy.mjs";
+import { esc } from "../core/html.mjs";
 
 /**
  * Shop zones on the map (board 98). A ground item inside a Shop zone shows a price tag; hovering shows a small card
@@ -8,7 +9,6 @@ import { readEconomy, readPrice, priceText, activeCurrencies, priceCurrency } fr
  */
 export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEconomy, myActor, L, F, notify }) {
   const doc = env.document;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const scene = () => env.canvas?.scene ?? null;
   const nameOf = (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null;
   let tip = null;
@@ -33,7 +33,10 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
     doc.body.append(tags);
     const place = () => {
       for (const t of tags?.querySelectorAll("[data-rec]") ?? []) {
-        const r = sprites().get(t.dataset.rec)?.rec;
+        const s = sprites().get(t.dataset.rec);
+        const r = s?.rec;
+        // A player has no price tag for what their token cannot see.
+        t.style.display = s?.unseen ? "none" : "";
         if (!r) continue;
         const p = screenOf(r, 0.5, 1);
         t.style.left = `${Math.round(p.x)}px`;

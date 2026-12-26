@@ -1,18 +1,21 @@
+import { readPlayedRules } from "./core/items/played.mjs";
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { createSequencerFx } from "./integrations/sequencer-fx.mjs";
-import { createGmActions } from "./ui/gm/gm-actions.mjs"; import { installVisionDefaults } from "./ui/scene/vision-setup.mjs";
+import { installVisionDefaults } from "./ui/scene/vision-setup.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
-import { createGmDrawer } from "./ui/gm/gm-drawer.mjs"; import { createTeleportZones } from "./integrations/teleport-zones.mjs";
+import { mountGmDrawer } from "./ui/gm/gm-setup.mjs"; import { createTeleportZones } from "./integrations/teleport-zones.mjs";
 import { openItemMenu, closeItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
-import { createHotbarStore } from "./services/hotbar.mjs";
+import { createHotbarStore } from "./services/hotbar.mjs"; import { placesOf } from "./core/hotbar/hotbar.mjs";
 import { createHotbarUi } from "./ui/hotbar/hotbar-ui.mjs";
 import { installHotbarFit } from "./ui/hotbar/hotbar-fit.mjs";
 import { openHotbarSettings } from "./ui/hotbar/hotbar-settings.mjs";
 import { createNpc } from "./services/npc.mjs";
-import { createBagAccess } from "./services/bag-access.mjs";
+import { createBagAccess } from "./services/bag-access.mjs"; import { createCarriedLock } from "./services/carried-lock.mjs"; import { sightWalls } from "./core/loot/sight.mjs";
 import { MODULE_ID } from "./data/module.mjs";
-import { applyLook } from "./ui/base/look.mjs";
+import { followLook } from "./ui/base/look.mjs";
+import { rarityRing, ringsMove } from "./ui/tokens/rarity-ring.mjs";
+import { pickRoll } from "./ui/base/roll-pick.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
 import { setupCombat } from "./integrations/combat-setup.mjs"; import { setupDiceGroups } from "./ui/dice/groups-setup.mjs";
@@ -22,14 +25,14 @@ import { createPlanStart } from "./ui/combat/plan-start.mjs";
 import { createPlanWindowClass } from "./ui/apps/plan-window.mjs";
 import { createCarousel } from "./ui/combat/carousel.mjs";
 import { createActorGhost } from "./integrations/actor-ghost.mjs";
-import { createSidebarButtons } from "./ui/sidebar/sidebar-buttons.mjs"; import { installStackRepair } from "./ui/stack-repair-setup.mjs"; import { installReloadAll } from "./ui/apps/save-for-all.mjs"; import { installRetireAc } from "./ui/retire-ac-setup.mjs";
+import { createSidebarButtons } from "./ui/sidebar/sidebar-buttons.mjs"; import { installStackRepair } from "./ui/stack-repair-setup.mjs"; import { installReloadAll, saveForAll } from "./ui/apps/save-for-all.mjs"; import { installRetireAc } from "./ui/retire-ac-setup.mjs";
 import { createKillCanvas } from "./integrations/kill-canvas.mjs";
 import { shownHp } from "./ui/combat/shown-hp.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
 import { tokenPointFor } from "./ui/base/token-point.mjs";
-import { installEscapeStack } from "./ui/base/escape-stack.mjs";
+import { installKeys } from "./ui/base/key-guard.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
 import { runSelfTest } from "./services/self-test.mjs";
@@ -37,7 +40,7 @@ import { createSecrecySpike } from "./services/secrecy-spike.mjs";
 import { createDevTools } from "./services/dev-samples.mjs";
 import { createBuxaAppMixin } from "./ui/base/buxa-app.mjs";
 import { createTabMemory } from "./ui/base/tab-state.mjs";
-import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
+import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs"; import { createSummonPictures } from "./integrations/summon-pictures.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 import { createItemConfigClass } from "./ui/apps/item-config.mjs"; import { installPauseBanner } from "./ui/hud/pause-banner.mjs"; import { installReloadNotice } from "./ui/hud/reload-notice.mjs";
 import { createItemUse } from "./services/item-use.mjs"; import { createCategoryBoost } from "./services/category-boost.mjs";
@@ -47,7 +50,7 @@ import { createInventory } from "./services/inventory.mjs";
 import { createItemDevHelpers } from "./services/item-dev-helpers.mjs";
 import { createLoot } from "./services/loot.mjs";
 import { createTransfers } from "./services/transfers.mjs"; import { installDropGuard } from "./ui/sheets/item-drop-guard.mjs";
-import { createLootCanvas } from "./integrations/loot-canvas.mjs"; import { createShop } from "./services/shop.mjs";
+import { createLootCanvas } from "./integrations/loot-canvas.mjs"; import { createShop } from "./services/shop.mjs"; import { createButtonShop } from "./services/button-shop.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
@@ -75,13 +78,14 @@ import { effectNotice } from "./ui/base/effect-notices.mjs";
 import { createItemDirectoryClass, ensureMainFolder } from "./ui/directory/item-directory.mjs";
 import { createActorDirectoryClass, createSceneDirectoryClass } from "./ui/directory/actor-scene-directories.mjs";
 import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
+import { waitingEntry, confirmAll } from "./core/effects/waiting.mjs";
 import { installRollCards } from "./ui/chat/roll-cards.mjs";
-import { createRollDrag } from "./ui/chat/roll-drag.mjs"; import { createRollAdjust } from "./ui/chat/roll-adjust-panel.mjs"; import { makeRollDice } from "./integrations/sound-roll.mjs";
+import { createRollDrag } from "./ui/chat/roll-drag.mjs"; import { createRollAdjust } from "./ui/chat/roll-adjust-panel.mjs"; import { makeRollDice, makeAdjust } from "./integrations/sound-roll.mjs";
 import { setupSkills } from "./ui/skills/skills-setup.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs"; import { setupMenuTrim } from "./ui/directory/menu-hooks.mjs";
 import { createFolderWindowClass } from "./ui/directory/folder-window.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
-import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression, flatOf } from "./integrations/dnd5e-progression.mjs"; import { setupEffectExtras } from "./integrations/effect-extras.mjs";
+import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression, flatOf } from "./integrations/dnd5e-progression.mjs"; import { setupEffectExtras } from "./integrations/effect-extras.mjs"; import { setupEffectSpecial } from "./integrations/effect-special.mjs"; import { provideLink } from "./ui/base/links.mjs";
 
 let runtime, sceneFx, dnd5eLink, visionRef;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef, attackRef;
@@ -101,7 +105,7 @@ Hooks.once("init", () => {
     }
   } });
   // Escape closes one thing at a time: Buxa panels and selections, then only the front window (owner 2026-11-12).
-  installEscapeStack(globalThis);
+  installKeys(globalThis);
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
@@ -111,7 +115,7 @@ Hooks.once("init", () => {
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));
   const effectsUi = { list: () => effectsRef?.list() ?? [], openList: () => openEffectsList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } };
-  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
+  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { levelOf: (a) => progressionRef?.playedLevel(a) ?? null, gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
     getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
     effects: effectsUi,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
@@ -119,10 +123,10 @@ Hooks.once("init", () => {
   // Resources for "when used" changes, recharge costs and effect payloads (progression resources, HP included).
   const resourceAccess = {
     get: (actor, id) => progressionRef?.state(actor).resources.find((r) => r.id === id) ?? null,
-    change: async (actor, id, delta) => {
+    change: async (actor, id, delta, { price = false } = {}) => {
       const r = progressionRef?.state(actor).resources.find((x) => x.id === id);
       if (!r) return { ok: false };
-      return progressionRef.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)));
+      return progressionRef.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)), price ? "item-price" : undefined);
     }
   };
   // Applied effects (M5-6): ActiveEffects on the affected actor; public hooks buxaframework.effectApplied / effectRemoved (R39).
@@ -138,7 +142,7 @@ Hooks.once("init", () => {
       targetedActors: () => [...(game.user.targets ?? [])].map((t) => t.actor?.uuid).filter(Boolean)
     },
     resources: resourceAccess,
-    roll: rollDice, resistChance: (a) => flatOf(progressionRef?.bonusFor?.(a, "stat", "effectResist")), typedDamage: (a, n, type) => a.applyDamage([{ value: n, type }]),
+    roll: rollDice, resistChance: (a) => flatOf(progressionRef?.bonusFor?.(a, "stat", "effectResist")), typedDamage: (a, n, type) => a.applyDamage([{ value: n, type }]), typedAmount: (a, n, type) => a.calculateDamage([{ value: n, type }])?.amount ?? 0,
     getUser: () => game.user,
     hasActiveGM: () => Boolean(game.users.activeGM),
     playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
@@ -151,15 +155,15 @@ Hooks.once("init", () => {
     }
   });
   effectRuntime.register();
-  wireEffectConfirm({ env: globalThis, effects: { confirm: (entry) => (entry?.stack ? itemUseRef.confirmStack(entry) : effectRuntime.confirm(entry)) } });
+  wireEffectConfirm({ env: globalThis, effects: { confirm: (entry) => confirmAll(entry, (p) => (p?.stack ? itemUseRef.confirmStack(p) : effectRuntime.confirm(p))) } });
   // Board 55 B: roll cards in the chat; the GM drags a total onto a creature (damage, or hold for heal).
   installRollCards({ env: globalThis, enabled: () => runtime.registry.get("rollCards") !== false, drag: createRollDrag({ env: globalThis }), adjust: createRollAdjust({ env: globalThis, drOf: (a) => dnd5eLink?.drOf(a) ?? 0 }) }); // board 120 A
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   // Board 57 A: skills (learn from items, equip in the Skills panel).
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
-  let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), })); const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules), pickOnCanvas: createTargetPointer({ env: globalThis }),
+  let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), })); const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules), pickOnCanvas: createTargetPointer({ env: globalThis }), adjust: makeAdjust(globalThis),
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
-    logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), turnKey: () => (game.combat?.started ? `${game.combat.id}.${game.combat.round}.${game.combat.turn}` : null), targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
+    logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), turnKey: () => (game.combat?.started ? `${game.combat.id}.${game.combat.round}.${game.combat.turn}` : null), targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), pickRoll: (item, entries, o) => pickRoll(globalThis, item, entries, o),
     roll: rollDice,
     effects: effectRuntime, stackDocs: { targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), fromUuid: (u) => foundry.utils.fromUuid(u), user: () => game.user },
     // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.
@@ -169,12 +173,12 @@ Hooks.once("init", () => {
       const speaker = Message.getSpeaker({ actor: item.actor });
       const content = useCardHtml({
         actorName: item.actor?.name ?? "", itemName: item.name, rarity: item._source.flags?.buxaframework?.item?.rarity,
-        changes: card.changes, charges: card.charges, outcome: card.outcome, effects: card.effects ?? [], group: card.group, vs: card.vs, notes: card.notes ?? [],
+        changes: card.changes, charges: card.charges, outcome: card.outcome, effects: card.effects ?? [], group: card.group, vs: card.vs, notes: card.notes ?? [], moves: card.moves ?? null,
         localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d)
       });
       const messageMode = game.settings.get("core", "messageMode");
       // Effects waiting for the GM travel with the message (owner 2026-11-12; ui/chat/effect-confirm).
-      const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by, stack }) => ({ id, name, rarity, target, targetName, item: it, attachment, by, ...(stack ? { stack } : {}) }));
+      const pending = (card.effects ?? []).filter((e) => e.pending).map(waitingEntry);
       const flags = pending.length ? { [MODULE_ID]: { pending } } : {};
       if (card.roll) { const kindOf = (p) => ({ [MODULE_ID]: { rollKind: p ?? "damage" } }); const m = await card.roll.toMessage({ speaker, flavor: content, flags: { ...flags, [MODULE_ID]: { ...flags[MODULE_ID], ...kindOf(card.dice?.purpose)[MODULE_ID] } } }, { messageMode }); for (const x of card.more ?? []) await x.roll.toMessage({ speaker, flavor: `${item.name} · ${x.label}`, flags: kindOf(x.purpose) }, { messageMode }); return m; }
       return Message.create({ speaker, content, flags }, { messageMode });
@@ -195,7 +199,7 @@ Hooks.once("init", () => {
         "flags.buxaframework.item": data.flags?.buxaframework?.item ?? null,
         "flags.buxaframework.origin": uuid,
         // V14 deletion operator (docs/foundry-api-notes.md), not the deprecated "-=key".
-        "flags.buxaframework.usage": new foundry.data.operators.ForcedDeletion()
+        "flags.buxaframework.usage": new foundry.data.operators.ForcedDeletion(), "flags.buxaframework.live": new foundry.data.operators.ForcedDeletion(), "flags.buxaframework.masked": null
       }, { buxa: { via: "gateway", action: "item-transform" } });
     },
     resources: resourceAccess,
@@ -225,7 +229,7 @@ Hooks.once("init", () => {
     gateway: runtime.gateway,
     getConfig: () => runtime.registry.get("inventory"),
     getLayout: () => runtime.registry.get("equipment"),
-    levelOf: (actor) => (actor?.type === "character" ? progression.state(actor)?.progression ?? null : null),
+    levelOf: progression.playedLevel,
     docs: {
       create: (actor, data) => actor.createEmbeddedDocuments("Item", data, { buxa: { via: "inventory" } }),
       remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "inventory" } })
@@ -237,7 +241,7 @@ Hooks.once("init", () => {
   // Equipment (M5-1): equip / take off / loadouts / grants, one transaction with the native equipped flag.
   const equipment = createEquipment({ gateway: runtime.gateway, inventory, journal: runtime.journal, events: runtime.events, logger: runtime.logger });
   equipmentRef = equipment; inventoryRef = inventory; itemUseRef = itemUse;
-  const fxExtras = setupEffectExtras({ env: globalThis, moduleId: MODULE_ID, effects: effectRuntime, roll: rollDice, logger: runtime.logger }); itemUse.addAfterUse?.((item) => fxExtras.count(item.actor, "uses"));
+  const fxExtras = setupEffectExtras({ env: globalThis, moduleId: MODULE_ID, effects: effectRuntime, roll: rollDice, logger: runtime.logger }); itemUse.addAfterUse?.((item) => fxExtras.count(item.actor, "uses")); provideLink("taunt", setupEffectSpecial({ env: globalThis, moduleId: MODULE_ID, effects: effectRuntime, authority: runtime.authority, gateway: runtime.gateway, itemUse, notify: (t) => notices.warn(t), logger: runtime.logger }).taunted);
   const loot = lootRef = createLoot({
     gateway: runtime.gateway,
     authority: runtime.authority,
@@ -248,7 +252,7 @@ Hooks.once("init", () => {
       actor: (uuid) => foundry.utils.fromUuid(uuid),
       user: (id) => game.users.get(id),
       tokensOf: (actor, scene) => scene.tokens.filter((t) => t.actor === actor || (t.actorLink && t.actorId === actor.id)),
-      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect }),
+      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect }), wallsOf: sightWalls,
       createWorldItem: (data) => CONFIG.Item.documentClass.create(data),
       deleteWorldItem: (item) => item.delete(),
       canCreateItems: (user) => user.can("ITEM_CREATE")
@@ -257,9 +261,9 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
-  loot.register(); loot.shop = createShop({ authority: runtime.authority, gateway: runtime.gateway, inventory, loot, getEconomy: () => runtime.registry.get("economy"), worldItem: (uuid) => foundry.utils.fromUuidSync(uuid), logger: runtime.logger }); loot.shop.register(); // board 98
+  loot.register(); loot.shop = createShop({ authority: runtime.authority, gateway: runtime.gateway, inventory, loot, getEconomy: () => runtime.registry.get("economy"), worldItem: (uuid) => foundry.utils.fromUuidSync(uuid), logger: runtime.logger }); loot.shop.register(); (loot.buttonShop = createButtonShop({ authority: runtime.authority, gateway: runtime.gateway, inventory, loot, shop: loot.shop, getEconomy: () => runtime.registry.get("economy"), getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger })).register(); // board 98, board 123
   // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
-  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices }); attackRef = setupDiceGroups({ env: globalThis, itemUse, explain: (res) => explainUse(res, (k) => game.i18n.localize(k)) });
+  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices, rarityRing: { make: rarityRing, moves: () => ringsMove(document) } }); attackRef = setupDiceGroups({ env: globalThis, authority: runtime.authority, itemUse, explain: (res) => explainUse(res, (k) => game.i18n.localize(k)), rollsOf: (item) => hotbarRef?.rollsOf(item) ?? [] });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
   bagAccessRef = createBagAccess({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -271,7 +275,7 @@ Hooks.once("init", () => {
     },
     newId: () => foundry.utils.randomID(), logger: runtime.logger
   });
-  bagAccessRef.register();
+  bagAccessRef.register(); inventory.setBagLock(createCarriedLock({ inventory, unlock: bagAccessRef.unlock, isGM: () => game.user.isGM, myActor: () => lootCanvas?.myActor() }));
   const transfers = createTransfers({
     authority: runtime.authority,
     inventory,
@@ -319,7 +323,7 @@ Hooks.once("init", () => {
     if (res?.ok && res.moved?.length) notices.warn(game.i18n.format("BUXA.Equip.PushedOut", { n: res.moved.length, actor: actor.name }));
   };
   Hooks.on("updateActor", (actor, changes, _options, userId) => {
-    if (userId === game.user.id && changes.system?.details?.level !== undefined) pushOutWorn(actor);
+    if (userId === game.user.id && (changes.flags?.[MODULE_ID]?.progression !== undefined || changes.flags?.[MODULE_ID]?.power !== undefined)) pushOutWorn(actor);
   });
   // An applied effect's modifiers count like item increases: the same recalculation when one starts, changes or ends.
   for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
@@ -365,7 +369,7 @@ Hooks.once("init", () => {
     const folderWindow = createFolderWindowClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // owner 2026-12-12
     CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o), folderWindow, edit: (docs) => ItemConfig.openMany(docs) ?? DocEditor.open(docs) });
     // Board 22: Actors and Scenes get the same directory.
-    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, folderWindow, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })), health: (a) => progression.state(a).resources.find((r) => r.id === "hp"), portrait: (a) => sheetsRef?.tokenStamps?.portrait(a) });
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, folderWindow, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })), level: progression.playedLevel, health: (a) => progression.state(a).resources.find((r) => r.id === "hp"), portrait: (a) => sheetsRef?.tokenStamps?.portrait(a) });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, folderWindow });
   }
   setupMenuTrim(globalThis); // owner 2026-12-12: rarely used right-click entries hidden everywhere (Buxa settings bring them back)
@@ -411,12 +415,12 @@ Hooks.once("init", () => {
   // Board 58 A: YouTube tracks and trimmed parts in Foundry's playlists, and Buxa's Playlists tab.
   const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), onError: (k, c) => youtubeFailed(globalThis, k, c), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
   installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
-  const soundSetup = setupSound({ env: globalThis, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
+  const soundSetup = setupSound({ env: globalThis, gateway: runtime.gateway, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
   const treesSetup = treesRef = setupTrees({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, progression, skills: skillsSetup.skills, effects: effectRuntime, itemUse, levelOf: (a) => (a?.type === "character" ? progression.state(a)?.level ?? 0 : 0) }); // board 59
-  const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
+  const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { createSummonPictures,
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
-    itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority, loot: lootRef,
+    itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority, loot: lootRef, follow: attackRef?.follow,
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     bagAccess: bagAccessRef, myActor: () => lootCanvas?.myActor(),
@@ -458,7 +462,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
-  sheets.invTab?.setExtraMenu(attackRef.invMenu); setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
+  sheets.invTab?.setExtraMenu(attackRef.invMenu); setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse, progression, events: runtime.events }); // board 64
   const hudApi = setupHud({ companions: sheets.companions, env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks, looks: combatSvc.looks, actions: sheets.actionsTab, tokenStamps: sheets.tokenStamps }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry }); // boards 67 / 68 / 70
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start()); installStackRepair({ env: globalThis, gateway: runtime.gateway }); installReloadAll({ env: globalThis, gateway: runtime.gateway }); installRetireAc({ env: globalThis, gateway: runtime.gateway }); // owner 2026-12-05: different items sharing one stack key
@@ -474,9 +478,9 @@ Hooks.once("init", () => {
   // Board 52 B: encounter plans (Plan side of the pane, planner window, Start battle).
   const startPlan = createPlanStart({ env: globalThis, plans: combatSvc.plans, formation: combatSvc.formation });
   const PlanWindow = createPlanWindowClass(foundry.applications, BuxaAppMixin, { env: globalThis, plans: combatSvc.plans });
-  if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression, showcase, plans: combatSvc.plans, startPlan, openPlanner: (id) => PlanWindow.open(id) });
+  if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), rollIni: attackRef.rollIni, itemUse, progression, effects: effectRuntime, registry: runtime.registry, showcase, plans: combatSvc.plans, startPlan, openPlanner: (id) => PlanWindow.open(id) });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-skill-config": `modules/${MODULE_ID}/templates/skill-config.hbs`, "bxf-rp-config": `modules/${MODULE_ID}/templates/roleplay/config.hbs`, "bxf-skills-panel": `modules/${MODULE_ID}/templates/actor/skills-panel.hbs`, "bxf-companions": `modules/${MODULE_ID}/templates/actor/companions.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs`, "bxf-inv-eq": `modules/${MODULE_ID}/templates/actor/inventory-eq.hbs`, "bxf-party-people": `modules/${MODULE_ID}/templates/party/people.hbs`, "bxf-party-trees": `modules/${MODULE_ID}/templates/party/trees.hbs`, "bxf-rich": `modules/${MODULE_ID}/templates/rich-text.hbs`, "bxf-dice-groups": `modules/${MODULE_ID}/templates/config/dice-groups.hbs`, "bxf-group-scope": `modules/${MODULE_ID}/templates/config/group-scope.hbs`, "bxf-stack-rows": `modules/${MODULE_ID}/templates/config/stack-rows.hbs`, "bxf-dna-grants": `modules/${MODULE_ID}/templates/config/dna-grants.hbs` });
+  foundry.applications.handlebars.loadTemplates({ ...Object.fromEntries(["line", "rule", "one", "step"].map((n) => [`bxf-fx-${n}`, `modules/${MODULE_ID}/templates/effects/editor-${n}.hbs`])), "bxf-fx-rows": `modules/${MODULE_ID}/templates/effect-rows.hbs`, "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-form-config": `modules/${MODULE_ID}/templates/config/form.hbs`, "bxf-summon-rule": `modules/${MODULE_ID}/templates/config/summon.hbs`, "bxf-limits": `modules/${MODULE_ID}/templates/config/limits.hbs`, "bxf-skill-config": `modules/${MODULE_ID}/templates/skill-config.hbs`, "bxf-rp-config": `modules/${MODULE_ID}/templates/roleplay/config.hbs`, "bxf-skills-panel": `modules/${MODULE_ID}/templates/actor/skills-panel.hbs`, "bxf-companions": `modules/${MODULE_ID}/templates/actor/companions.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, ...Object.fromEntries(["row", "stage", "tray", "setup"].map((n) => [`bxf-cp-${n}`, `modules/${MODULE_ID}/templates/combat/pane-${n}.hbs`])), "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs`, "bxf-inv-eq": `modules/${MODULE_ID}/templates/actor/inventory-eq.hbs`, "bxf-party-people": `modules/${MODULE_ID}/templates/party/people.hbs`, "bxf-party-trees": `modules/${MODULE_ID}/templates/party/trees.hbs`, "bxf-rich": `modules/${MODULE_ID}/templates/rich-text.hbs`, "bxf-charges": `modules/${MODULE_ID}/templates/config/charges.hbs`, "bxf-charge-row": `modules/${MODULE_ID}/templates/config/charge-row.hbs`, "bxf-dice-flows": `modules/${MODULE_ID}/templates/config/dice-flows.hbs`, "bxf-dice-limits": `modules/${MODULE_ID}/templates/config/dice-limits.hbs`, "bxf-dice-groups": `modules/${MODULE_ID}/templates/config/dice-groups.hbs`, "bxf-group-scope": `modules/${MODULE_ID}/templates/config/group-scope.hbs`, "bxf-stack-rows": `modules/${MODULE_ID}/templates/config/stack-rows.hbs`, "bxf-dna-grants": `modules/${MODULE_ID}/templates/config/dna-grants.hbs`, "bxf-plus": `modules/${MODULE_ID}/templates/config/plus.hbs`, "bxf-plus-field": `modules/${MODULE_ID}/templates/config/plus-field.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
@@ -499,7 +503,9 @@ Hooks.once("init", () => {
     secrecySpike: createSecrecySpike(globalThis),
     openKit: () => new KitPreview().render({ force: true }),
     dev: createDevTools(globalThis),
-    progression, bridge: createBridgeApi({ cardHtml: sheets.cardHtml }), // board 74: the AI Bridge add-on
+    progression, bridge: createBridgeApi({ cardHtml: sheets.cardHtml, registry: runtime.registry, progression, localize: (k) => game.i18n.localize(k), actors: () => game.actors.contents, isGM: () => game.user.isGM, equip: (actor, itemId) => equipment.autoEquip(actor, itemId), copies: async (item, oldRules) => (await saveForAll({ env: globalThis, gateway: runtime.gateway, template: item, next: { rules: item._source.flags[MODULE_ID].item, name: item.name, img: item.img }, oldRules, force: false })).changed ?? 0 }), // board 74: the AI Bridge add-on
+    // For macros: use an item, skill or form as its Use button does (o: { group, once }). → { ok, reason?… }
+    use: async (item, o = {}) => { const rules = readPlayedRules(item?._source?.flags?.[MODULE_ID]); return rules ? itemUseRef.use(item, rules, o) : { ok: false, reason: "not-usable" }; },
     inventory,
     loot,
     transfers,
@@ -524,23 +530,22 @@ Hooks.once("ready", () => {
   });
   hotbarRef = createHotbarUi({
     env: globalThis, store: hotbarStore, progression: progressionRef, inventory: inventoryRef, itemUse: itemUseRef,
-    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore), alertOf: (a) => treesRef?.unspent(a), attacks: attackRef
+    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: (bar) => openHotbarSettings(hotbarStore, globalThis, { bar }), alertOf: (a) => treesRef?.unspent(a), attacks: attackRef, limits: () => sheetsRef?.limits ?? null
   });
   // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
   const hotbarFit = installHotbarFit({ env: globalThis }); installPauseBanner({ env: globalThis, registry: runtime.registry }); installReloadNotice({ env: globalThis });
   Promise.resolve(hotbarRef.render()).then(() => hotbarFit.schedule()); const tpZones = createTeleportZones({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) }); tpZones.mount();
-  // GM drawer (board 35): map tools for ground items. Teleport zones (owner 2026-11-29) run for everyone.
+  // GM drawer (board 122): map tools for ground items. Teleport zones (owner 2026-11-29) run for everyone.
   if (game.user.isGM && lootCanvas) {
-    const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
-    const gmActions = createGmActions({ env: globalThis, vision: visionRef, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
+    const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k) });
+    mountGmDrawer({ env: globalThis, registry: runtime.registry, loot: lootRef, lootCanvas, tools: lootTools, sheets: sheetsRef, vision: visionRef, progression: progressionRef, effectRuntime,
       open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
-    createGmDrawer({ env: globalThis, tools: lootTools, summons: sheetsRef?.summons ?? null, stage: sheetsRef?.stage ?? null, buttons: sheetsRef?.buttons ?? null, hideRolls: sheetsRef?.hideRolls ?? null, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });
   Hooks.on("updateActor", (actor) => { if (shown(actor)) hotbarRef.render(); });
   for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (shown(item.parent)) hotbarRef.render(); });
-  Hooks.on("canvasReady", () => { hotbarRef.cancelSelect(); hotbarRef.render(); });
+  Hooks.on("canvasReady", () => hotbarRef.render());
   // A right-click menu never outlives its scene.
   Hooks.on("canvasTearDown", () => closeItemMenu());
   Hooks.on("controlToken", () => { if (game.user.isGM) hotbarRef.render(); });
@@ -553,14 +558,12 @@ Hooks.once("ready", () => {
   Hooks.on("deleteItem", (item) => {
     const owner = item.parent;
     if (owner?.documentName !== "Actor") return;
-    const bound = Object.values(hotbarStore.view().bindings[owner.id] ?? {}).some((m) => Object.values(m).includes(item.id));
-    if (bound) hotbarStore.act({ type: "remove", actor: owner.id, itemId: item.id });
+    if (placesOf(hotbarStore.view(), owner.id, item.id).length) hotbarStore.act({ type: "remove", actor: owner.id, itemId: item.id });
   });
   globalThis.addEventListener?.("resize", () => hotbarRef.render());
 
   // Rarity look (world): applied to the page now and whenever the GM saves it.
-  applyLook(document, runtime.registry.get("itemDisplay").look);
-  Hooks.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.itemDisplay`) applyLook(document, runtime.registry.get("itemDisplay").look); });
+  followLook(globalThis, MODULE_ID, () => runtime.registry.get("itemDisplay").look);
   notices.install(globalThis, {
     seconds: () => prefsRef?.value("noticeSeconds") ?? 3,
     tokenPoint: tokenPointFor(globalThis)
@@ -574,7 +577,7 @@ Hooks.once("ready", () => {
   bagWindowsRef?.restore();
   // M11a: the Items directory's Main folder (R6), created once by the active GM.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) Promise.all(["Item", "Actor", "Scene"].map((t) => ensureMainFolder(globalThis, t))).then(() => { ui.items?.render(); ui.actors?.render(); ui.scenes?.render(); });
-  createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger, events: runtime.events }).start();
+  const charges = createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger, events: runtime.events, roll: makeRollDice(globalThis), rulesNow: itemUseRef.rulesNow, exhaust: itemUseRef.exhaust }); charges.start(); itemUseRef.addAfterUse((item, _r, _g, ctx) => charges.used(item, ctx));
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.
   // Only when nothing is stored yet (a registered default does not count): WorldSettings#getSetting, client/documents/collections/world-settings.mjs.

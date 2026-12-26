@@ -11,7 +11,7 @@
  * text left right center").
  * → [{ kind: "p" | "li" | "h" | "hr" | "gap", mark?, variant?, glyphs?, align?, runs: [{ text, bold, italic, color?, font?, css? }] }]
  */
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 export const LIST_MARKS = Object.freeze(["•", "◆", "◇", "★", "☆", "➤", "▸", "✦", "❖", "♦", "→", "✓", "✗"]);
 export const ORNAMENTS = Object.freeze(["✦", "◆", "★", "❖", "♦", "·", "~"]);
 const PLAIN_MARKS = new Set(["*", "-", "•"]);
@@ -30,11 +30,11 @@ export function markColor(c) {
   if (typeof c !== "string") return null;
   if (/^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
   // Text uses the rarity's name colour (the light one item names use; secret's own colour is near-black).
-  if (c.startsWith("r:") && RARITIES.includes(c.slice(2))) return `var(--bxf-rarity-${c.slice(2)}-name)`;
+  if (c.startsWith("r:") && isRarity(c.slice(2))) return `var(--bxf-rarity-${c.slice(2)}-name)`;
   return null;
 }
 /** The rarity of a colour mark's value ("r:legendary" → "legendary"), or null. Its text gets that rarity's effect. */
-export const markRarity = (c) => (typeof c === "string" && c.startsWith("r:") && RARITIES.includes(c.slice(2)) ? c.slice(2) : null);
+export const markRarity = (c) => (typeof c === "string" && c.startsWith("r:") && isRarity(c.slice(2)) ? c.slice(2) : null);
 const FONT_NAME = /^[A-Za-z0-9 _-]{1,40}$/;
 const WORDY = /[\p{L}\p{N}]/u;
 
@@ -192,33 +192,4 @@ export const isRich = (blocks) => blocks.length > 1 || blocks.some((b) => b.kind
 export function linePrefix(line) {
   const m = /^\s*(?:#|[*\-•◆◇★☆➤▸✦❖♦→✓✗])\s+/u.exec(line);
   return m ? m[0].length : 0;
-}
-
-/** Wrap [start, end) of a text in an opening tag and {/}, line by line (markers kept outside). → { text, start, end } */
-export function wrapLines(text, start, end, open) {
-  if (start === end) return { text: `${text.slice(0, start)}${open}{/}${text.slice(end)}`, start: start + open.length, end: start + open.length };
-  let out = "";
-  let pos = 0;
-  let lineStart = 0;
-  for (const line of text.split("\n")) {
-    const lineEnd = lineStart + line.length;
-    const a = Math.max(start, lineStart + (start <= lineStart ? linePrefix(line) : 0));
-    const b = Math.min(end, lineEnd);
-    if (a < b && !DIVIDER.test(line) && !ORNAMENT.test(line)) {
-      out += text.slice(pos, a) + open + text.slice(a, b) + "{/}";
-      pos = b;
-    }
-    lineStart = lineEnd + 1;
-  }
-  out += text.slice(pos);
-  return { text: out, start, end: end + (out.length - text.length) };
-}
-
-/** Remove colour and font marks from the lines [start, end) touches. → { text, start, end } */
-export function clearMarks(text, start, end) {
-  const a = text.lastIndexOf("\n", start - 1) + 1;
-  const nl = text.indexOf("\n", end);
-  const b = nl === -1 ? text.length : nl;
-  const cleared = text.slice(a, b).replace(new RegExp(`\\{(?:c:(?:${COLOR_SRC})|f:[A-Za-z0-9 _-]{1,40}|\\/)\\}`, "g"), "");
-  return { text: text.slice(0, a) + cleared + text.slice(b), start: a, end: a + cleared.length };
 }

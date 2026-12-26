@@ -25,7 +25,7 @@ export function buildThingsView({ draft, info, localize: L, resources = [] }) {
     const d = t.uuid ? info(t.uuid) : null;
     return {
       i, id: t.id, kind: t.kind, icon: THING_ICON[t.kind], kindLabel: L(`BUXA.Gives.Thing.${t.kind}`),
-      name: d?.name ?? "", img: d?.img ?? "", color: d ? rarityColorVar(d.rarity ?? "common") : "",
+      canReady: t.kind === "skill", ready: t.ready === true, name: d?.name ?? "", img: d?.img ?? "", color: d ? rarityColorVar(d.rarity ?? "common") : "",
       empty: !t.uuid, gone: Boolean(t.uuid) && !d, hint: L(`BUXA.Gives.ThingDrop.${t.kind}`),
       activation: ["equipped", "passive"].map((v) => ({ value: v, label: L(`BUXA.Config.ShortActivation.${v}`), on: t.activation === v }))
     };
@@ -63,6 +63,7 @@ export function wireThingsConfig(root, { scope, env, get, set, warn }) {
     if (!b) return;
     const i = Number(b.dataset.i);
     if (b.dataset.thing === "remove") { const d = get(); set({ ...d, things: (d.things ?? []).filter((_, j) => j !== i) }); }
+    if (b.dataset.thing === "ready") patch(i, ({ ready, ...t }) => (ready ? t : { ...t, ready: true }));
     if (b.dataset.thing === "activation") patch(i, (t) => ({ ...t, activation: b.dataset.value }));
   });
 }

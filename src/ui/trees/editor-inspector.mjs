@@ -1,105 +1,104 @@
+import { rarityLists } from "../base/rarity-lists.mjs";
 import { catalog } from "../base/gives.mjs";
 import { increaseTarget } from "../../core/trees/rewards.mjs";
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { nodeColor } from "../../core/trees/tree.mjs";
-import { treeProblems, groupNodes, basePointsOn, basePointsName } from "../../core/trees/tree.mjs";
-// Board 117 A: which picker tab a reward's Choose… opens on.
-const PICK_TAB = { skill: "skills", item: "items", effect: "effects", dna: "dna", journal: "journals" };
+import { nodeColor, groupNodes, basePointsOn, basePointsName, TEXT_SIZES } from "../../core/trees/tree.mjs";
 
 /**
- * The tree editor's side panel (board 59, phase 3). Pure. What shows depends on the selection:
- * nothing → the tree (counts, how to edit, problems) · a group → its name, colour · several nodes → apply to all ·
- * one node → tabs Node / Ranks / Needs / Lore.
- * ctx: { localize, format, info(uuid) → { name, img } | null, trees: [{ id, name }], targets: [{ value, label }],
- *        abilities: [{ value, label }], classes: [identifier], nodesOf(treeId) → [{ id, label }] (board 60 B) }
+ * The tree window's side panel (board 134 A). Pure. What shows depends on what is picked: nothing → the tree · a group ·
+ * a line · words · several nodes (one page for all of them) · one node: everything about it on one page.
+ * ctx: { localize, format, info(uuid) → { name, img } | null, trees: [{ id, name }], currencies, quests,
+ *        abilities: [{ value, label }], classes: [identifier], nodesOf(treeId) → [{ id, label }], counts? }
  */
+// Which picker tab a reward's Choose… opens on.
+const PICK_TAB = { skill: "skills", item: "items", effect: "effects", dna: "dna", journal: "journals" };
+const DROP_HINT = { skill: "skill", effect: "effect", item: "item", journal: "journal", dna: "dna" };
+const HELP = ["add", "plus", "line", "select", "view", "menu", "type", "copy", "find"];
+const ARRANGE = ["row", "column", "spread", "tidy", "mirror", "chain", "toGroup"];
+const NEEDS = ["level", "attribute", "class", "item", "tree", "node", "spent", "dna", "quest"];
+
 /** The rank the panel shows and edits: rankAt, kept inside the one picked node's ranks (an undo can take ranks away). */
 export function shownRank(draft, sel, rankAt) {
   const n = sel.nodes.length === 1 ? draft.nodes[sel.nodes[0]] : null;
   return n ? Math.max(0, Math.min(rankAt, n.ranks.length - 1)) : rankAt;
 }
 
-export function inspectorView(draft, sel, tab, rankAt, ctx) {
+export function inspectorView(draft, sel, rankAt, ctx) {
   const { localize: L, format: F } = ctx;
+  const seg = (group, key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.TreeEd.${group}.${id}`), on: on === id }));
   const nodes = sel.nodes.map((id) => draft.nodes[id]).filter(Boolean);
-  if (sel.group) {
-    const g = draft.groups.find((x) => x.id === sel.group);
-    if (g) {
-      // Capstone (board 60 B): one node inside the frame, learned for free once the rest of the group is.
-      const inside = groupNodes(draft, g).map((id) => ({ id, label: draft.nodes[id].label || id, on: id === g.capstone }));
-      return { mode: "group", group: { name: g.name, color: g.color, bg: g.bg ?? "", inside, hasInside: inside.length > 0 } };
-    }
-  }
-  // Owner 2026-11-29: a picked line.
+  const named = (x) => ({ id: x.id, label: x.label || L("BUXA.TreeNode.Unnamed") });
+  const group = sel.group ? draft.groups.find((x) => x.id === sel.group) : null;
+  if (group) return { mode: "group", group: groupView(draft, group, named) };
+  const words = sel.text ? (draft.texts ?? []).find((t) => t.id === sel.text) : null;
+  if (words) return { mode: "text", text: { ...words, sizes: seg("TextSize", "textSize", TEXT_SIZES, words.size) } };
   const link = sel.link !== null && sel.link !== undefined ? draft.links[sel.link] : null;
   if (link && !nodes.length) {
-    const all = Object.values(draft.nodes).map((x) => ({ id: x.id, label: x.label || x.id }));
+    const all = Object.values(draft.nodes).map(named);
     const kind = link.or ? "or" : link.both ? "both" : "to";
     return {
       mode: "link",
       link: {
         a: all.map((x) => ({ ...x, on: x.id === link.a })), b: all.map((x) => ({ ...x, on: x.id === link.b })),
-        kinds: ["to", "both", "or"].map((id) => ({ id, label: L(`BUXA.TreeEd.Link.${id}`), on: id === kind })), oneWay: kind === "to",
-        styles: ["solid", "dashed", "dotted"].map((id) => ({ id, label: L(`BUXA.TreeEd.LineStyle.${id}`), on: id === (link.style ?? "solid") })),
-        widths: ["thin", "normal", "thick"].map((id) => ({ id, label: L(`BUXA.TreeEd.LineWidth.${id}`), on: id === (link.width ?? "normal") })),
+        kinds: seg("Link", "linkKind", ["to", "both", "or"], kind), oneWay: kind === "to",
+        styles: seg("LineStyle", "linkStyle", ["solid", "dashed", "dotted"], link.style ?? "solid"),
+        widths: seg("LineWidth", "linkWidth", ["thin", "normal", "thick"], link.width ?? "normal"),
         color: link.color ?? "#8b95a8", hasColor: Boolean(link.color)
       }
     };
   }
   if (!nodes.length) {
     return {
-      mode: "tree",
-      counts: F("BUXA.TreeEd.Counts", { nodes: Object.keys(draft.nodes).length, links: draft.links.length, groups: draft.groups.length }),
-      problems: treeProblems(draft).map((p) => L(`BUXA.TreeEd.Problem.${p}`)),
-      bg: draft.bg ?? "", flow: draft.flow !== false,
-      // Board 91: show only N nodes ahead (the whole tree).
-      fog: { on: draft.fog?.on === true, ahead: draft.fog?.ahead ?? 1 }
+      mode: "tree", name: draft.name, color: draft.color, img: draft.img, nodes: Object.keys(draft.nodes).length, links: draft.links.length, groups: draft.groups.length,
+      help: HELP.map((k) => ({ key: L(`BUXA.TreeEd.Do.${k}.key`), text: L(`BUXA.TreeEd.Do.${k}.text`) })), bg: draft.bg ?? "", flow: draft.flow !== false, names: draft.names !== false, fog: { on: draft.fog?.on === true, ahead: draft.fog?.ahead ?? 1 }
     };
   }
-  if (nodes.length > 1) return { mode: "many", count: F("BUXA.TreeEd.Selected", { n: nodes.length }) };
-  const n = nodes[0];
-  const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.TreeEd.${key}.${id}`), on: on === id }));
-  const ref = (uuid) => { const i = uuid ? ctx.info(uuid) : null; return uuid ? { uuid, name: i?.name ?? L("BUXA.TreeEd.Gone"), img: i?.img ?? "", gone: !i } : null; };
-  const r = shownRank(draft, sel, rankAt);
-  const nodesHere = Object.values(draft.nodes).filter((x) => x.id !== n.id).map((x) => ({ id: x.id, label: x.label || x.id }));
-  const opt = (list, on) => list.map((o) => ({ ...o, on: o.id === on }));
-  const rank = n.ranks[r];
+  const same = (k) => (nodes.every((n) => n[k] === nodes[0][k]) ? nodes[0][k] : null);
+  const looks = {
+    size: seg("Size", "size", ["xs", "sm", "md", "lg", "xl"], same("size")), shape: seg("Shape", "shape", ["square", "round", "diamond", "hex"], same("shape")),
+    hidden: seg("Hidden", "hidden", ["no", "shape", "none"], same("hidden"))
+  };
+  if (nodes.length > 1) {
+    const cost = nodes.every((n) => n.ranks[0].cost === nodes[0].ranks[0].cost) ? nodes[0].ranks[0].cost : "";
+    return { mode: "many", count: F("BUXA.TreeEd.Selected", { n: nodes.length }), look: looks, ...rarityLists(L, same("rarity") ?? ""), color: nodeColor(nodes[0], draft.color), cost, first: named(nodes[0]).label, arrange: ARRANGE.map((id) => ({ id, label: L(`BUXA.TreeEd.Many.${id}`) })) };
+  }
+  return nodeView(draft, nodes[0], shownRank(draft, sel, rankAt), looks, ctx, named);
+}
+
+function groupView(draft, g, named) {
+  // The free node (board 60 B): learned without paying once the rest of the group (or N of it) is.
+  const ids = groupNodes(draft, g);
+  const inside = ids.map((id) => ({ ...named(draft.nodes[id]), on: id === g.capstone }));
   return {
-    mode: "node",
-    tabs: ["node", "ranks", "needs", "lore"].map((id) => ({ id, label: L(`BUXA.TreeEd.Tab.${id}`), on: tab === id, badge: id === "ranks" ? String(n.ranks.length) : id === "needs" && n.needs.length ? String(n.needs.length) : "" })),
-    tab: { node: tab === "node", ranks: tab === "ranks", needs: tab === "needs", lore: tab === "lore" },
+    name: g.name, color: g.color, bg: g.bg ?? "", inside, hasInside: inside.length > 0, count: ids.length, others: Math.max(0, ids.length - (g.capstone ? 1 : 0)),
+    free: Boolean(g.capstone), capAt: g.capAt || "", max: g.max || "", openLevel: g.openLevel || "", openSpent: g.openSpent || ""
+  };
+}
+
+function nodeView(draft, n, r, looks, ctx, named) {
+  const { localize: L } = ctx;
+  const ref = (uuid) => { const i = uuid ? ctx.info(uuid) : null; return uuid ? { uuid, name: i?.name ?? L("BUXA.TreeEd.Gone"), img: i?.img ?? "", gone: !i } : null; };
+  const opt = (list, on) => list.map((o) => ({ ...o, on: o.id === on }));
+  const nodesHere = Object.values(draft.nodes).filter((x) => x.id !== n.id).map(named);
+  const rank = n.ranks[r];
+  const base = basePointsName(draft, L("BUXA.TreeEd.Points"));
+  return {
+    mode: "node", look: looks,
     node: {
-      label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore,
-      size: seg("Size", ["xs", "sm", "md", "lg", "xl"], n.size), shape: seg("Shape", ["square", "round", "diamond", "hex"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden).map((o) => ({ ...o, say: L(`BUXA.TreeEd.HiddenSay.${o.id}`) })),
-      rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) })),
-      // Board 91: from this node on, only N nodes ahead.
-      fog: { on: n.fog?.on === true, ahead: n.fog?.ahead ?? 1 }
+      label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore, hidden: n.hidden !== "no",
+      ...rarityLists(L, n.rarity), fog: { on: n.fog?.on === true, ahead: n.fog?.ahead ?? 1 }
     },
-    // Board 117 A: each rank one line, its cost and what it gives.
-    ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r, cost: x.cost, count: x.rewards.length,
-      costText: `${x.cost} ${x.cur ? (draft.currencies ?? []).find((c) => c.id === x.cur)?.name ?? "" : basePointsName(draft, L("BUXA.TreeEd.Points"))}`,
-      sum: x.rewards.map((w) => rewardText(w, ref, ctx, L)).join(", ") || L("BUXA.TreeEd.NothingYet") })),
-    rankCount: n.ranks.length, multi: n.ranks.length > 1,
+    ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r })), multi: n.ranks.length > 1, first: r === 0,
     rank: {
-      i: r, n: r + 1, cost: rank.cost,
+      i: r, n: r + 1, cost: rank.cost, base,
       // Owner 2026-12-12: the tree's own points are offered only while they can be earned (or this rank still costs them).
-      curs: (draft.currencies ?? []).length ? [...(basePointsOn(draft) || !rank.cur ? [{ id: "", name: basePointsName(draft, L("BUXA.TreeEd.Points")), on: !rank.cur }] : []), ...draft.currencies.map((c) => ({ id: c.id, name: c.name, on: c.id === rank.cur }))] : null,
-      rewards: rank.rewards.map((w, i) => ({
-        i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`), pickTab: PICK_TAB[w.kind] ?? "items",
-        isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree",
-        isMoney: w.kind === "money", amount: w.amount ?? 1,
-        // Board 101: a DNA given, or evolved from another one, maybe put in a field.
-        isDna: w.kind === "dna", evolve: w.mode === "evolve", from: ref(w.from),
-        modes: ["give", "evolve"].map((m) => ({ id: m, label: L(`BUXA.TreeEd.DnaMode.${m}`), on: (w.mode ?? "give") === m })),
-        activates: ["no", "empty", "replace"].map((a) => ({ id: a, label: L(`BUXA.TreeEd.DnaActivate.${a}`), on: (w.activate ?? "no") === a })), curs: (ctx.currencies ?? []).map((c) => ({ ...c, on: c.id === w.cur })),
-        trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
-        a: ref(w.uuid), b: ref(w.to),
-        aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : w.kind === "journal" ? "journal" : w.kind === "dna" ? "dna" : "from"}`),
-        give: giveOf(w.target, ctx.localize),
-        flat: w.mode !== "percent", value: w.value ?? 0
-      }))
+      curs: (draft.currencies ?? []).length ? [...(basePointsOn(draft) || !rank.cur ? [{ id: "", name: base, on: !rank.cur }] : []), ...draft.currencies.map((c) => ({ id: c.id, name: c.name, on: c.id === rank.cur }))] : null,
+      rewards: rank.rewards.map((w, i) => rewardRow(w, i, ref, ctx))
     },
-    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "dna", ...((ctx.currencies ?? []).length ? ["money"] : [])].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
+    // "Each rank after": what ranks 2 and up add, from rank 1 (n.grow); null when they were changed by hand.
+    grow: n.ranks.length > 1 ? {
+      on: Boolean(n.grow), cost: n.grow?.cost ?? 0,
+      rows: n.grow ? n.ranks[0].rewards.flatMap((w, i) => (w.kind === "stat" ? [{ i, label: giveOf(w.target, L).label, value: n.grow.by[i] ?? 0 }] : w.kind === "money" ? [{ i, label: (ctx.currencies ?? []).find((c) => c.id === w.cur)?.name ?? L("BUXA.TreeNode.Kind.money"), value: n.grow.by[i] ?? 0 }] : [])) : []
+    } : null,
     needs: n.needs.map((x, i) => ({
       i, kind: x.kind, word: L(`BUXA.TreeEd.NeedWord.${x.kind}`), pickTab: x.kind === "dna" ? "dna" : "items", isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
       isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent", isDna: x.kind === "dna", isQuest: x.kind === "quest",
@@ -111,17 +110,24 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       nodes: x.kind === "node" ? opt(x.treeId ? ctx.nodesOf?.(x.treeId) ?? [] : nodesHere, x.nodeId) : [],
       groups: x.kind === "spent" ? opt(draft.groups.map((g) => ({ id: g.id, label: g.name || g.id })), x.groupId) : []
     })),
-    classes: ctx.classes ?? [],
-    needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent", "dna", "quest"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
+    classes: ctx.classes ?? [], needKinds: NEEDS.map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
   };
 }
 
-/** What a reward gives, in a few words (a rank's line). */
-function rewardText(w, ref, ctx, L) {
-  if (w.kind === "stat") { const g = giveOf(w.target, ctx.localize); const v = w.value ?? 0; return g.noAmount ? g.label : `${g.label} ${v >= 0 ? "+" : ""}${v}${w.mode === "percent" ? "%" : ""}`; }
-  if (w.kind === "money") return `${w.amount ?? 1} ${(ctx.currencies ?? []).find((c) => c.id === w.cur)?.name ?? ""}`.trim();
-  if (w.kind === "tree") return ctx.trees.find((t) => t.id === w.treeId)?.name ?? L("BUXA.TreeNode.Kind.tree");
-  return ref(w.uuid)?.name ?? L(`BUXA.TreeNode.Kind.${w.kind}`);
+function rewardRow(w, i, ref, ctx) {
+  const L = ctx.localize;
+  return {
+    i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`), pickTab: PICK_TAB[w.kind] ?? "items",
+    isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree", isMoney: w.kind === "money", isDna: w.kind === "dna", isThing: ["item", "skill", "effect", "journal", "remove"].includes(w.kind),
+    amount: w.amount ?? 1, curs: (ctx.currencies ?? []).map((c) => ({ ...c, on: c.id === w.cur })),
+    // Board 101: a DNA given, or evolved from another one, maybe put in a field.
+    evolve: w.mode === "evolve", from: ref(w.from),
+    modes: ["give", "evolve"].map((m) => ({ id: m, label: L(`BUXA.TreeEd.DnaMode.${m}`), on: (w.mode ?? "give") === m })),
+    activates: ["no", "empty", "replace"].map((a) => ({ id: a, label: L(`BUXA.TreeEd.DnaActivate.${a}`), on: (w.activate ?? "no") === a })),
+    trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
+    a: ref(w.uuid), b: ref(w.to), aHint: L(`BUXA.TreeEd.Drop.${DROP_HINT[w.kind] ?? "from"}`),
+    give: w.kind === "stat" ? giveOf(w.target, L) : null, percent: w.mode === "percent", value: w.value ?? 0
+  };
 }
 
 /** Board 65 A: a stat reward shows what it gives with its icon; clicking opens the Give picker. */

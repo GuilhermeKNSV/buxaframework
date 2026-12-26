@@ -8,6 +8,7 @@ import { sceneHtml, playChange, playEntrances } from "./stage-view.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Roleplay zone → Set up scenes (board 103 A). One window per zone: scenes on the left, the stage in the middle
@@ -20,7 +21,6 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const saved = (r) => readStage(r?._source?.flags?.[MODULE_ID]?.stage);
   const actorOf = (uuid) => env.fromUuidSync?.(uuid) ?? null;
   const pictureOf = (el) => {
@@ -122,7 +122,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
       if (k === "sceneUp" || k === "sceneDown") return this.#set(moveScene(this.draft, sid, k === "sceneUp" ? -1 : 1));
       if (k === "sceneDup") { const next = duplicateScene(this.draft, sid); const i = next.scenes.findIndex((s) => s.id === sid); this.sceneId = next.scenes[i + 1]?.id ?? sid; return this.#set(next); }
       if (k === "sceneDel") {
-        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Stage.Delete") }, content: `<p>${F("BUXA.Stage.DeleteAsk", { name: esc(this.scene?.name) })}</p>` });
+        const ok = await env.foundry.applications.api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.Stage.Delete") }, content: `<p>${F("BUXA.Stage.DeleteAsk", { name: esc(this.scene?.name) })}</p>` });
         if (!ok) return;
         const next = removeScene(this.draft, sid);
         this.sceneId = next.scenes[0]?.id ?? null; this.selId = null;
@@ -240,7 +240,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
 
     async close(options = {}) {
       if (this.dirty && !options.force) {
-        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Stage.Discard") }, content: `<p>${L("BUXA.Stage.CloseAsk")}</p>` });
+        const ok = await env.foundry.applications.api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.Stage.Discard") }, content: `<p>${L("BUXA.Stage.CloseAsk")}</p>` });
         if (!ok) return this;
       }
       return super.close(options);

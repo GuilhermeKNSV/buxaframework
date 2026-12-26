@@ -14,7 +14,6 @@
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.TabName"}}</span><input type="text" data-path="general.tabLabel" value="{{d.general.tabLabel}}"></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.NumberDisplay"}}</span><select data-path="general.numberDisplay">{{#each numberDisplay}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DnaTab"}}</span><select data-path="general.dnaTab">{{#each dnaTabs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="general.svgIcons" data-type="bool" {{#if d.general.svgIcons}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.SvgIcons"}}</span></label>
       </div>
     </section>
 
@@ -181,7 +180,7 @@
       </div>
       {{!-- Board 118 A: groups (Combat, Knowledge…) and how the sheet shows them. --}}
       <div class="bxf-pset__card">
-        <p class="bxf-pset__hint"><b>{{localize "BUXA.PS.ProfGroups"}}</b> · {{localize "BUXA.PS.ProfGroupsHint"}}</p>
+        <p class="bxf-pset__hint"><b>{{localize "BUXA.PS.ProfGroups"}}</b></p>
         {{#each profGroups}}
         <div class="bxf-pset__row bxf-pset__row--pgroup">
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="profGroups" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="profGroups" data-id="{{id}}" data-delta="1">↓</button></span>
@@ -245,7 +244,7 @@
         {{#each tiers}}
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>{{n}}</b>
-          <select data-path="rebirthTiers.{{i}}.rarity" aria-label="{{localize "BUXA.A11y.Rarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <select data-path="rebirthTiers.{{i}}.rarity" aria-label="{{localize "BUXA.A11y.Rarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each animated}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup></select>
           <input type="text" maxlength="10" data-path="rebirthTiers.{{i}}.tag" value="{{tag}}" aria-label="{{localize "BUXA.A11y.Tag"}}">
           <span class="bxf-pset__badge-preview" style="--c: {{color}}">{{n}}</span>
           {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="{{i}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}

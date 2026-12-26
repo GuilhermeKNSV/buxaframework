@@ -13,7 +13,7 @@ import { readPlayedRules } from "../core/items/played.mjs";
  * }
  * Every change for one actor runs in order (one queue per actor).
  */
-export function createForms({ gateway, moduleId, resources, effects = null, skills = null, paint, removeItems, announce = () => {}, logger }) {
+export function createForms({ gateway, moduleId, resources, effects = null, skills = null, paint, removeItems, announce = () => {}, isGM = () => true, logger }) {
   const flagOf = (actor) => readForms(actor?._source?.flags?.[moduleId]?.forms);
   const rulesOfItem = (item) => readPlayedRules(item?._source?.flags?.[moduleId]);
   const rulesOf = (actor) => (id) => rulesOfItem(actor.items?.get?.(id));
@@ -30,6 +30,9 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
 
   // An unlinked token's actor: its own token is the look to remember.
   const lookNow = (actor) => ({ token: (actor.isToken ? actor.token?.texture?.src : null) ?? actor.prototypeToken?.texture?.src ?? actor._source?.prototypeToken?.texture?.src ?? "", art: actor.img ?? actor._source?.img ?? "" });
+
+  // Told when a form ended (its cooldown starts then): fn(actor, item, rules)
+  let ended = null;
 
   /** End one form (inside the actor's queue). */
   async function endNow(actor, id, reason) {
@@ -49,6 +52,7 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
         try { const r = await effects.apply(actor, uuid, { via: "form", source: { item: item.uuid, name: item.name } }); if (r?.ok !== false) after.push(r?.name ?? uuid); } catch (error) { logger?.warn("after-form effect failed", error); }
       }
     }
+    if (item) { try { await ended?.(actor, item, rulesOfItem(item)); } catch (error) { logger?.warn("form end step failed", error); } }
     announce(actor, "end", { name: item?.name ?? "?", reason, after: after.length });
     return { ok: true, reason };
   }
@@ -82,7 +86,18 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
   }
 
   /** End a form by hand (the End button, or using the form again). */
-  const end = (actor, id, reason = "manual") => serial(actor.uuid, () => endNow(actor, id, reason));
+  const end = (actor, id, reason = "manual") => {
+    // A locked form runs its course: only the GM ends it early.
+    if (reason === "manual" && !isGM() && formOf(rulesOfItem(actor.items?.get?.(id))).locked) return Promise.resolve({ ok: false, reason: "form-locked" });
+    return serial(actor.uuid, () => endNow(actor, id, reason));
+  };
+
+  /** The character's fight is over: forms that end with it. */
+  async function fightOver(actor) {
+    const ids = flagOf(actor).active.filter((a) => formOf(rulesOfItem(actor.items?.get?.(a.id))).fight).map((a) => a.id);
+    for (const id of ids) await end(actor, id, "fight");
+    return { ended: ids };
+  }
 
   /** The start of the character's turn: keep-up costs, then "ends when below". */
   function turnStart(actor) {
@@ -90,7 +105,7 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
       const state = flagOf(actor);
       if (!state.active.length) return { ended: [] };
       const plan = upkeepPlan(state, { rulesOf: rulesOf(actor), resource: (id) => resources.get(actor, id) });
-      for (const p of plan.pay) await resources.change(actor, p.resource, -p.amount);
+      for (const p of plan.pay) await resources.change(actor, p.resource, -p.amount, { price: true });
       for (const e of plan.ended) await endNow(actor, e.id, e.reason);
       return { ended: plan.ended };
     });
@@ -145,6 +160,17 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
       const r = await end(actor, item.id, "manual");
       return r.ok ? { ok: true, formEnded: true } : r;
     }
+    return refused(item, rules);
+  }
+
+  /** The same without ending anything (also what a hotbar slot shows). → { ok: false, reason } | null */
+  function refused(item, rules) {
+    const actor = item?.actor;
+    if (!actor) return null;
+    const state = flagOf(actor);
+    if (isFormKind(rules?.kind) && isOn(state, item.id)) return null;
+    // It would end at once: refused before anything is paid.
+    if (isFormKind(rules?.kind) && belowEnded({ active: [{ id: item.id }] }, { rulesOf: () => rules, resource: (id) => resources.get(actor, id) }).length) return { ok: false, reason: "form-below" };
     const by = blockedBy(state, { rulesOf: rulesOf(actor), itemId: item.id, itemRules: rules, origin: item._source?.flags?.[moduleId]?.skill?.source ?? item._source?.flags?.[moduleId]?.origin ?? item._stats?.compendiumSource ?? null });
     return by ? { ok: false, reason: "form-blocked", form: actor.items.get(by)?.name ?? "" } : null;
   }
@@ -156,9 +182,9 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
       const item = actor.items?.get?.(a.id);
       const f = formOf(rulesOfItem(item));
       const up = f.upkeep ? resources.get(actor, f.upkeep.resource) : null;
-      return { id: a.id, name: item?.name ?? "?", img: item?.img ?? "", rarity: rulesOfItem(item)?.rarity ?? "common", left: a.left, total: f.lasts === "turns" ? f.turns : null, upkeep: f.upkeep ? { amount: f.upkeep.amount, label: up?.label ?? f.upkeep.resource } : null };
+      return { id: a.id, name: item?.name ?? "?", img: item?.img ?? "", rarity: rulesOfItem(item)?.rarity ?? "common", left: a.left, total: f.lasts === "turns" ? f.turns : null, locked: f.locked === true, upkeep: f.upkeep ? { amount: f.upkeep.amount, label: up?.label ?? f.upkeep.resource } : null };
     });
   }
 
-  return { start, end, gate, turnStart, turnEnd, check, view, isOn: (item) => isOn(flagOf(item?.actor), item?.id), tags: (actor) => formTags(flagOf(actor), rulesOf(actor)) };
+  return { start, end, gate, refused, turnStart, turnEnd, check, view, fightOver, onEnded: (fn) => { ended = fn; }, isOn: (item) => isOn(flagOf(item?.actor), item?.id), tags: (actor) => formTags(flagOf(actor), rulesOf(actor)) };
 }

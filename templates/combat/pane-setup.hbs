@@ -1,0 +1,33 @@
+{{!-- Adding to a fight, rolling initiative and picking several, over the turn order (GM; 2026-12-24). --}}
+<div class="bxf-cp__bar is-tools">
+  <button type="button" data-cp="add" aria-expanded="{{#if add}}true{{else}}false{{/if}}" class="{{#if add}}is-on{{/if}}">{{localize "BUXA.Cp.Add"}}</button>
+  {{#if ini}}<button type="button" data-cp="iniOpen" aria-expanded="{{#if ini.open}}true{{else}}false{{/if}}" class="{{#if ini.open}}is-on{{/if}}">{{localize "BUXA.Cp.Ini"}}{{#if ini.left}}<em>{{ini.left}}</em>{{/if}}</button>{{/if}}
+  {{#if rows.length}}<button type="button" data-cp="pick" aria-pressed="{{#if pick}}true{{else}}false{{/if}}" class="{{#if pick}}is-on{{/if}}">{{localize "BUXA.Cp.Select"}}</button>{{/if}}
+</div>
+{{#if add}}
+<section class="bxf-cp__box">
+  <div class="bxf-cp__bar"><button type="button" data-cp="addTokens">{{localize "BUXA.Cp.AddTokens"}}</button><button type="button" data-cp="addPlayers">{{localize "BUXA.Cp.AddPlayers"}}</button><button type="button" data-cp="addAll">{{localize "BUXA.Cp.AddAll"}}</button></div>
+  <button type="button" class="bxf-cp__switch{{#if dropJoin.on}} is-on{{/if}}" data-cp="dropJoin" role="switch" aria-checked="{{#if dropJoin.on}}true{{else}}false{{/if}}"><span>{{dropJoin.label}}</span><i></i></button>
+  <div class="bxf-cp__find">
+    <input class="bxf-input" type="search" name="cp-search" data-cp-search value="{{add.query}}" placeholder="{{localize "BUXA.Cp.Search"}}" aria-label="{{localize "BUXA.Cp.Search"}}">
+    <span class="bxf-cp__times"><button type="button" data-cp="less" {{#unless add.less}}disabled{{/unless}} aria-label="{{localize "BUXA.Cp.Fewer"}}">−</button><b>×{{add.times}}</b><button type="button" data-cp="times" {{#unless add.more}}disabled{{/unless}} aria-label="{{localize "BUXA.Cp.MoreOf"}}">+</button></span>
+  </div>
+  <div class="bxf-cp__actors">
+    {{#each add.actors}}
+    <div class="bxf-cp__actor is-{{side}}" data-actor-id="{{id}}" draggable="true">
+      <img src="{{img}}" alt="" draggable="false" loading="lazy"><span>{{name}}</span>{{#if inFight}}<em>{{inFight}}</em>{{/if}}
+      <button type="button" class="bxf-cp__add" data-cp="join" data-id="{{id}}">{{label}}</button>
+    </div>
+    {{/each}}
+    {{#if add.rest}}<button type="button" class="bxf-cp__more" data-cp="more">{{add.rest}}</button>{{/if}}
+  </div>
+</section>
+{{/if}}
+{{#if ini}}{{#if ini.open}}
+<section class="bxf-cp__box">
+  <div class="bxf-cp__meter{{#if ini.done}} is-done{{/if}}"><span>{{ini.text}}</span>{{#if ini.any}}<button type="button" data-cp="iniClear">{{localize "BUXA.Cp.ClearAll"}}</button>{{/if}}</div>
+  <div class="bxf-cp__bar">{{#if ini.mobs}}<button type="button" class="is-main" data-cp="rollNpc">{{ini.mobsLabel}}</button>{{/if}}<button type="button" data-cp="rollAll">{{ini.allLabel}}</button></div>
+  <button type="button" class="bxf-cp__switch{{#if ini.auto}} is-on{{/if}}" data-cp="iniAuto" role="switch" aria-checked="{{#if ini.auto}}true{{else}}false{{/if}}"><span>{{localize "BUXA.Cp.IniAuto"}}</span><i></i></button>
+  <button type="button" class="bxf-cp__switch{{#if ini.chat}} is-on{{/if}}" data-cp="iniChat" role="switch" aria-checked="{{#if ini.chat}}true{{else}}false{{/if}}"><span>{{localize "BUXA.Cp.IniChat"}}</span><i></i></button>
+</section>
+{{/if}}{{/if}}

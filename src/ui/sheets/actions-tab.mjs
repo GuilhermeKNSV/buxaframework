@@ -4,8 +4,7 @@ import { readPlayedRules } from "../../core/items/played.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The Actions tab on NPC, mob, boss and summon sheets (board 110 A, owner 2026-12-05). One row per action: name, dice,
@@ -58,7 +57,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     const item = actor.items.get(id);
     if (!item || !isGM()) return;
     if (!readAction(flagsOf(item))?.own) return void await item.update({ [`flags.${MODULE_ID}.action`]: null });
-    const yes = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Actions.Remove") }, content: `<p>${F("BUXA.Actions.RemoveAsk", { name: esc(item.name) })}</p>` });
+    const yes = await env.foundry.applications.api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.Actions.Remove") }, content: `<p>${F("BUXA.Actions.RemoveAsk", { name: esc(item.name) })}</p>` });
     // The item may have been deleted while the confirm was open (another GM, another window).
     if (yes && actor.items.get(id)) await item.delete();
   }
@@ -119,7 +118,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
 
   /** The bonus for one roll: a small prompt. */
   async function askBonus(actor, id) {
-    const n = await env.foundry.applications.api.DialogV2.prompt({
+    const n = await env.foundry.applications.api.DialogV2.prompt({ classes: ["bxf", "bxf-dialog"],
       window: { title: L("BUXA.Actions.Bonus") },
       content: `<input type="number" name="bonus" step="1" value="2" autofocus aria-label="${L("BUXA.Actions.Bonus")}">`,
       ok: { label: L("BUXA.Actions.Roll"), callback: (_e, button) => Number(button.form.elements.bonus.value) }

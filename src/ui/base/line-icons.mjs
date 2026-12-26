@@ -18,8 +18,6 @@ const P = {
   drop: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"
 };
 
-export const LINE_ICON_IDS = Object.freeze(Object.keys(P));
-
 /** SVG markup for an icon id (or "" for none / unknown). */
 export const lineIconSvg = (id) => (P[id]
   ? `<svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[id]}"/></svg>` : "");

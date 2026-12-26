@@ -1,0 +1,12 @@
+{{!-- Nodes × characters (board 60 D, 134). Context: ui/trees/editor-people `tableView`. --}}
+<div class="bxf-to">
+  <input type="search" class="bxf-to__search" data-tp-search value="{{query}}" placeholder="{{localize "BUXA.TreeOverview.Search"}}" aria-label="{{localize "BUXA.TreeOverview.Search"}}">
+  <table class="bxf-to__table">
+    <thead><tr><th>{{localize "BUXA.TreeOverview.Node"}}</th>{{#each cols}}<th><span class="bxf-to__who">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{name}}</span></span></th>{{/each}}</tr></thead>
+    <tbody>
+      {{#each rows}}<tr data-node="{{id}}"><th><span class="bxf-to__node">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{name}}</span></span></th>{{#each cells}}<td><button type="button" class="bxf-to__cell{{#if rank}} is-on{{/if}}{{#if full}} is-full{{/if}}" data-tp-cell="{{who}}">{{text}}</button></td>{{/each}}</tr>
+      {{else}}<tr><td class="bxf-to__empty" colspan="99">{{localize "BUXA.TreeOverview.Empty"}}</td></tr>{{/each}}
+    </tbody>
+    <tfoot><tr><th>{{localize "BUXA.TreeOverview.Left"}}</th>{{#each cols}}<td>{{left}}</td>{{/each}}</tr></tfoot>
+  </table>
+</div>

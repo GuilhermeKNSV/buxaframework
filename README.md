@@ -10,7 +10,7 @@ a GM can configure without writing a line of code.
 
 [Install](#install) · [Features](#features) · [Changelog](CHANGELOG.md)
 
-<img src="docs/media/character-sheet.png" alt="The Buxa character sheet" width="760">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/character-sheet.png" alt="The Buxa character sheet" width="760">
 
 </div>
 
@@ -28,7 +28,7 @@ a GM can configure without writing a line of code.
 A real grid inventory: shaped items, rotation, stacks, bags with their own compartments, weight, and items waiting for a place.
 Equipment slots you design yourself, party storage, and loot on the map with beams, names and drag-to-pick-up.
 
-<img src="docs/media/inventory.png" alt="Grid inventory with a bag" width="640">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/inventory.png" alt="Grid inventory with a bag" width="640">
 
 ### Items, skills and forms
 One configuration window for everything an item or skill does: dice (damage, healing, tests), costs, bonuses, stacks,
@@ -38,15 +38,15 @@ effects, charges, evolutions with quests, DNA, and a live preview of the card as
 - **Forms:** transformations, stances and modes with a duration, a keep-up cost, a look, DNA changes and after-effects.
 - **Skill trees:** large, beautiful trees with points, currencies, capstones and builds.
 
-<img src="docs/media/item-config.png" alt="Item configuration with live preview" width="760">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/item-config.png" alt="Item configuration with live preview" width="760">
 
 ### Effects and stacks
 Timed, passive and permanent effects with turn ticks, stack counters and "when this happens, do that" rules.
 
-<img src="docs/media/effects.png" alt="Effect editor" width="640">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/effects.png" alt="Effect editor" width="640">
 
-### The codex
-One window for every journal, organised like a vault: folders, search, and "links here".
+### Journals
+Every journal in the sidebar: folders, search through the text, active quests on top, and pages that open beside it.
 
 - **Writing** journals with secret blocks and `[[links]]` between journals.
 - **Image** galleries with pictures you reveal one by one.
@@ -55,44 +55,37 @@ One window for every journal, organised like a vault: folders, search, and "link
 - Any journal can become an **item**: a book, a photograph, a map the players carry.
 
 <p>
-<img src="docs/media/codex-map.png" alt="Map journal" width="49%">
-<img src="docs/media/codex-tournament.png" alt="Tournament journal" width="49%">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/codex-map.png" alt="Map journal" width="49%">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/codex-tournament.png" alt="Tournament journal" width="49%">
 </p>
 
 ### Scene zones and shops
 A Zones tool on the scene: **roleplay** zones (walking only), **forbidden** zones (only teleporters get in),
 **teleport** zones, and **shop** zones where items on the floor are for sale, paid with your own coin ladder and change given.
 
-<img src="docs/media/zones-shop.png" alt="Zones tool, shop card and price editor" width="760">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/zones-shop.png" alt="Zones tool, shop card and price editor" width="760">
 
 ### Table tools
 A hotbar with the party's turn, a quest tracker, party sheets, a GM drawer with everything at hand, and more.
 
 <p>
-<img src="docs/media/hotbar.png" alt="Hotbar" width="49%">
-<img src="docs/media/quests.png" alt="Quest tracker" width="49%">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/hotbar.png" alt="Hotbar" width="49%">
+<img src="https://raw.githubusercontent.com/GuilhermeKNSV/buxaframework/v2.0.0-m5u/docs/media/quests.png" alt="Quest tracker" width="49%">
 </p>
 
 ## Install
 
-In Foundry: **Add-on Modules → Install Module**, paste this manifest link and press Install:
+There are two modules. Take only the first, or both.
 
-```
-https://github.com/GuilhermeKNSV/buxaframework/releases/latest/download/module.json
-```
+| Module | What it is | Manifest link |
+|---|---|---|
+| **Buxa Framework** | The module itself | `https://github.com/GuilhermeKNSV/buxaframework/releases/latest/download/module.json` |
+| **Buxa AI Bridge** (optional) | Lets an AI chat make items, creatures, skill trees and more for your world; you see every change before it is applied. Needs Buxa Framework | `https://github.com/GuilhermeKNSV/buxaframework/releases/latest/download/buxaframework-ai.json` |
+
+In Foundry: **Add-on Modules → Install Module**, paste the link and press Install. The zip files are on the
+[latest release](https://github.com/GuilhermeKNSV/buxaframework/releases/latest).
 
 Requires Foundry VTT **v14** and the **D&D 5e 6.0** system.
-
-## For developers
-
-```bash
-npm install
-npm test               # unit tests
-npm run check          # architecture, lint, i18n
-npm run build:release  # dist/buxaframework.zip and dist/module.json
-```
-
-Code layout: `src/core` (pure rules) → `src/services` (writes, authority) → `src/ui` (windows) and `src/integrations` (canvas).
 
 ## Credits
 

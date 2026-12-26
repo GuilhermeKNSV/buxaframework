@@ -1,4 +1,5 @@
 import { hpChip, effectChip, chipOffset } from "../core/combat/token-numbers.mjs";
+import { esc } from "../core/html.mjs";
 
 /**
  * Numbers over tokens (board 53 A, owner 2026-11-14). Replaces dnd5e's floating HP numbers (Actor5e
@@ -10,7 +11,6 @@ import { hpChip, effectChip, chipOffset } from "../core/combat/token-numbers.mjs
  * deps: { env, enabled() }
  */
 const LIFE = 1400;
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function installTokenNumbers({ env, enabled, enemyNumbers = () => true }) {
   const doc = env.document;
@@ -19,6 +19,17 @@ export function installTokenNumbers({ env, enabled, enemyNumbers = () => true })
 
   const reduced = () => doc.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
   const canSee = (t) => t && !t.destroyed && t.visible && !t.document?.isSecret;
+
+  // The next HP changes of a unit already shown by the number that struck it (effect-cue.mjs).
+  const told = new Map();
+  function hush(tokenId, times, ms) { told.set(tokenId, { left: (told.get(tokenId)?.left ?? 0) + times, until: Date.now() + ms }); }
+  function wasTold(tokenId) {
+    const t = told.get(tokenId);
+    if (!t) return false;
+    t.left -= 1;
+    if (t.left <= 0 || t.until < Date.now()) told.delete(tokenId);
+    return t.until >= Date.now();
+  }
 
   /** One chip over one token. chip: { kind, text, big, img? } */
   function show(token, chip) {
@@ -73,7 +84,7 @@ export function installTokenNumbers({ env, enabled, enemyNumbers = () => true })
       const tokens = this.isToken ? [this.token] : this.getActiveTokens(true, true);
       for (const td of tokens) {
         if (td?.hasDynamicRing) td.flashRing?.(chip.kind);
-        show(td?.object, chip);
+        if (!wasTold(td?.id)) show(td?.object, chip);
       }
     };
   }
@@ -90,5 +101,5 @@ export function installTokenNumbers({ env, enabled, enemyNumbers = () => true })
     };
   }
 
-  return { show };
+  return { show, hush };
 }

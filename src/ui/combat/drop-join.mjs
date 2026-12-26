@@ -31,12 +31,15 @@ export function createDropJoin({ env, encounter, word }) {
   }
 
   // Tokens the GM places while it is on. Tokens an encounter placed itself are already in it.
-  env.Hooks.on("createToken", (doc, _o, userId) => {
+  // A token created with its old id was not placed: it came through a teleport door, or an undo put it back.
+  env.Hooks.on("createToken", (doc, options, userId) => {
     if (!on || userId !== env.game.user.id || !env.game.user.isGM || !doc.actor) return;
-    if (doc.flags?.buxaframework?.spawnedBy) return;
+    if (doc.flags?.buxaframework?.spawnedBy || options?.keepId || options?.bxfJoins) return;
+    // A summon joins a fight that is on; calling one never starts an encounter.
+    const summoned = Boolean(doc.flags?.buxaframework?.summoned);
     queued(async () => {
       try {
-        const combat = await combatFor(doc.parent);
+        const combat = summoned ? existing(doc.parent) : await combatFor(doc.parent);
         if (combat && !combat.combatants.some((c) => c.tokenId === doc.id)) await encounter.addTokens(combat, [doc]);
       } catch (error) { console.error("Buxa | the dropped token could not join the combat", error); }
     });

@@ -1,6 +1,7 @@
 import { nodeIcon } from "../base/gives.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { nodeColor } from "../../core/trees/tree.mjs";
+import { whyText } from "./tree-html.mjs";
 
 /**
  * The card shown when hovering a tree node (board 59): like the item card. Pure.
@@ -33,7 +34,7 @@ export function nodeCard(node, st, tree, ctx) {
     now: statText(mergeLines(now), F), next: next ? { ...next, lines: statText(next.lines, F) } : null, needs: needLines(st.needs, ctx), lore: node.lore,
     canLearn: st.canLearn === true,
     canRefund: ctx.canRefund === true,
-    why: st.canLearn || !next ? "" : cap ? F("BUXA.TreeNode.LearnAll", { name: cap.name || tree.name }) : L(`BUXA.TreeNode.Why.${st.reason}`),
+    why: st.canLearn || !next ? "" : cap ? F("BUXA.TreeNode.LearnAll", { name: cap.name || tree.name }) : whyText(L, st.reason, st.groupN),
     maxed: st.state === "maxed"
   };
 }

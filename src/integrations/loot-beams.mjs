@@ -1,5 +1,14 @@
 import { resolveRarity } from "../core/rarity.mjs";
 
+/** Rarities made of more than one colour: the heart of their pillar has the second one, or wanders through several. */
+const HEART = Object.freeze({ exotic: ["superior"], royal: ["eternal"], hallowed: ["arcane"], void: ["molten"], chaotic: ["chaotic", "superior"], opaline: ["opaline", "arcane", "crystalline", "superior", "gilded"] });
+
+/** The colour at step t of a loop of colours (0xrrggbb), blended between neighbours. */
+export function between(list, t) {
+  const i = Math.floor(t) % list.length, a = list[i], b = list[(i + 1) % list.length], k = t - Math.floor(t);
+  return [16, 8, 0].reduce((n, sh) => n | (Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k) << sh), 0);
+}
+
 /**
  * Loot beams on the map (owner pick 2026-11-08: design m4/BeamOptions, option A "Pillar").
  * A thin white-hot core inside a coloured glow and a wide faint halo, all fading upward, with a pool of
@@ -94,7 +103,8 @@ export function createLootBeams({ env, reduced }) {
       return s;
     };
     const halo = column(grid * 2.6, color, 0.22 * k);
-    const glow = column(grid * 0.75, color, 0.75 * k);
+    const heart = (HEART[rarity] ?? [rarity]).map(colorOf);
+    const glow = column(grid * 0.75, heart[0], 0.75 * k);
     const core = column(Math.max(2, grid * 0.07), 0xffffff, 0.9 * k);
     const pool = new P.Sprite(t.pool);
     pool.anchor.set(0.5, 0.5);
@@ -107,7 +117,7 @@ export function createLootBeams({ env, reduced }) {
     // drawn above the beam (loot-canvas adds the beam first), so a transparent PNG shows the beam only around it.
     beam.addChild(pool, halo, glow, core);
     beam.position.set(size / 2, size * 0.86);
-    const entry = { beam, glow, core, pool, k, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
+    const entry = { beam, heart, glow, core, pool, k, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
     beam.on?.("destroyed", () => live.delete(entry));
     live.add(entry);
     animate();
@@ -125,6 +135,7 @@ export function createLootBeams({ env, reduced }) {
       const now = performance.now() / 1000;
       for (const e of live) {
         if (e.beam.destroyed) { live.delete(e); continue; }
+        if (e.heart.length > 1) e.glow.tint = between(e.heart, (now + e.seed) / 1.6);
         const wave = (Math.sin(((now + e.seed) / 2.4) * Math.PI * 2) + 1) / 2;
         e.glow.alpha = (0.68 + wave * 0.12) * e.k;
         e.core.alpha = (0.85 + wave * 0.1) * e.k;

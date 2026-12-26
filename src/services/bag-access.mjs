@@ -3,9 +3,11 @@ import { readItemRules } from "../core/items/rules.mjs";
 import { chargeState, spendOne } from "../core/items/uses.mjs";
 import { centerOf, distanceUnits, makeRecord, clampInside } from "../core/loot/records.mjs";
 import { openingOf, decideOpen, findKey, keyOutcome } from "../core/storage/opening.mjs";
-import { planIntoCompartment, planFirstFit } from "../core/storage/storage.mjs";
+import { planIntoCompartment, planFirstFit, contentsOf, readBags } from "../core/storage/storage.mjs";
+import { readPlacements } from "../core/inventory/board.mjs";
 import { OUTER, extractEntry, insertEntry, moveEntries, packedOf, withPacked } from "../core/storage/packed.mjs";
 import { absorbInto, mergePacked } from "../core/storage/packed-stack.mjs";
+import { readSceneButtons, storageButtonOf, buttonGap } from "../core/scene/buttons.mjs";
 
 /**
  * Bags lying on the scene (M6; boards 26 and 27). Only the active GM changes a ground bag: players ask through the
@@ -17,7 +19,7 @@ import { absorbInto, mergePacked } from "../core/storage/packed-stack.mjs";
  *         foundry: { doc(uuid), user(id), grid(scene), chat(text, actor)? }, newId(), logger }
  */
 export function createBagAccess({ gateway, authority, inventory, loot, getRules, foundry: F, newId, logger }) {
-  const { lootOf, writeLoot, requester, tokenCenter, reject, saleCheck } = loot.internals;
+  const { lootOf, writeLoot, requester, tokenCenter, reject, saleCheck, unseen } = loot.internals;
   // Who opened which ground bag this session (GM memory: a page reload asks again, the key's rule doesn't run twice
   // when the bag stays unlocked).
   const granted = new Set();
@@ -84,9 +86,10 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   // Opens of one ground bag run one after another (GM side): a second quick open reads the bag after the first
   // unlocked it, so two opens never both pass the key check and use up two keys.
   const opens = new Map();
-  function handleOpen(req) {
-    const k = `${req?.payload?.sceneId}|${req?.payload?.recordId}`;
-    const run = (opens.get(k) ?? Promise.resolve()).then(() => openNow(req));
+  const handleOpen = (req) => oneByOne(`${req?.payload?.sceneId}|${req?.payload?.recordId}`, () => openNow(req));
+  const handleUnlock = (req) => oneByOne(`${req?.payload?.actorUuid}|${req?.payload?.bagId}`, () => unlockNow(req));
+  function oneByOne(k, task) {
+    const run = (opens.get(k) ?? Promise.resolve()).then(task);
     const tail = run.catch(() => {});
     opens.set(k, tail);
     tail.then(() => { if (opens.get(k) === tail) opens.delete(k); });
@@ -96,14 +99,18 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: may this user open the bag on the ground? Runs the key's rule. */
   async function openNow({ payload, senderId }) {
     const { scene, record, rules, user, actor, token } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     const grid = F.grid(scene);
+    const button = buttonFor(scene, record);
+    if (!user.isGM && !button && unseen(scene, token, record)) reject("not-seen");
+    // Through a map button: its own reach, measured to the button like the click was. Else the pickup distance to the bag.
+    const away = () => (button ? (buttonGap(button, tokenCenter(token, grid), grid.size) / grid.size) * grid.distance : distanceUnits(tokenCenter(token, grid), centerOf(record), grid.size, grid.distance));
     const opening = openingOf(rules.storage);
     const ownerOf = record.origin ? await F.doc(String(record.origin).split(".Item.")[0]) : null;
     const flags = record.data.flags?.[MODULE_ID] ?? {};
     const verdict = decideOpen(opening, {
       isGM: user.isGM, isHolder: false, userId: user.id, isOwner: Boolean(ownerOf?.testUserPermission?.(user, "OWNER")),
-      inReach: user.isGM || (token && distanceUnits(tokenCenter(token, grid), centerOf(record), grid.size, grid.distance) <= getRules().lootDistance),
+      inReach: user.isGM || (token && away() <= (button?.reach ?? getRules().lootDistance)),
       unlocked: flags.unlocked === true
     });
     if (!verdict.ok) reject(verdict.reason);
@@ -130,8 +137,48 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     return { name: record.name, keyName };
   }
 
-  // A bag the GM locked in place (loot "locked" look) stays shut for players: no opening, taking, putting, moving or dropping out.
-  const notLocked = (user, record) => { if (record.locked && !user.isGM) reject("locked"); };
+  /**
+   * GM side: unlock a bag somebody carries (owner 2026-12-22: a locked bag opened without its key once picked up).
+   * The key is looked for on the same character (or the party), then on the player's own one; never inside the bag.
+   */
+  async function unlockNow({ payload, senderId }) {
+    const user = F.user(senderId) ?? reject("not-allowed");
+    const actor = await F.actor(payload.actorUuid);
+    if (!actor?.testUserPermission?.(user, "OWNER")) reject("not-allowed");
+    const bag = actor.items.get(payload.bagId) ?? reject("gone");
+    const opening = openingOf(rulesOfData(bag._source)?.storage);
+    if (!opening.key || (opening.once && bag._source?.flags?.[MODULE_ID]?.unlocked === true)) return { once: true };
+    const own = payload.keyActorUuid && payload.keyActorUuid !== payload.actorUuid ? await F.actor(payload.keyActorUuid) : null;
+    const inside = new Set(contentsOf(readBags(readPlacements(inventory.flagOf(actor)).bags), bag.id));
+    const holders = [actor, own?.testUserPermission?.(user, "OWNER") ? own : null].filter(Boolean);
+    let holder = null, found = null;
+    for (const h of holders) {
+      const r = findKey(opening, keyModels(h).filter((k) => h !== actor || !inside.has(k.id)));
+      if (r.ok || !found) { found = r; holder = h; }
+      if (r.ok) break;
+    }
+    if (!found.ok) reject(`${found.reason}|${opening.key.name}`);
+    const setUnlocked = async (value) => {
+      const res = await gateway.update(bag, { flags: { [MODULE_ID]: { unlocked: value } } }, { context: { action: value ? "bag-unlock" : "bag-relock" } });
+      if (!res.ok || res.cancelled) reject("write-failed");
+    };
+    if (opening.once) await setUnlocked(true);
+    try { await useKey(holder, found.item, keyOutcome(opening, found.item)); } catch (err) {
+      if (opening.once) await setUnlocked(false).catch((e) => logger.error("bag relock failed", e));
+      throw err;
+    }
+    await F.chat?.({ actor: holder, bag: bag.name, key: found.item.name });
+    return { once: opening.once, keyName: found.item.name };
+  }
+
+  // The chest of a Storage map button is hidden and locked on purpose (board 105): players open it through the button.
+  const buttonFor = (scene, record) => storageButtonOf(readSceneButtons(scene._source?.flags?.[MODULE_ID]?.buttons), record.id);
+  // A bag the GM locked in place or made invisible stays shut for players: no opening, taking, putting, moving or
+  // dropping out. Its Storage button, when it has one, is the way in.
+  const notShut = (user, scene, record) => {
+    if (user.isGM || !(record.locked || record.invisible) || buttonFor(scene, record)) return;
+    reject(record.locked ? "locked" : "invisible");
+  };
   const mustBeOpen = (user, scene, record) => { if (!user.isGM && !granted.has(grantKey(user.id, scene.id, record.id))) reject("not-open"); };
 
   /** Rewrite the ground bag's packed contents (checked against the record's revision). */
@@ -147,7 +194,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: take something out of the ground bag into the user's character. */
   async function handleTake({ payload, senderId }) {
     const { scene, record, user, actor } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const out = extractEntry(packedOf(record.data), payload.entryId);
     if (!out.ok) reject(out.reason);
@@ -178,7 +225,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: put one of the user's items into the ground bag. */
   async function handlePut({ payload, senderId }) {
     const { scene, record, user, actor } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const model = inventory.itemsOf(actor).find((i) => i.id === payload.itemId) ?? reject("missing");
     const joins = absorbInto(packedOf(record.data), model, entryModel).left === 0;
@@ -201,7 +248,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: move something inside the ground bag. */
   async function handleShift({ payload, senderId }) {
     const { scene, record, user } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const view = inventory.packedView(record.data, record.id);
     const model = view.items.find((i) => i.id === payload.entryId) ?? reject("gone");
@@ -214,7 +261,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: inside the ground bag, one stack dragged onto another of the same kind (as many as fit move over). */
   async function handleMerge({ payload, senderId }) {
     const { scene, record, user } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const first = mergePacked(packedOf(record.data), payload.entryId, payload.targetId, entryModel);
     if (!first.ok) reject(first.reason);
@@ -239,12 +286,14 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: an item lying on the map put into a bag lying on the map (drag one onto the other's window). */
   async function handleStow({ payload, senderId }) {
     const { scene, record, user, token } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const item = lootOf(scene).items[payload.itemRecordId] ?? reject("gone");
     if (item.id === record.id) reject("bag-cycle");
     // Same rules as picking it up (loot handlePickup): a locked or for-sale item stays on the map for players.
     if (item.locked && !user.isGM) reject("locked");
+    if (item.invisible && !user.isGM) reject("invisible");
+    if (!user.isGM && unseen(scene, token, item)) reject("not-seen");
     if (!user.isGM && saleCheck?.(scene, item)) reject("for-sale");
     const grid = F.grid(scene);
     if (!user.isGM && distanceUnits(tokenCenter(token, grid), centerOf(item), grid.size, grid.distance) > getRules().lootDistance) reject("too-far");
@@ -262,7 +311,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: something in a bag on the map dropped out onto the map. */
   async function handleDropOut({ payload, senderId }) {
     const { scene, record, user } = await ground(payload, senderId);
-    notLocked(user, record);
+    notShut(user, scene, record);
     mustBeOpen(user, scene, record);
     const out = extractEntry(packedOf(record.data), payload.entryId);
     if (!out.ok) reject(out.reason);
@@ -301,6 +350,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     authority.register("bag.dropOut", handleDropOut);
     authority.register("bag.placeWorld", handlePlaceWorld);
     authority.register("bag.open", handleOpen);
+    authority.register("bag.unlock", handleUnlock);
     authority.register("bag.take", handleTake);
     authority.register("bag.put", handlePut);
     authority.register("bag.shift", handleShift);
@@ -316,6 +366,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   return {
     register,
     open: (p) => ask("bag.open", p),
+    unlock: (p) => ask("bag.unlock", p),
     take: (p) => ask("bag.take", p),
     put: (p) => ask("bag.put", p),
     shift: (p) => ask("bag.shift", p),
@@ -323,6 +374,6 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     stow: (p) => ask("bag.stow", p),
     dropOut: (p) => ask("bag.dropOut", p),
     placeWorld: (p) => ask("bag.placeWorld", p),
-    handlers: { handleOpen, handleTake, handlePut, handleShift, handleMerge, handleStow, handleDropOut, handlePlaceWorld }
+    handlers: { handleOpen, handleUnlock, handleTake, handlePut, handleShift, handleMerge, handleStow, handleDropOut, handlePlaceWorld }
   };
 }

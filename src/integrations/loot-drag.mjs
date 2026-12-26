@@ -91,6 +91,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
     if (!s) { press = null; return; }
     // Owner 2026-11-29: the GM can lock an item in place for players.
     if (rec.locked && !env.game.user.isGM) { press = null; notify("info", L("BUXA.Loot.Locked")); return; }
+    if (rec.invisible && !env.game.user.isGM) { press = null; return; }
     // Board 98: an item for sale stays where it is until bought (right-click → Buy).
     if (!env.game.user.isGM && forSale(rec)) { press = null; notify("info", L("BUXA.Shop.BuyFirst")); return; }
     const claim = share.hold(rec);

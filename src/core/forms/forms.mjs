@@ -11,6 +11,7 @@ import { tagsOf } from "../categories/categories.mjs";
  *   lasts: "ended" | "turns", turns: 1..99,                   (counted at the end of the character's own turns)
  *   upkeep: { resource, amount } | null,                       (paid at the start of each own turn; can't pay → ends)
  *   below: { resource, pct } | null,                           (ends when that resource drops below pct % of its max)
+ *   fight: bool, locked: bool,                                 (ends when the fight ends; the player can't end it early)
  *   stacks: bool,                                              (false: starting it ends the other forms; true: stays)
  *   look: { token, art, anim },                                (empty = the character's look stays)
  *   on: [uuid] (skills lent while on), off: [uuid] (items / skills that can't be used), offCats: [catId],
@@ -23,13 +24,12 @@ export const FORM_KIND = "form";
 export const FORMS_VERSION = 1;
 export const FORM_LASTS = Object.freeze(["ended", "turns"]);
 export const FORM_LIMITS = Object.freeze({ turns: 99, list: 12, amount: 999999 });
-export const END_REASONS = Object.freeze(["manual", "turns", "upkeep", "below", "replaced", "lost"]);
 const ID = /^[A-Za-z0-9]{1,40}$/;
 const okUuid = (v) => typeof v === "string" && v.length > 0 && v.length <= 300;
 const okPath = (v) => v === undefined || v === "" || (typeof v === "string" && v.length <= 500);
 
 export const isFormKind = (kind) => kind === FORM_KIND;
-export const defaultForm = () => ({ lasts: "ended", turns: 3, upkeep: null, below: null, stacks: false, look: {}, on: [], off: [], offCats: [], after: [] });
+export const defaultForm = () => ({ lasts: "ended", turns: 3, upkeep: null, below: null, fight: false, locked: false, stacks: false, look: {}, on: [], off: [], offCats: [], after: [] });
 /** The form part of a form's rules, always complete. */
 export const formOf = (rules) => ({ ...defaultForm(), ...(isPlainObject(rules?.form) ? rules.form : {}) });
 
@@ -49,7 +49,7 @@ export function validateForm(rules, err) {
     if (!(typeof f.below.resource === "string" && f.below.resource)) err("form.below.resource", "pick a resource");
     if (!(Number.isInteger(f.below.pct) && f.below.pct >= 1 && f.below.pct <= 100)) err("form.below.pct", "1 to 100 %");
   }
-  if (f.stacks !== undefined && typeof f.stacks !== "boolean") err("form.stacks", "on or off");
+  for (const k of ["stacks", "fight", "locked"]) if (f[k] !== undefined && typeof f[k] !== "boolean") err(`form.${k}`, "on or off");
   if (f.look !== undefined && !(isPlainObject(f.look) && okPath(f.look.token) && okPath(f.look.art))) err("form.look", "pictures");
   for (const k of ["on", "off", "after"]) {
     const l = f[k];
@@ -92,39 +92,42 @@ export function startPlan(state, id, rules, { rulesOf, current }) {
   return { state: { ...state, active: [...kept, entry], base }, replaced, paint: hasLook(f) ? { ...f.look } : null };
 }
 
+/** What the character looks like with these forms on: each picture from the newest form that has one, else the first look. */
+function lookOf(active, base, rulesOf) {
+  const pick = (key) => [...active].reverse().map((a) => formOf(rulesOf(a.id)).look?.[key]).find(Boolean) ?? base?.[key] ?? "";
+  return { token: pick("token"), art: pick("art") };
+}
+const topLook = (active, rulesOf) => [...active].reverse().map((a) => formOf(rulesOf(a.id))).find(hasLook)?.look ?? null;
+
 /**
- * End a form. → { state, paint: look | null (what the character should look like now), base cleared when no form
- * changes the look any more }. Ending a form below another one that changes the look leaves the look alone.
+ * End a form. → { state, paint: look | null (the pictures that change now), lent }. The token and the portrait go back
+ * on their own: a form still on keeps only the picture it sets itself. Base is cleared when no form has a look any more.
  */
 export function endPlan(state, id, { rulesOf }) {
   const was = state.active.find((a) => a.id === id);
   if (!was) return { state, paint: null, lent: [] };
   const active = state.active.filter((a) => a.id !== id);
-  const top = [...state.active].reverse().find((a) => hasLook(formOf(rulesOf(a.id))));
-  let paint = null;
-  let base = state.base;
-  if (top?.id === id) {
-    const next = [...active].reverse().find((a) => hasLook(formOf(rulesOf(a.id))));
-    if (next) paint = { ...formOf(rulesOf(next.id)).look };
-    else if (base) { paint = { token: base.token, art: base.art }; base = null; }
-  }
-  if (!active.some((a) => hasLook(formOf(rulesOf(a.id))))) base = null;
-  return { state: { ...state, active, base }, paint, lent: was.lent };
+  const now = lookOf(state.active, state.base, rulesOf);
+  const then = lookOf(active, state.base, rulesOf);
+  const top = topLook(active, rulesOf);
+  const token = then.token !== now.token ? then.token : "";
+  const art = then.art !== now.art ? then.art : "";
+  // The last form with a look: the first look comes back whole.
+  const paint = !top ? (state.base ? then : null) : token || art ? { token, art, ...(top.anim ? { anim: top.anim } : {}) } : null;
+  return { state: { ...state, active, base: top ? state.base : null }, paint, lent: was.lent };
 }
 
 /**
  * Forms whose item is gone (deleted while on). Their rules are gone too, so the look is put back from what is left:
- * the top remaining form's look, else the look from before any form. → { state, paint, lent (skills to take back) }
+ * the remaining forms' pictures, else the look from before any form. → { state, paint, lent (skills to take back) }
  */
 export function lostPlan(state, lost, { rulesOf }) {
   const active = state.active.filter((a) => !lost.includes(a.id));
   const lent = state.active.filter((a) => lost.includes(a.id)).flatMap((a) => a.lent);
-  const top = [...active].reverse().find((a) => hasLook(formOf(rulesOf(a.id))));
-  let paint = null;
-  let base = state.base;
-  if (top) paint = { ...formOf(rulesOf(top.id)).look };
-  else if (base) { paint = { token: base.token, art: base.art }; base = null; }
-  return { state: { ...state, active, base }, paint, lent };
+  const top = topLook(active, rulesOf);
+  const look = lookOf(active, state.base, rulesOf);
+  const paint = look.token || look.art ? { ...look, ...(top?.anim ? { anim: top.anim } : {}) } : null;
+  return { state: { ...state, active, base: top ? state.base : null }, paint, lent };
 }
 
 /** Records the skills a form lent (to take back when it ends). */

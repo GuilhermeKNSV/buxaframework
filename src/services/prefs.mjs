@@ -18,7 +18,6 @@ export function createPrefs({ get, set, events = null }) {
 
   return {
     value, changed,
-    worldDefault: (id) => effectivePref(id, null, get(prefDef(id)?.world)),
     /** raw: a form value. → { ok } */
     async change(id, raw) {
       const v = parsePref(id, raw);

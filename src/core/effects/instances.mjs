@@ -13,12 +13,12 @@
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { EFFECT_LIMITS, TRIGGERS, validateEffect } from "./template.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { RARITIES, cleanRarity } from "../rarity.mjs";
+import { rampFactor } from "./special.mjs";
 import { isStack, maxOf, doesSomething, timersFor, addStacks, payloadScale, modifierValue } from "./stacks.mjs";
 
 export const INSTANCE_VERSION = 1;
 export const MAX_EFFECTS_PER_ACTOR = 40;
-export const VIAS = Object.freeze(["use", "equipped", "condition", "api"]);
 
 /** A stored instance, or null when it is not ours or not readable (never misread, ADR 0001). */
 export function readInstance(flag) {
@@ -38,8 +38,8 @@ const sourceActor = (o) => /^(?:Scene\.[^.]+\.Token\.[^.]+\.)?Actor\.[^.]+/.exec
 export function makeInstance(t, o) {
   return {
     schemaVersion: INSTANCE_VERSION,
-    key: instanceKey({ via: o.via, template: t.uuid, sourceItemId: o.sourceItemId, attachment: o.attachment, from: t.effect?.counter?.perSource && isStack(t.effect) ? sourceActor(o) : null }),
-    template: t.uuid ?? null, name: t.name, img: t.img, rarity: RARITIES.includes(t.rarity) ? t.rarity : RARITIES[0],
+    key: instanceKey({ via: o.via, template: t.uuid, sourceItemId: o.sourceItemId, attachment: o.attachment, from: t.effect?.counter?.perSource && isStack(t.effect) ? sourceActor(o) : null }) + (t.effect?.later ? ":later" : ""),
+    template: t.uuid ?? null, name: t.name, img: t.img, rarity: cleanRarity(t.rarity, RARITIES[0]),
     description: t.description ?? "", effect: deepClone(t.effect),
     source: o.source ?? null, via: o.via, attachment: o.attachment ?? null,
     by: o.by ?? null, at: o.at ?? 0,
@@ -88,8 +88,9 @@ export function planApply(current, next, count = 1) {
 export function instanceIncreases(instance) {
   // A stack with "Does something" off is only a counter (board 68).
   if (!doesSomething(instance.effect)) return [];
+  const ramp = rampFactor(instance);
   return (instance.effect.modifiers ?? []).map((m) => ({
-    target: { ...m.target }, mode: m.mode, value: modifierValue(m, instance.stacks), activation: "passive", discovery: "revealed"
+    target: { ...m.target }, mode: m.mode, value: ramp === 1 ? modifierValue(m, instance.stacks) : Math.round(modifierValue(m, instance.stacks) * ramp * 100) / 100, activation: "passive", discovery: "revealed"
   }));
 }
 
@@ -106,6 +107,7 @@ export function triggerSteps(instance, trigger) {
   if (!tr?.on || !doesSomething(instance.effect)) return [];
   // Turn ticks grow x stacks unless the payload says how it scales (board 68: once, x stacks, +1 die, bigger die, +%).
   const legacy = trigger === "start" || trigger === "end";
+  const ramp = rampFactor(instance);
   return tr.payloads.map((p) => {
     if (p.kind === "cleanse") return { kind: "cleanse", tag: p.tag, label: p.label ?? "" };
     if (p.kind === "roll") {
@@ -113,7 +115,7 @@ export function triggerSteps(instance, trigger) {
       return { kind: "roll", formula: f, label: p.label ?? "" };
     }
     const sc = payloadScale(p, instance.stacks, legacy);
-    return { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: sc.formula ?? p.amount.value, times: sc.factor, label: p.label ?? "", ...(p.dtype ? { dtype: p.dtype } : {}) };
+    return { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: sc.formula ?? p.amount.value, times: sc.factor * ramp, label: p.label ?? "", ...(p.dtype ? { dtype: p.dtype } : {}) };
   });
 }
 

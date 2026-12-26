@@ -1,6 +1,9 @@
+import { stillOf } from "../../core/media/still.mjs";
+import { fightOf, joinSummoner } from "./join-fight.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { readCompanions, addCompanion, dropCompanion, mayCommand, companionRow, tokenCorner, COMPANIONS_MAX } from "../../core/summons/companions.mjs";
 import { shownHp } from "../combat/shown-hp.mjs";
+import { boundFlag, readSummon, summonEdit } from "../../core/summons/summon.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -12,12 +15,14 @@ import { notices } from "../base/notices.mjs";
  *   create tokens). If the character is in a started fight on that scene, the summon joins it and rolls initiative.
  * - "Back to inventory" (its row's right-click, or its token card) takes its token and combat entry away.
  * - While it is on a map its row is greyed and can't be dragged. Each row shows its HP and what is on it.
+ * - Owner 2026-12-23: one set as a picture appears on its character's token where it was dropped (pictures-setup), and
+ *   the summons its items and skills called are listed too while they are out (click opens, right-click dismisses).
  * Verified V14: ActorSheetV2#_onDropActor (client/applications/sheets/actor-sheet.mjs:327), Actor#getTokenDocument,
  * Scene#createEmbeddedDocuments("Token"), Combat#createEmbeddedDocuments("Combatant"), Combat#rollInitiative (core,
  * not dnd5e's grouped one).
- * deps: { env, authority, progression, gateway }
+ * deps: { env, authority, progression, gateway, summons (setupSummons) }
  */
-export function createCompanions({ env, authority, progression, gateway }) {
+export function createCompanions({ env, authority, progression, gateway, summons = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const isGM = () => env.game.user?.isGM === true;
@@ -35,6 +40,11 @@ export function createCompanions({ env, authority, progression, gateway }) {
       uuid: a.uuid, name: a.name, img: a.img, hp: shownHp(a, progression),
       statuses: [...(a.effects ?? [])].filter((e) => !e.disabled && !e.isSuppressed).map((e) => e.name), out: onMap(a)
     }));
+    for (const t of summons?.outOf(actor) ?? []) {
+      if (!t.actor) continue;
+      const left = summons.summonedOf(t).left;
+      rows.push({ ...companionRow({ uuid: t.actor.uuid, name: t.name, img: stillOf(t.texture?.src, t.actor.img), hp: shownHp(t.actor, progression), statuses: [left ? F("BUXA.Summon.TurnsLeft", { n: left }) : ""], out: true }), called: t.uuid });
+    }
     // Hidden until there is a summon; the GM sees an empty space to drop one into.
     if (!rows.length && !isGM()) return null;
     return { rows, gm: isGM() };
@@ -69,8 +79,12 @@ export function createCompanions({ env, authority, progression, gateway }) {
     const scene = env.canvas?.scene;
     if (!scene) return;
     const r = await authority?.request?.("companion.call", { character: character.uuid, uuid, sceneId: scene.id, point }).catch(() => null);
-    if (!r?.ok || r.result?.ok === false) notices.warn(why(r));
+    if (!r?.ok || r.result?.ok === false) notices.warn(r?.result?.reason === "no-token" ? F("BUXA.Summon.Why.no-token", { name: character.name }) : why(r));
   }
+
+  /** Its own token on the map, or a picture on its character's (GM). */
+  const bodyOf = (actor) => readSummon(actor?._source?.flags?.[MODULE_ID]?.summon).body;
+  const setBody = (actor, body) => actor.update({ [`flags.${MODULE_ID}.summon`]: summonEdit(readSummon(actor._source?.flags?.[MODULE_ID]?.summon), { kind: "body", body }) });
 
   async function home(actor) {
     const r = await authority?.request?.("companion.home", { uuid: actor.uuid }).catch(() => null);
@@ -130,14 +144,27 @@ export function createCompanions({ env, authority, progression, gateway }) {
       e.preventDefault();
       const a = fromSync(row.dataset.cmp);
       if (!a) return;
+      if (row.dataset.called) {
+        const token = fromSync(row.dataset.called);
+        const pick = await openItemMenu({ doc: env.document, anchor: row, title: a.name, subtitle: L("BUXA.Cmp.Out"), entries: [
+          { key: "open", icon: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Cmp.OpenDetail") },
+          ...(summons.mayDismiss(token) ? [{ key: "dismiss", icon: "unequip", label: L("BUXA.Summon.Dismiss"), detail: L("BUXA.Cmp.HomeDetail") }] : [])
+        ] });
+        if (pick === "open") a.sheet?.render({ force: true });
+        if (pick === "dismiss") summons.askDismiss(token);
+        return;
+      }
       const out = onMap(a);
+      const other = bodyOf(a) === "image" ? "physical" : "image";
       const key = await openItemMenu({ doc: env.document, anchor: row, title: a.name, subtitle: L(out ? "BUXA.Cmp.Out" : "BUXA.Cmp.Ready"), entries: [
         { key: "open", icon: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Cmp.OpenDetail") },
         ...(out ? [{ key: "home", icon: "unequip", label: L("BUXA.Cmp.Home"), detail: L("BUXA.Cmp.HomeDetail") }] : []),
+        ...(isGM() && !out ? [{ key: "body", icon: "open", label: L(`BUXA.Summon.Body.to-${other}`), detail: L(`BUXA.Summon.Body.${other}-detail`) }] : []),
         ...(isGM() ? [{ key: "unbind", icon: "drop", label: L("BUXA.Cmp.Unbind"), detail: F("BUXA.Cmp.UnbindDetail", { who: sheet.actor.name }) }] : [])
       ] });
       if (key === "open") a.sheet?.render({ force: true });
       if (key === "home") home(a);
+      if (key === "body") setBody(a, other);
       if (key === "unbind") unbind(sheet.actor, a.uuid);
     });
   }
@@ -163,10 +190,18 @@ export function createCompanions({ env, authority, progression, gateway }) {
       if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return { ok: false, reason: "failed" };
       const proto = comp.prototypeToken ?? {};
       const at = tokenCorner(p, { size: scene.grid.size, w: proto.width ?? 1, h: proto.height ?? 1 });
-      const td = await comp.getTokenDocument({ x: at.x, y: at.y, actorLink: true, hidden: false });
-      const [token] = await scene.createEmbeddedDocuments("Token", [td.toObject()]);
-      // The summoner is fighting here: the summon joins and rolls its own initiative.
-      const combat = (env.game.combats?.contents ?? []).find((c) => c.started && (!c.scene || c.scene.id === scene.id) && c.combatants.some((x) => x.actorId === character.id));
+      const host = [...scene.tokens].find((t) => t.actorId === character.id) ?? null;
+      const image = Boolean(summons) && bodyOf(comp) === "image";
+      if (image && !host) return { ok: false, reason: "no-token" };
+      const data = (await comp.getTokenDocument({ x: at.x, y: at.y, actorLink: true, hidden: false })).toObject();
+      const pose = image ? await summons.pictures.dress(data, { base: comp, summoner: character, host, point: p }) : null;
+      data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), summoned: boundFlag({ by: character.uuid, byToken: host?.id, image: pose }) } };
+      // It joins the fight itself, below: "Drop to join" leaves it alone.
+      const [token] = await scene.createEmbeddedDocuments("Token", [data], { bxfJoins: true });
+      // The summoner is fighting here: the summon joins. A player rolls for theirs (above their hotbar); the GM's rolls itself.
+      const summoner = (x) => x.actorId === character.id;
+      if (!user.isGM) return { ok: true, joined: await joinSummoner(env.game, scene, token, summoner) };
+      const combat = fightOf(env.game, scene, summoner);
       if (combat && token) {
         const [cb] = await combat.createEmbeddedDocuments("Combatant", [{ tokenId: token.id, sceneId: scene.id, actorId: comp.id }]);
         if (cb) await env.foundry.documents.Combat.prototype.rollInitiative.call(combat, [cb.id]).catch(() => {});
@@ -193,11 +228,13 @@ export function createCompanions({ env, authority, progression, gateway }) {
       const ch = fromSync(boundOf(actor));
       if (ch?.sheet?.rendered) ch.sheet.render();
     };
-    env.Hooks.on("createToken", (t) => redraw(t.actor));
-    env.Hooks.on("deleteToken", (t) => redraw(env.game.actors.get(t.actorId)));
+    const called = (t) => { const s = summons?.summonedOf(t); const ch = s && !s.bound ? fromSync(s.by) : null; if (ch?.sheet?.rendered) ch.sheet.render(); };
+    env.Hooks.on("createToken", (t) => { redraw(t.actor); called(t); });
+    env.Hooks.on("deleteToken", (t) => { redraw(env.game.actors.get(t.actorId)); called(t); });
+    env.Hooks.on("updateToken", (t, changes) => { if (changes?.flags?.[MODULE_ID]?.summoned?.left !== undefined || changes?.delta) called(t); });
     env.Hooks.on("updateActor", (a) => redraw(a));
     for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) env.Hooks.on(h, (e) => redraw(e.parent));
   }
 
-  return { context, wire, dropActor, bind, unbind, call, home, register, isCompanion: (a) => Boolean(boundOf(a)), onMap };
+  return { context, wire, dropActor, bind, unbind, call, home, register, isCompanion: (a) => Boolean(boundOf(a)), onMap, summons };
 }

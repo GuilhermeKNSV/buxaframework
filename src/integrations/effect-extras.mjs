@@ -23,7 +23,7 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
   const on = (actor) => rows(actor).map((r) => r.instance.effect);
   const end = (actor, id, reason) => effects.remove(actor, id, { force: true, reason }).catch((e) => logger.warn(`effect could not end (${reason})`, e));
   const endWhere = async (actor, test, reason) => { for (const r of rows(actor)) if (test(r.instance)) await end(actor, r.id, reason); };
-  const say = (actor, text) => env.ChatMessage?.create?.({ speaker: env.ChatMessage.getSpeaker?.({ actor }), content: `<p class="bxf-fx-chat">${text}</p>` }).catch?.(() => null);
+  const say = (actor, text) => env.ChatMessage?.create?.({ speaker: env.ChatMessage.getSpeaker?.({ actor }), content: `<p class="bxf-fx-chat">${env.foundry.utils.escapeHTML(text)}</p>` }).catch?.(() => null);
   const F = (k, d) => env.game.i18n.format(k, d);
   const tokensOf = (actor) => actor?.getActiveTokens?.(false, true) ?? [];
 
@@ -31,6 +31,7 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
   env.Hooks.on("createActiveEffect", async (ae, _o, userId) => {
     const inst = flagOf(ae);
     const actor = ae.parent;
+    if (inst?.effect?.aura) auraSoon(); // the active GM runs auras, whoever gave the effect
     if (!inst || userId !== env.game.user.id || actor?.documentName !== "Actor") return;
     const e = inst.effect;
     const x = extraOf(e);
@@ -52,13 +53,13 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
       if (until !== null) patch.until = until;
       if (Object.keys(patch).length) await effects.patch(actor, ae.id, (cur) => ({ ...cur, ...patch }));
     } catch (error) { logger.warn(`"${inst.name}" could not set up its extras`, error); }
-    if (e.aura) auraSoon();
     if (x.tint) for (const t of tokensOf(actor)) t.object?.renderFlags?.set?.({ refreshMesh: true });
   });
 
   env.Hooks.on("deleteActiveEffect", async (ae, _o, userId) => {
     const inst = flagOf(ae);
     const actor = ae.parent;
+    if (inst?.effect?.aura) auraSoon(); // nobody keeps an aura that ended (runAuras drops it)
     if (!inst || userId !== env.game.user.id || actor?.documentName !== "Actor") return;
     try {
       // A condition goes only when no other running effect still brings it.
@@ -67,7 +68,6 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
       const hp = hpOf(actor);
       if (inst.shield > 0 && hp?.temp > 0) await actor.update({ "system.attributes.hp.temp": Math.max(0, hp.temp - inst.shield) });
     } catch (error) { logger.warn(`"${inst.name}" could not clear its extras`, error); }
-    if (inst.effect?.aura) await clearAura(actor, ae.id);
     if (extraOf(inst.effect).tint) for (const t of tokensOf(actor)) t.object?.renderFlags?.set?.({ refreshMesh: true });
   });
 
@@ -177,14 +177,18 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
   }
 
   // ── Auras of effects (active GM) ─────────────────────────────────────────────────────────────────────────────
-  const inside = new Map(); // `${actorUuid}:${aeId}` → [token ids]
+  const inside = new Map(); // `${actorUuid}:${aeId}` → { sceneId, ids: [token ids], actors: Map(token id → actor uuid) }
   const keyOf = (actor, aeId) => `fx:${actor.uuid}:${aeId}`;
   async function takeAura(actor, key) { for (const r of rows(actor)) if (r.instance.source?.aura === key) await end(actor, r.id, "aura"); }
-  async function clearAura(holder, aeId) {
-    const key = keyOf(holder, aeId);
-    const scene = env.canvas?.scene;
-    for (const id of inside.get(key) ?? []) { const a = scene?.tokens.get(id)?.actor; if (a) await takeAura(a, key); }
+  /** Who a token inside an aura was, also after it left the map (a teleported token keeps its id; else the character). */
+  function whoWas(was, id) {
+    for (const s of [env.game.scenes?.get(was.sceneId), ...(env.game.scenes ?? [])]) { const a = s?.tokens?.get(id)?.actor; if (a) return a; }
+    return env.foundry.utils.fromUuidSync(was.actors.get(id) ?? "") ?? null;
+  }
+  async function dropAura(key) {
+    const was = inside.get(key);
     inside.delete(key);
+    for (const id of was?.ids ?? []) { const a = whoWas(was, id); if (a) await takeAura(a, key); }
   }
   async function runAuras() {
     const scene = env.canvas?.scene;
@@ -192,6 +196,7 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
     const size = scene.grid.size;
     const centre = (t) => ({ x: t.x + (t.width * size) / 2, y: t.y + (t.height * size) / 2 });
     const all = [...scene.tokens].filter((t) => t.actor);
+    const live = new Set();
     for (const holderTok of all) {
       for (const r of rows(holderTok.actor).filter((x) => x.instance.effect?.aura?.give)) {
         const a = r.instance.effect.aura;
@@ -199,12 +204,21 @@ export function setupEffectExtras({ env, moduleId, effects, roll, logger }) {
         const tokens = all.map((t) => ({ id: t.id, actorUuid: t.actor.uuid, ...centre(t), disposition: t.disposition }));
         const now = auraTargets({ range: a.radius, who: a.who }, { center: centre(holderTok), summon: { id: holderTok.id, disposition: holderTok.disposition, by: holderTok.actor.uuid }, tokens, gridSize: size });
         if (a.self) now.push(holderTok.id);
-        const { entered, left } = auraChange(inside.get(key) ?? [], now);
-        inside.set(key, now);
-        for (const id of entered) { const t = scene.tokens.get(id); if (t?.actor) await effects.apply(t.actor, a.give, { via: "aura", source: { aura: key, name: r.instance.name } }).catch(() => null); }
-        for (const id of left) { const t = scene.tokens.get(id); if (t?.actor) await takeAura(t.actor, key); }
+        live.add(key);
+        const was = inside.get(key)?.sceneId === scene.id ? inside.get(key) : { sceneId: scene.id, ids: [], actors: new Map() };
+        const { entered, left } = auraChange(was.ids, now);
+        inside.set(key, { sceneId: scene.id, ids: now, actors: new Map(now.map((id) => [id, scene.tokens.get(id)?.actor?.uuid])) });
+        for (const id of entered) {
+          const who = scene.tokens.get(id)?.actor;
+          // Already has it (the GM reloaded, or came back to this map): giving it again would stack it.
+          if (!who || rows(who).some((x) => x.instance.source?.aura === key)) continue;
+          await effects.apply(who, a.give, { via: "aura", source: { aura: key, name: r.instance.name } }).catch(() => null);
+        }
+        for (const id of left) { const who = whoWas(was, id); if (who) await takeAura(who, key); }
       }
     }
+    // The aura ended or its holder left this map: nobody keeps what it gave.
+    for (const [key, was] of [...inside]) if (was.sceneId === scene.id && !live.has(key)) await dropAura(key);
   }
   let auraRun = null;
   let auraT = null;

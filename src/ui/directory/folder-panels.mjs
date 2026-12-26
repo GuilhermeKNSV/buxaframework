@@ -24,6 +24,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   const F = (k, d) => env.game.i18n.format(k, d);
   const host = doc.createElement("div");
   host.className = "bxf bxf-dir-panels";
+  host.dataset.bxfDirOf = directory.documentName;
   doc.body.append(host);
   let dragging = false;
   let menus = [];
@@ -120,7 +121,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     const sortBtn = t.closest("[data-panel-sort]");
     if (sortBtn) return directory.pickSort(sortBtn);
     const add = t.closest("[data-panel-create]");
-    if (add) return create(add.dataset.panelCreate);
+    if (add) return create(add.dataset.panelCreate, add);
     const nf = t.closest("[data-panel-folder]");
     if (nf) return createFolder(nf.dataset.panelFolder);
     const folder = t.closest(".folder-header")?.closest("[data-folder-id]");

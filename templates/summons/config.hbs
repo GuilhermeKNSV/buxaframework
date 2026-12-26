@@ -1,50 +1,90 @@
-{{!-- Summon settings (owner 2026-12-13, board B): one row per stat — does it show, does it grow with the summoner;
-     the rest folds below with a one-line summary. --}}
-<div class="bxf-sumcfg">
-  <p class="bxf-config__desc">{{localize "BUXA.Summon.SettingsHint"}}</p>
-  <div class="bxf-sumcfg__table" role="table">
-    <div class="bxf-sumcfg__head" role="row"><span role="columnheader"></span><span role="columnheader">{{localize "BUXA.Summon.ColShows"}}</span><span role="columnheader">{{localize "BUXA.Summon.ColGrows"}}</span></div>
-    {{#each rows}}
-    <div class="bxf-sumcfg__row{{#unless on}} is-off{{/unless}}{{#if first}} is-split{{/if}}" role="row">
-      <span class="bxf-sumcfg__name" role="cell">{{label}}</span>
-      <span role="cell"><label class="bxf-switch"><input type="checkbox" data-sum-show="{{field}}" data-id="{{id}}" {{#if on}}checked{{/if}} aria-label="{{label}}"><span></span></label></span>
-      <span role="cell">{{#if on}}{{#if growKey}}{{#if showBox}}<div class="bxf-fbox" data-fbox data-fpath="grow.{{growKey}}" data-value="{{formula}}" data-label="{{label}}" data-placeholder="{{../growPh}}"></div>
-        {{else}}<button type="button" class="bxf-sumcfg__own" data-sum-grow="{{growKey}}"><span>{{localize "BUXA.Summon.OwnNumber"}}</span><b>{{localize "BUXA.Summon.GrowAction"}}</b></button>{{/if}}
-        {{else}}<span class="bxf-sumcfg__none">{{localize "BUXA.Summon.OwnNumber"}}</span>{{/if}}{{/if}}</span>
+{{!-- Summon settings (owner pick 2026-12-24, board 130 A): the item Configure window's frame. Pages with what is set on the
+     left, the page in the middle, the summon's sheet on the right. Context: ui/summons/summon-config. --}}
+<div class="bxf-config bxf-sumcfg">
+  <aside class="bxf-config__side">
+    <div class="bxf-config__item" style="--r: var(--bxf-accent)">
+      <div class="bxf-config__item-art"><img src="{{img}}" alt=""></div>
+      <div class="bxf-config__item-text"><div class="bxf-config__item-name">{{name}}</div><div class="bxf-config__item-kind">{{localize "BUXA.Npc.Kind.summon"}}</div></div>
     </div>
-    {{/each}}
+    <nav class="bxf-config__nav" data-bxf-tab-group="summon" role="tablist" aria-orientation="vertical">
+      {{#each pages}}<button type="button" class="bxf-config__group is-used" role="tab" data-bxf-tab="{{id}}"><span class="bxf-config__gl"><b>{{label}}</b><em>{{sub}}</em></span></button>{{/each}}
+    </nav>
+  </aside>
+
+  <div class="bxf-config__main">
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="map">
+      <h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.map"}}</h2>
+      <div class="bxf-sumcfg__ways">
+        {{#each body}}<button type="button" class="bxf-sumcfg__way{{#if on}} is-on{{/if}}" data-action="bxfSumBody" data-value="{{value}}" aria-pressed="{{on}}">
+          <span class="bxf-sumcfg__mini{{#if image}} is-image{{/if}}">{{#if image}}{{#if ../host}}<img src="{{../host}}" alt="">{{/if}}{{/if}}<img src="{{../img}}" alt=""></span><b>{{label}}</b></button>{{/each}}
+      </div>
+      {{#with stage}}
+      <div class="bxf-stage" data-stage>
+        <div class="bxf-stage__host">{{#if ../host}}<img src="{{../host}}" alt="" draggable="false">{{/if}}</div>
+        <div class="bxf-stage__pic{{#if behind}} is-behind{{/if}}" data-stage-pic style="{{style}}"><img src="{{src}}" alt="" draggable="false" style="opacity:{{alpha}}%;scale:{{#if flip}}-1 1{{else}}1 1{{/if}}"><i class="is-nw" data-corner="nw"></i><i class="is-ne" data-corner="ne"></i><i class="is-sw" data-corner="sw"></i><i class="is-se" data-corner="se"></i></div>
+      </div>
+      <div class="bxf-stage__bar">
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#unless behind}} is-on{{/unless}}" data-action="bxfSumPose" data-field="behind" data-value="false">{{localize "BUXA.Summon.Pose.front"}}</button><button type="button" class="bxf-seg__opt{{#if behind}} is-on{{/if}}" data-action="bxfSumPose" data-field="behind" data-value="true">{{localize "BUXA.Summon.Pose.behind"}}</button></div>
+        <button type="button" class="bxf-chip{{#if flip}} is-on{{/if}}" data-action="bxfSumPose" data-field="flip" aria-pressed="{{flip}}">{{localize "BUXA.Summon.Pose.flip"}}</button>
+        <label class="bxf-stage__alpha">{{localize "BUXA.Summon.Pose.alpha"}}<input type="range" min="15" max="100" step="5" value="{{alpha}}" data-sum-alpha></label>
+        <button type="button" class="bxf-chip" data-action="bxfSumPicture">{{localize "BUXA.Summon.Pose.picture"}}</button>
+      </div>
+      {{/with}}
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="stats">
+      <h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.stats"}}</h2>
+      <div class="bxf-sumcfg__tiles">
+        {{#each tiles}}<button type="button" class="bxf-sumcfg__tile{{#if on}} is-on{{/if}}{{#if sel}} is-sel{{/if}}" data-action="bxfSumTile" data-id="{{id}}" aria-pressed="{{on}}"><b>{{label}}</b>{{#if on}}<span{{#if grows}} class="is-grow"{{/if}}>{{value}}</span>{{/if}}</button>{{/each}}
+      </div>
+      {{#with stat}}
+      <div class="bxf-sumcfg__stat">
+        <div class="bxf-sumcfg__cap">{{title}}<button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfSumHide" data-field="{{field}}" data-id="{{key}}">{{localize "BUXA.Summon.Grow.hide"}}</button></div>
+        {{#if ways.length}}<div class="bxf-sumcfg__chips">{{#each ways}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumGrow" data-key="{{../growKey}}" data-way="{{id}}" data-formula="{{formula}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+        {{#if box}}<div class="bxf-fbox" data-fbox data-fpath="grow.{{growKey}}" data-value="{{formula}}" data-label="{{label}}" data-placeholder="{{../growPh}}"></div>{{/if}}
+      </div>
+      {{/with}}
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="parts">
+      <h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.parts"}}</h2>
+      <div class="bxf-sumcfg__tiles">{{#each parts}}<button type="button" class="bxf-sumcfg__tile{{#if on}} is-on{{/if}}" data-action="bxfSumToggle" data-field="{{field}}" aria-pressed="{{on}}"><b>{{label}}</b></button>{{/each}}</div>
+      {{#if categories.length}}
+      <div class="bxf-sumcfg__stat"><div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.CountsAs"}}</div>
+        <div class="bxf-sumcfg__chips">{{#each categories}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="categories" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+      {{/if}}
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="auras">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.auras"}}</h2></div><button type="button" class="bxf-btn" data-action="bxfSumAura">+ {{localize "BUXA.Summon.AddAura"}}</button></header>
+      {{#each auras}}
+      <div class="bxf-sumcfg__aura">
+        <div class="bxf-sumcfg__line"><input type="text" class="bxf-sumcfg__auraname" data-aura="{{id}}" data-field="name" value="{{name}}" placeholder="{{localize "BUXA.Summon.AuraName"}}" aria-label="{{localize "BUXA.Summon.AuraName"}}">
+          <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfSumAuraRemove" data-id="{{id}}">{{localize "BUXA.Summon.Cfg.remove"}}</button></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Range"}}</span><div><input type="number" min="1" max="30" data-aura="{{id}}" data-field="range" value="{{range}}" aria-label="{{localize "BUXA.Summon.Range"}}"><i>{{localize "BUXA.Summon.Squares"}} · {{dist}}</i></div></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.WhoLabel"}}</span><div><select data-aura="{{id}}" data-field="who" aria-label="{{localize "BUXA.Summon.WhoLabel"}}">{{#each whoOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if isActor}}<select data-aura="{{id}}" data-field="actor" aria-label="{{localize "BUXA.Summon.PickActor"}}">{{#each actorOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}{{#if isCat}}<select data-aura="{{id}}" data-field="cat" aria-label="{{localize "BUXA.Cat.Title"}}">{{#each catOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Gives"}}</span><div><select data-aura="{{id}}" data-field="effect" aria-label="{{localize "BUXA.Summon.Gives"}}">{{#each effectOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.HowLabel"}}</span><div><select data-aura="{{id}}" data-field="how" aria-label="{{localize "BUXA.Summon.HowLabel"}}">{{#each howOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if isInside}}<i>{{localize "BUXA.Summon.Linger"}}</i><input type="number" min="0" max="20" data-aura="{{id}}" data-field="linger" value="{{linger}}" aria-label="{{localize "BUXA.Summon.Linger"}}"><i>{{localize "BUXA.Summon.TurnsWord"}}</i>{{/if}}</div></div>
+      </div>
+      {{/each}}
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="callers">
+      <h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.callers"}}</h2>
+      {{#each callers}}<button type="button" class="bxf-sumcall" data-action="bxfSumCaller" data-uuid="{{uuid}}" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b><em>{{#if holder}}{{holder}} · {{/if}}{{line}}</em></span></button>
+      {{else}}<p class="bxf-config__desc">{{localize "BUXA.Summon.Cfg.noCallers"}}</p>{{/each}}
+    </section>
   </div>
 
-  <details class="bxf-sumcfg__fold" data-fold="parts" {{#if open.parts}}open{{/if}}>
-    <summary><b>{{localize "BUXA.Summon.Sections"}}</b><span>{{partsLine}}</span></summary>
-    <div class="bxf-sumcfg__parts">{{#each sections}}<label class="bxf-sumcfg__part"><span class="bxf-switch"><input type="checkbox" data-sum-part="{{field}}" {{#if on}}checked{{/if}} aria-label="{{label}}"><span></span></span>{{label}}</label>{{/each}}</div>
-  </details>
-
-  <details class="bxf-sumcfg__fold" data-fold="auras" {{#if open.auras}}open{{/if}}>
-    <summary><b>{{localize "BUXA.Summon.Auras"}}</b><span>{{aurasLine}}</span></summary>
-    <div class="bxf-sumcfg__in">
-    {{#each auras}}
-    <div class="bxf-sumcfg__aura">
-      <div class="bxf-sumcfg__line"><input type="text" data-aura="{{id}}" data-field="name" value="{{name}}" placeholder="{{localize "BUXA.Summon.AuraName"}}" aria-label="{{localize "BUXA.Summon.AuraName"}}">
-        <input type="number" min="1" max="30" data-aura="{{id}}" data-field="range" value="{{range}}" aria-label="{{localize "BUXA.Summon.Range"}}"><span>{{localize "BUXA.Summon.Squares"}} · {{dist}}</span>
-        <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="{{id}}" aria-label="{{localize "BUXA.Summon.RemoveAura"}}">✕</button></div>
-      <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.WhoLabel"}}</span><select data-aura="{{id}}" data-field="who" aria-label="{{localize "BUXA.Summon.WhoLabel"}}">{{#each whoOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        {{#if isActor}}<select data-aura="{{id}}" data-field="actor" aria-label="{{localize "BUXA.Summon.PickActor"}}">{{#each actorOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
-        {{#if isCat}}<select data-aura="{{id}}" data-field="cat" aria-label="{{localize "BUXA.Cat.Title"}}">{{#each catOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
-      <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.Gives"}}</span><select data-aura="{{id}}" data-field="effect" aria-label="{{localize "BUXA.Summon.Gives"}}">{{#each effectOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-      <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.HowLabel"}}</span><select data-aura="{{id}}" data-field="how" aria-label="{{localize "BUXA.Summon.HowLabel"}}">{{#each howOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        {{#if isInside}}<span>{{localize "BUXA.Summon.Linger"}}</span><input type="number" min="0" max="20" data-aura="{{id}}" data-field="linger" value="{{linger}}" aria-label="{{localize "BUXA.Summon.Linger"}}"><span>{{localize "BUXA.Summon.TurnsWord"}}</span>{{/if}}</div>
+  <aside class="bxf-config-preview bxf-sumlive">
+    <span class="bxf-config-preview__title">{{localize "BUXA.Summon.Cfg.live"}}</span>
+    <div class="bxf-sumlive__card">
+      <div class="bxf-sumlive__head"><img src="{{img}}" alt=""><div><h3>{{name}}</h3><span>{{live.of}}</span></div></div>
+      {{#each live.bars}}<div class="bxf-sumlive__bar" style="--c: {{color}}"><span><b>{{label}}</b><b>{{value}} / {{max}}</b></span><i style="--f: {{pct}}%"></i></div>{{/each}}
+      {{#if live.tiles.length}}<div class="bxf-sumlive__tiles">{{#each live.tiles}}<span><i>{{label}}</i><b>{{value}}</b></span>{{/each}}</div>{{/if}}
+      {{#each live.auras}}<div class="bxf-sumlive__aura"><b>{{name}}</b> <span>{{who}}</span><em>{{gives}}</em></div>{{/each}}
     </div>
-    {{/each}}
-    <button type="button" class="bxf-sumcfg__add" data-action="bxfSumAura">+ {{localize "BUXA.Summon.AddAura"}}</button>
-    <p class="bxf-config__desc">{{localize "BUXA.Summon.AuraHint"}}</p>
-    </div>
-  </details>
-
-  {{#if categories.length}}
-  <details class="bxf-sumcfg__fold" data-fold="cats" {{#if open.cats}}open{{/if}}>
-    <summary><b>{{localize "BUXA.Summon.CountsAs"}}</b><span>{{catsLine}}</span></summary>
-    <div class="bxf-sumcfg__in"><div class="bxf-chips">{{#each categories}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="categories" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
-  </details>
-  {{/if}}
+  </aside>
 </div>

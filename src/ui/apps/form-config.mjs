@@ -33,7 +33,7 @@ export function formConfigView(draft, o) {
     timed: f.lasts === "turns", turns: f.turns,
     upkeep: { on: Boolean(f.upkeep), amount: f.upkeep?.amount ?? 1, res: resOpts(f.upkeep?.resource ?? "", L("BUXA.Form.Cfg.noCost")) },
     below: { on: Boolean(f.below), pct: f.below?.pct ?? 25, res: resOpts(f.below?.resource ?? "", L("BUXA.Form.Cfg.noBelow")) },
-    stacks: f.stacks === true,
+    stacks: f.stacks === true, fight: f.fight === true, locked: f.locked === true,
     look: { token: f.look?.token ?? "", art: f.look?.art ?? "", anims: ANIMS.map((a) => opt(a, L(`BUXA.Lk.Anims.${a}.Name`), (f.look?.anim || "flash") === a)) },
     // Skills it lends, items and skills (or whole categories) it turns off, effects after it ends.
     lists: [
@@ -60,7 +60,7 @@ export function formEdit(draft, path, raw) {
   switch (path) {
     case "form.lasts": return put({ lasts: v === "turns" ? "turns" : "ended" });
     case "form.turns": return put({ turns: int(raw, 1, FORM_LIMITS.turns, f.turns) });
-    case "form.stacks": return put({ stacks: raw === true || raw === "true" });
+    case "form.stacks": case "form.fight": case "form.locked": return put({ [path.slice(5)]: raw === true || raw === "true" });
     case "form.upkeep.resource": return put({ upkeep: v ? { resource: v, amount: f.upkeep?.amount ?? 1 } : null });
     case "form.upkeep.amount": return f.upkeep ? put({ upkeep: { ...f.upkeep, amount: int(raw, 1, FORM_LIMITS.amount, f.upkeep.amount) } }) : draft;
     case "form.below.resource": return put({ below: v ? { resource: v, pct: f.below?.pct ?? 25 } : null });

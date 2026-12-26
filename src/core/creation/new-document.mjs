@@ -5,7 +5,7 @@ import { validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
 import { withKind } from "../npc/npc.mjs";
 import { newItemRules } from "../items/new-rules.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 
 /**
  * Owner 2026-12-05: no "What is it?" at creation. Picking a dnd5e type there locked items into it (materials made
@@ -81,7 +81,7 @@ export const newNames = (name, n) => (n <= 1 ? [name] : Array.from({ length: n }
  * outdated value is dropped so the window starts on its defaults instead of failing every creation.
  */
 const REMEMBER_OK = Object.freeze({
-  rarity: (v) => RARITIES.includes(v),
+  rarity: (v) => isRarity(v),
   skill: (v) => ["", "magic", "passive", "branch", "form", "mob", "dna"].includes(v),
   start: (v) => EFFECT_STARTS.includes(v),
   nature: (v) => v === "helpful" || v === "harmful",

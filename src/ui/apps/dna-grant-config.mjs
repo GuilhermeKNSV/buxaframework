@@ -51,3 +51,15 @@ export function dnaGrantEdit(draft, path, raw) {
   if (m) return { ...draft, dnaGrants: draft.dnaGrants.map((g, i) => (i === Number(m[1]) ? fixMode(g, GRANT_MODES.includes(raw) ? raw : "give") : g)) };
   return null;
 }
+
+/** Configure → Fits in: the fields, the level it awakens at, and whether it stays once active. → next draft | null */
+export function dnaEdit(draft, path, raw) {
+  const m = /^dna\.(fit|level|locked)$/.exec(path);
+  if (!m) return null;
+  const { level: _l, locked: _k, ...rest } = { fields: [], ...draft.dna };
+  const cur = { level: draft.dna?.level ?? 0, locked: draft.dna?.locked === true };
+  if (m[1] === "fit") rest.fields = rest.fields.includes(raw) ? rest.fields.filter((x) => x !== raw) : [...rest.fields, raw];
+  if (m[1] === "level") cur.level = Math.min(999, Math.max(0, Number.parseInt(String(raw), 10) || 0));
+  if (m[1] === "locked") cur.locked = raw === true || raw === "true";
+  return { ...draft, dna: { ...rest, ...(cur.level ? { level: cur.level } : {}), ...(cur.locked ? { locked: true } : {}) } };
+}

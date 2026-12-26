@@ -21,6 +21,22 @@ export function canJoin(combatants, who) {
   return null;
 }
 
+/** The name of another copy of a creature already in the fight: "Wolf", then "Wolf 2", "Wolf 3". */
+export function copyName(name, taken) {
+  if (!taken.includes(name)) return name;
+  let n = 2;
+  while (taken.includes(`${name} ${n}`)) n += 1;
+  return `${name} ${n}`;
+}
+
+/** A number typed over another: "12" sets, "-7" and "+5" change it. → number | null */
+export function readAmount(text, now) {
+  const m = /^\s*([+\-−]?)\s*(\d{1,6})\s*$/.exec(String(text ?? ""));
+  if (!m) return null;
+  const n = Number(m[2]);
+  return m[1] ? now + (m[1] === "+" ? n : -n) : n;
+}
+
 /** Why Start is not allowed yet, or null (R6, R30). */
 export function startBlock({ count, unplaced, sameScene }) {
   if (count < 1) return "empty";
@@ -72,11 +88,4 @@ export function placementSpot(point, { w = 1, h = 1 }, grid, rect, taken = []) {
   if (x < rect.x || y < rect.y || x + W > rect.x + rect.width || y + H > rect.y + rect.height) return null;
   const hit = taken.some((t) => x < t.x + t.w && x + W > t.x && y < t.y + t.h && y + H > t.y);
   return hit ? null : { x, y };
-}
-
-/** dnd5e CR as shown: 0.125 → "1/8". */
-export function crText(cr) {
-  if (typeof cr !== "number" || !Number.isFinite(cr)) return "";
-  if (cr > 0 && cr < 1) return `1/${Math.round(1 / cr)}`;
-  return String(cr);
 }

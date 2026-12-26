@@ -1,5 +1,6 @@
 import { rollText, flatText } from "./roll-plan.mjs";
 import { actionChances } from "./groups.mjs";
+import { spanOf } from "./flows.mjs";
 
 /**
  * Rolling a dice group (board 119 A). Pure: builds Foundry roll text and reads results; the service rolls.
@@ -7,19 +8,19 @@ import { actionChances } from "./groups.mjs";
  * item still stores is ignored.
  */
 
-/** Foundry modifiers of one dice row: "cs>=5" when the group counts hits, or "" for none. */
-export function dieMods(entry, hitOn = null) {
-  return Number.isInteger(hitOn) ? `cs>=${hitOn}` : "";
+/** Foundry modifiers of one dice row: "cs>=5" when the group counts hits, "kh3" when only the best 3 count, or "". */
+export function dieMods(entry, hitOn = null, keepN = null) {
+  return Number.isInteger(hitOn) ? `cs>=${hitOn}` : Number.isInteger(keepN) ? `kh${keepN}` : "";
 }
 
 /**
  * One row's roll text with its behaviours put right after its dice ("2d6ro<=1x[Fire]+3"). A group of one row rolls it
  * unlabelled, like a single roll always did ("2d6+1"; a formula's steps ride along as its label).
  */
-export function rowText(entry, r, hitOn = null, labelled = true) {
+export function rowText(entry, r, hitOn = null, labelled = true, keepN = null) {
   const base = labelled ? rollText(entry, r) : bareText(entry, r);
   if (base === null || (entry.kind ?? "dice") !== "dice") return base;
-  const mods = dieMods(entry, hitOn);
+  const mods = dieMods(entry, hitOn, keepN !== null && keepN < (r.count ?? 0) ? keepN : null);
   return mods ? base.replace(/(\d*d\d+)/, `$1${mods}`) : base;
 }
 
@@ -30,9 +31,10 @@ function bareText(entry, r) {
 }
 
 /** The lowest and highest the dice alone can show (no modifiers), and the modifiers. → { rawMin, rawMax, flat } */
-export function rowSpan(entry, r) {
+export function rowSpan(entry, r, keepN = Infinity) {
   if ((entry.kind ?? "dice") !== "dice") return { rawMin: r.min ?? 0, rawMax: r.max ?? 0, flat: 0 };
-  return { rawMin: r.count ?? 0, rawMax: (r.count ?? 0) * (r.faces ?? 0), flat: r.flat ?? 0 };
+  const n = Math.min(r.count ?? 0, keepN);
+  return { rawMin: n, rawMax: n * (r.faces ?? 0), flat: r.flat ?? 0 };
 }
 
 const term = (v, label) => (v ? `${v < 0 ? " - " : " + "}${Math.abs(v)}${label ? `[${label}]` : ""}` : "");
@@ -47,9 +49,8 @@ const wrap = (t, mode) => (mode === "advantage" ? `{${t},${t}}kh` : mode === "di
 export function groupRolls(group, rows, { post = { value: 0, label: "" }, extra = "" } = {}) {
   const pv = Math.floor(Number(post?.value) || 0);
   const add = term(pv, post?.label) + (extra ? ` + ${extra}` : "");
-  const spans = rows.map((x) => rowSpan(x.e, x.r));
-  const exMax = extra ? Number(extra.split("d")[0]) * Number(extra.split("d")[1]) : 0;
-  const exMin = extra ? Number(extra.split("d")[0]) : 0;
+  const spans = rows.map((x) => rowSpan(x.e, x.r, group.combine === "keep" ? group.keepN ?? 1 : Infinity));
+  const { min: exMin, max: exMax } = spanOf(extra);
   const mode = group.rollMode ?? "normal";
   if (group.combine === "each" && rows.length > 1) {
     return rows.map((x, i) => ({ formula: wrap(`${x.text}${add}`, mode), label: x.label, rawMin: spans[i].rawMin + exMin, rawMax: spans[i].rawMax + exMax, flat: spans[i].flat + pv }));
@@ -76,14 +77,23 @@ export function outcomeOf(total, against, counterTotal = null) {
   return total > counterTotal;
 }
 
+/** How far over (or under, negative) what it was rolled against the total is; null without a test. */
+export function marginOf(total, against, counterTotal = null) {
+  if (against?.kind === "number") return total - (against.value ?? 0);
+  return against?.kind === "target" && Number.isFinite(counterTotal) ? total - counterTotal : null;
+}
+
 /**
- * Does a trigger fire? o: { total, raw, rawMin, rawMax, flat, won }. basis "raw": the dice alone (modifiers ignored),
+ * Does a trigger fire? o: { total, raw, rawMin, rawMax, flat, won, margin, match }. basis "raw": the dice alone (modifiers ignored),
  * "total": with modifiers. Max / min compare with the highest / lowest that basis can show (an exploding die above
  * max still counts as max).
  */
 export function fires(t, o) {
   if (t.on === "wins") return o.won === true;
   if (t.on === "loses") return o.won === false;
+  if (t.on === "beats") return o.won === true && (o.margin ?? 0) >= t.from;
+  if (t.on === "fails") return o.won === false && -(o.margin ?? 0) >= t.from;
+  if (t.on === "match") return (o.match ?? 0) >= t.from;
   const total = t.basis === "total";
   const v = total ? o.total : o.raw;
   if (t.on === "max") return v >= (total ? o.rawMax + o.flat : o.rawMax);

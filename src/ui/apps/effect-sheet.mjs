@@ -2,6 +2,8 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { effectOf } from "../../core/effects/template.mjs";
+import { effectWords } from "../base/effect-words.mjs";
+import { installEffectTip } from "../tokens/effect-tip.mjs";
 import { buildEffectSheetView, effectUsedBy, mayOpen } from "./effect-sheet-context.mjs";
 
 export const EFFECT_SHEET_TEMPLATE = `${TEMPLATE_ROOT}/effects/sheet.hbs`;
@@ -22,7 +24,7 @@ export function createEffectSheets({ api }, BuxaAppMixin, { env, effects, allowe
   const isGM = () => env.game.user.isGM === true;
   const attribute = (key) => { const a = env.CONFIG.DND5E?.abilities?.[key]; return a ? L(a.label ?? key) : key; };
   const viewOptions = (canEdit) => ({
-    isGM: isGM(), canEdit, localize: L, format: F, resource: resourceLabel, attribute,
+    ...effectWords(env), isGM: isGM(), canEdit, localize: L, format: F, resource: resourceLabel, attribute,
     field: (f) => L(`BUXA.Fx.Field.${f}`), userName: (id) => env.game.users.get(id)?.name ?? ""
   });
   const rulesOf = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item);
@@ -39,15 +41,17 @@ export function createEffectSheets({ api }, BuxaAppMixin, { env, effects, allowe
     return buildEffectSheetView({ name: item.name, img: item.img, rarity: rules.rarity, description: rules.description?.text ?? "", effect, active: null, usedBy }, viewOptions(isGM()));
   }
 
-  function viewForInstance(actor, id) {
+  function viewForInstance(actor, id, turns = null) {
     const c = find(actor, id);
     if (!c) return null;
-    const i = c.instance;
+    const i = turns === null ? c.instance : { ...c.instance, remaining: Math.max(1, turns) };
     return buildEffectSheetView({
       name: i.name, img: i.img, rarity: i.rarity, description: i.description, effect: i.effect,
       active: { id, instance: i, actorName: actor.name, canRemove: allowed(actor, i) }, usedBy: null
     }, viewOptions(isGM() && templateOf(i.template) !== null));
   }
+
+  installEffectTip({ env, template: EFFECT_SHEET_TEMPLATE, viewOf: viewForInstance });
 
   const open = new Map();
   const keyOf = (actor, id) => `${actor.uuid}:${id}`;

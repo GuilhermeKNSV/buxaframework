@@ -71,9 +71,6 @@ export function groupOf(econ, id) {
   return { list, values };
 }
 
-/** Kept for board 98 callers: the worth of each currency of a list (smallest first). */
-export const coinValues = (econ) => econ.currencies.reduce((acc, c, i) => [...acc, i === 0 ? 1 : acc[i - 1] * Math.max(2, c.per)], []);
-
 export function readWallet(flag) {
   const out = {};
   const b = isPlainObject(flag) && flag.schemaVersion === WALLET_VERSION && isPlainObject(flag.balances) ? flag.balances : {};

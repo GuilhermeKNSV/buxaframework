@@ -1,5 +1,22 @@
 {{!-- The Skills panel beside the inventory (board 57 A). Partial "bxf-skills-panel": context `sk`. --}}
 {{!-- Owner 2026-12-12: always open, no arrow. --}}
+{{#*inline "bxf-sk-card"}}
+          <div class="bxf-sk__slotwrap{{#if branch}} is-branch{{/if}}" data-sk-slot data-sk-at="{{at}}">
+            <div class="bxf-sk__slot{{#if round}} is-round{{/if}}" style="--r: {{color}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}"{{#unless branch}}{{#unless round}} data-sk-use{{/unless}}{{/unless}} draggable="true" role="button" tabindex="0" aria-label="{{name}}">
+              <img src="{{img}}" alt="" draggable="false">
+              {{#if branch}}<span class="bxf-sk__n">{{count}}</span>{{/if}}
+            </div>
+            {{#if branch}}
+            <button type="button" class="bxf-sk__side{{#if open}} is-open{{/if}}" data-sk-branch="{{id}}" aria-expanded="{{open}}" aria-label="{{localize "BUXA.SkillPanel.Moves"}}"><svg viewBox="0 0 8 16" aria-hidden="true"><path d="M2 3l4 5-4 5"/></svg></button>
+            <div class="bxf-sk__strip{{#if open}} is-open{{/if}}" style="--r: {{color}}; --n: {{count}}">
+              <div class="bxf-sk__stripin">
+                <span class="bxf-sk__stripname">{{name}}</span>
+                {{#each moves}}<div class="bxf-sk__slot is-move" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" data-sk-move data-sk-use draggable="true" role="button" tabindex="0" aria-label="{{name}}"><bxf-material mode="tile" r="{{color}}"></bxf-material><img src="{{img}}" alt="" draggable="false"></div>{{/each}}
+              </div>
+            </div>
+            {{/if}}
+          </div>
+{{/inline}}
 <div class="bxf-skwrap is-open" data-sk-wrap>
   <div class="bxf-sk__clip">
     <section class="bxf-sk" aria-label="{{localize "BUXA.SkillPanel.Open"}}">
@@ -10,21 +27,7 @@
         <header class="bxf-sk__head"><span>{{localize "BUXA.SkillPanel.Equipped"}}</span><b>{{sk.equippedCap}}</b></header>
         <div class="bxf-sk__slots">
           {{#each sk.equipped}}
-          <div class="bxf-sk__slotwrap{{#if branch}} is-branch{{/if}}" data-sk-slot data-sk-at="{{@index}}">
-            <div class="bxf-sk__slot" style="--r: {{color}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}"{{#unless branch}} data-sk-use{{/unless}} draggable="true" role="button" tabindex="0" aria-label="{{name}}">
-              <img src="{{img}}" alt="" draggable="false">
-              {{#if branch}}<span class="bxf-sk__n">{{count}}</span>{{/if}}
-            </div>
-            {{#if branch}}
-            <button type="button" class="bxf-sk__side{{#if open}} is-open{{/if}}" data-sk-branch="{{id}}" aria-expanded="{{open}}" aria-label="{{localize "BUXA.SkillPanel.Moves"}}"><svg viewBox="0 0 8 16" aria-hidden="true"><path d="M2 3l4 5-4 5"/></svg></button>
-            <div class="bxf-sk__strip{{#if open}} is-open{{/if}}" style="--r: {{color}}; --n: {{count}}">
-              <div class="bxf-sk__stripin">
-                <span class="bxf-sk__stripname">{{name}}</span>
-                {{#each moves}}<div class="bxf-sk__slot is-move" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" data-sk-move data-sk-use draggable="true" role="button" tabindex="0" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"></div>{{/each}}
-              </div>
-            </div>
-            {{/if}}
-          </div>
+          {{> bxf-sk-card at=@index}}
           {{/each}}
           {{#each sk.equippedFree}}<div class="bxf-sk__slot is-free" data-sk-at="{{at}}" aria-hidden="true"></div>{{/each}}
         </div>
@@ -38,11 +41,20 @@
         </div>
       </div>
 
+      {{#if sk.ready.length}}
+      <div class="bxf-sk__sec">
+        <header class="bxf-sk__head"><span>{{localize "BUXA.SkillPanel.Ready"}}</span><b>{{sk.ready.length}}</b></header>
+        <div class="bxf-sk__slots">
+          {{#each sk.ready}}{{> bxf-sk-card at=@index}}{{/each}}
+        </div>
+      </div>
+      {{/if}}
+
       <div class="bxf-sk__sec is-list" data-sk-zone="none">
         <header class="bxf-sk__head"><span>{{localize "BUXA.SkillPanel.Unequipped"}}</span><b>{{sk.unequippedCount}}</b></header>
         <div class="bxf-sk__list">
           {{#each sk.unequipped}}
-          <div class="bxf-sk__row" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" draggable="true" role="button" tabindex="0">
+          <div class="bxf-sk__row" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}"{{#if form}} data-sk-use{{/if}} draggable="true" role="button" tabindex="0">
             <img src="{{img}}" alt="" draggable="false"><b>{{name}}</b><small>{{kindText}}{{#if branch}} · {{count}}{{/if}}</small>
           </div>
           {{else}}<p class="bxf-sk__none">{{localize "BUXA.SkillPanel.None"}}</p>{{/each}}

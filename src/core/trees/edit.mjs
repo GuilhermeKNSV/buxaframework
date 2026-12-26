@@ -1,5 +1,5 @@
 import { TREE_LIMITS, readLinkLook, defaultCur } from "./tree.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { baseRarity, cleanRarity, rarityRank } from "../rarity.mjs";
 
 /**
  * Tree editor operations (board 59, phase 3). Pure: each takes a tree draft and returns a new one (the editor keeps
@@ -195,6 +195,27 @@ export function addRankCopy(tree, id) {
 export const removeRank = (tree, id, r) => { const n = tree.nodes[id]; return n?.ranks[r] && n.ranks.length > 1 ? patchNode(tree, id, { ranks: n.ranks.filter((_, i) => i !== r) }) : tree; };
 /** The same rewards on every rank (e.g. "+1% HP" for each of 5 ranks). */
 export const copyRewardsToAll = (tree, id, r) => { const n = tree.nodes[id]; return n?.ranks[r] ? patchNode(tree, id, { ranks: n.ranks.map((x) => ({ ...x, rewards: structuredClone(n.ranks[r].rewards) })) }) : tree; };
+/**
+ * "Each rank after" (board 134): ranks 2 and up made again from rank 1. Each costs `cost` more than the one before and
+ * gives only what the node's `grow` says (the ranks of a node add up): the skill or item of rank 1 is not given twice.
+ */
+export function grown(tree, id, count = null) {
+  const n = tree.nodes[id];
+  if (!n) return tree;
+  const total = Math.max(1, Math.min(TREE_LIMITS.ranks, count ?? n.ranks.length));
+  if (!n.grow) return total === n.ranks.length ? tree : setRanks(tree, id, total);
+  const first = n.ranks[0];
+  const rewards = first.rewards.flatMap((w, i) => {
+    const by = n.grow.by[i];
+    return !by ? [] : w.kind === "stat" ? [{ ...w, value: by }] : w.kind === "money" && by > 0 ? [{ ...w, amount: Math.round(by) }] : [];
+  });
+  const ranks = [first, ...Array.from({ length: total - 1 }, (_, k) => ({ ...first, cost: Math.max(0, Math.min(TREE_LIMITS.cost, first.cost + (k + 1) * n.grow.cost)), rewards: structuredClone(rewards) }))];
+  return patchNode(tree, id, { ranks });
+}
+/** What "each rank after" starts as: the same amounts and the same cost as rank 1. */
+export const growOf = (node) => ({ cost: 0, by: Object.fromEntries(node.ranks[0].rewards.flatMap((w, i) => (w.kind === "stat" ? [[i, w.value || 1]] : w.kind === "money" ? [[i, w.amount]] : []))) });
+/** A reward of rank 1 taken out moves the later ones up: their growth moves with them. */
+export const dropGrow = (grow, i) => (grow ? { ...grow, by: Object.fromEntries(Object.entries(grow.by).filter(([k]) => Number(k) !== i).map(([k, v]) => [Number(k) > i ? Number(k) - 1 : k, v])) } : undefined);
 export function addNeed(tree, id, need) {
   const n = tree.nodes[id];
   if (!n || n.needs.length >= TREE_LIMITS.needs) return tree;
@@ -212,8 +233,8 @@ export const rewardKindOf = (itemKind) => (["magic", "passive", "branch", "form"
  * rank for 1 point that gives the thing. thing = { uuid, name, img, rarity, kind }
  */
 export function nodeFromThing(id, x, y, thing) {
-  const rarity = RARITIES.includes(thing.rarity) ? thing.rarity : "common";
-  const big = RARITIES.indexOf(rarity) >= RARITIES.indexOf("legendary") && rarity !== "special";
+  const rarity = cleanRarity(thing.rarity, "common");
+  const big = rarityRank(rarity) >= rarityRank("legendary") && baseRarity(rarity) !== "special";
   const node = newNode(id, x, y, { size: big ? "lg" : "sm", img: thing.img ?? "", label: String(thing.name ?? "").slice(0, TREE_LIMITS.name), rarity });
   return { ...node, ranks: [{ cost: 1, rewards: [{ kind: rewardKindOf(thing.kind), uuid: thing.uuid }] }] };
 }

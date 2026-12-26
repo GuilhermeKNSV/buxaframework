@@ -1,0 +1,35 @@
+{{!-- One line of an effect's life: what it does in words; clicking opens its controls right here. Context: a line of lifeView. --}}
+<div class="bxf-fx__li{{#if open}} is-open{{/if}}{{#if off}} is-off{{/if}}{{#if err}} is-bad{{/if}}" data-line="{{id}}">
+  <div class="bxf-fx__row">
+    {{#if flat}}<span class="bxf-fx__saysit"><span>{{#each say}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span></span>
+    {{else}}<button type="button" class="bxf-fx__saysit" data-fx="open" data-id="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}"><span>{{#each say}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span><i class="fa-solid {{#if open}}fa-chevron-up{{else}}fa-pen{{/if}}" inert></i></button>{{/if}}
+    {{#if off}}<button type="button" class="bxf-fx__toggle" data-fx="wake" data-id="{{id}}">{{localize "BUXA.Fx.Life.TurnOn"}}</button>{{/if}}
+    <button type="button" class="bxf-fx__x" data-fx="drop" data-id="{{id}}" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+  </div>
+  {{#if open}}<div class="bxf-fx__ctl">
+    {{#if isPay}}{{#with p}}
+      {{#if ../turns}}<div class="bxf-seg bxf-seg--sm">{{#each ../turns}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-fx="move" data-id="{{../../id}}" data-to="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
+      {{#if cleanse}}<label class="bxf-fx__f"><span>{{localize "BUXA.Fx.X.Tag"}}</span><input type="text" data-path="{{base}}.tag" value="{{tag}}" maxlength="24" placeholder="{{localize "BUXA.Fx.X.TagPlaceholder"}}"></label>
+      {{else if roll}}<label class="bxf-fx__f"><span>{{localize "BUXA.Fx.Formula"}}</span><input type="text" data-path="{{base}}.formula" value="{{formula}}" maxlength="40" class="bxf-fx__dice"></label>
+      {{else}}
+      <div class="bxf-seg bxf-seg--sm">{{#each ops}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+      <input type="text" data-path="{{base}}.amount.value" data-type="{{#if dice}}text{{else}}number{{/if}}" value="{{value}}" class="bxf-fx__dice" aria-label="{{localize "BUXA.Fx.Amount"}}">
+      <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+      <select data-path="{{base}}.resource" aria-label="{{localize "BUXA.Fx.Resource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if dtypes}}<select data-path="{{base}}.dtype" aria-label="{{localize "BUXA.Fx.X.Dtype"}}">{{#each dtypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+      {{/if}}
+      {{#if scale}}<label class="bxf-fx__f"><span>{{localize "BUXA.Fx.PerStack"}}</span><select data-path="{{base}}.scale">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{#if scale.percent}}<label class="bxf-fx__f"><input type="text" class="bxf-num" data-path="{{base}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span>%</span></label>{{/if}}{{/if}}
+      <label class="bxf-fx__f"><span>{{localize "BUXA.Fx.Label"}}</span><input type="text" data-path="{{base}}.label" value="{{label}}" maxlength="40"></label>
+    {{/with}}{{/if}}
+    {{#if isMod}}{{#with m}}
+      <select data-mod-target="{{i}}" class="bxf-fx__what" aria-label="{{localize "BUXA.Fx.Changes"}}">{{#each targets}}<optgroup label="{{label}}">{{#each opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}</select>
+      {{#unless noAmount}}<input type="text" class="bxf-num" data-path="effect.modifiers.{{i}}.value" data-type="number" value="{{value}}" aria-label="{{localize "BUXA.Fx.Amount"}}">
+      {{#if flatOnly}}{{#if pctStat}}<span class="bxf-fx__note">%</span>{{/if}}{{else}}<div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}{{/unless}}
+      {{#if scale}}<label class="bxf-fx__f"><span>{{localize "BUXA.Fx.PerStack"}}</span><select data-path="effect.modifiers.{{i}}.scale">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{#if scale.percent}}<label class="bxf-fx__f"><input type="text" class="bxf-num" data-path="effect.modifiers.{{i}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span>%</span></label>{{/if}}{{/if}}
+    {{/with}}{{/if}}
+    {{#if isRule}}{{> bxf-fx-rule r}}{{/if}}
+    {{#if isPlus}}<div class="bxf-plus__fields">{{#each fields}}{{> bxf-plus-field}}{{/each}}</div>{{/if}}
+    {{#if isOne}}{{> bxf-fx-one}}{{/if}}
+    {{#if err}}<p class="bxf-field-error">{{err}}</p>{{/if}}
+  </div>{{/if}}
+</div>

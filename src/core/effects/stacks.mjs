@@ -101,12 +101,6 @@ export function addStacks(cur, next, count) {
   return { action: "update", instance, capped: over > 0, added };
 }
 
-/** One turn of a stack with its own timer per stack: every timer counts down, the ones at zero fall off. */
-export function tickEach(instance) {
-  const timers = (instance.timers ?? []).map((n) => n - 1).filter((n) => n > 0);
-  return { timers, stacks: timers.length, remaining: timers.length ? Math.max(...timers) : 0, lost: (instance.timers?.length ?? 0) - timers.length };
-}
-
 /**
  * A dice formula scaled by stacks. "2d6+1" with 3 stacks: dice → 6d6+1 · die → 2d18+1 · otherwise unchanged.
  * → the formula (string)

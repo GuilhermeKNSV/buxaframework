@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0-m6 (2026-12-26)
+The highlights since 2.0.0-m5u.
+- **Dice:** dice groups with follow-ups and triggers, a free formula for what the dice add, charges that work with the rolls, dice that steal, restore and grow.
+- **Items, skills, forms, DNA and effects:** 35 optional special rules (set bonuses, durability, sockets, curses, mastery, combos, channeling and more), and when each thing can be used: cooldowns, in or out of combat, health limits.
+- **Skill trees:** one GM window, a window for players with undo and search, six shapes to start from, group limits, points from quests.
+- **Combat:** reworked combat tab, an initiative call above the hotbar, effects that flash over their unit before the damage lands, songs on a creature's turn.
+- **Sidebar:** Items and Actors in one panel, folders as windows, and new Journal and Playlists tabs.
+- **GM drawer:** Items, Zones, Buttons, Party and World pages; shops, storage and boards made from map buttons.
+- **Summons:** their own token on a square you pick, or a picture on the summoner's token.
+- **Rarities and tokens:** 22 animated rarities next to the 12 plain ones, 24 token borders, pop-out tokens with pen and eraser.
+- **Hotbar:** one right-click menu with each attack and its advantage, disadvantage and extra dice.
+- **Fixed:** requests made twice at once (loot, shop), items seen through walls, wrong character level on cards, dead creatures taking turns, a combat tab freeze.
+- **New, separate download:** Buxa AI Bridge 0.3.1.
+
 ## 2.0.0 (unreleased) — milestones so far
 - M1 foundation (settings registry, write gateway, authority socket, transactions, lifecycle, component kit).
 - M2 / M2d items: rules, 12 rarities, item sheet and configuration, charges, recharge, discovery.

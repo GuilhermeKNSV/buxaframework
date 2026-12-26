@@ -1,0 +1,65 @@
+/* The player strip: the players' characters over the Party button (owner 2026-12-24). Under the GM drawer (70, 71). */
+@layer bxf.features {
+  .bxf.bxf-ps {
+    position: fixed; z-index: 59; display: flex; flex-direction: column; width: 216px; overflow: hidden; pointer-events: auto;
+    border: 1px solid color-mix(in srgb, var(--bxf-accent) 55%, transparent); background: linear-gradient(180deg, var(--bxf-surface-1), var(--bxf-surface-0));
+    box-shadow: 0 6px 12px -6px black; color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); user-select: none;
+  }
+  .bxf.bxf-ps[hidden], .bxf.bxf-ps.is-lost { display: none; }
+  .bxf-ps .bxf-ps__head { position: relative; flex: none; display: flex; align-items: stretch; height: 26px; margin: 0; padding: 0; border: 0; background: none; }
+  .bxf-ps .bxf-ps__head button {
+    width: auto; height: 26px; min-height: 0; margin: 0; padding: 0 9px; border: 0; border-radius: 0; background: none; box-shadow: none;
+    color: var(--bxf-text-strong); font: 600 12px/26px var(--bxf-font-sans); cursor: pointer;
+  }
+  .bxf-ps .bxf-ps__head button.bxf-ps__fold { flex: 1; display: flex; align-items: center; justify-content: space-between; }
+  .bxf-ps .bxf-ps__fold i { color: var(--bxf-accent); font-size: 11px; transition: transform 160ms var(--bxf-ease); }
+  .bxf-ps.is-folded .bxf-ps__fold i { transform: rotate(180deg); }
+  .bxf-ps .bxf-ps__head button.bxf-ps__back { order: -1; color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf-ps .bxf-ps__head button.bxf-ps__back[hidden] { display: none; }
+  .bxf-ps .bxf-ps__head button.bxf-ps__small { position: absolute; top: 0; right: 27px; width: 26px; padding: 0; color: var(--bxf-ink-muted); font-size: 11px; }
+  .bxf-ps .bxf-ps__head button.bxf-ps__small[hidden] { display: none; }
+  .bxf-ps .bxf-ps__head button:hover { background: var(--bxf-surface-2); color: var(--bxf-text-strong); }
+  .bxf-ps .bxf-ps__head button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+  .bxf-ps button:focus-visible, .bxf-ps .bxf-ps__row:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: -2px; }
+
+  .bxf-ps .bxf-ps__rows { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none; overflow: hidden auto; scrollbar-width: thin; border-top: 1px solid var(--bxf-line); }
+  .bxf-ps.is-folded .bxf-ps__rows { display: none; }
+  .bxf-ps .bxf-ps__row { position: relative; display: flex; gap: 8px; margin: 0; padding: 6px 8px 7px; cursor: pointer; transition: background-color 120ms ease; }
+  .bxf-ps .bxf-ps__row + .bxf-ps__row { border-top: 1px solid var(--bxf-line); }
+  .bxf-ps .bxf-ps__row:hover { background: var(--bxf-surface-2); }
+  .bxf-ps .bxf-ps__row:active { background: var(--bxf-surface-3); }
+  .bxf-ps .bxf-ps__row > img { flex: none; width: 40px; height: 40px; border: 1px solid var(--bxf-line-strong); object-fit: cover; object-position: center top; background: var(--bxf-surface-0); }
+  .bxf-ps .bxf-ps__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .bxf-ps .bxf-ps__name { display: flex; align-items: baseline; gap: 6px; min-width: 0; line-height: 15px; }
+  .bxf-ps .bxf-ps__name b { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf-ps .bxf-ps__name small { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--bxf-ink-muted); font-size: 11px; text-align: right; }
+
+  .bxf-ps .bxf-ps__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 14px; padding: 0 5px; overflow: hidden; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); font: 600 10.5px/14px var(--bxf-font-sans); font-variant-numeric: tabular-nums; }
+  .bxf-ps .bxf-ps__bar.is-hp { height: 17px; font-size: 12px; line-height: 17px; }
+  .bxf-ps .bxf-ps__bar u { position: absolute; inset: 1px; background: linear-gradient(180deg, color-mix(in srgb, var(--b) 72%, black), color-mix(in srgb, var(--b) 50%, black)); transform-origin: left; transition: transform 260ms var(--bxf-ease); }
+  .bxf-ps .bxf-ps__bar span, .bxf-ps .bxf-ps__bar i { position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--bxf-text-strong); font-style: normal; text-shadow: 0 1px 2px black; }
+  .bxf-ps .bxf-ps__bar i { flex: none; }
+
+  /* Small: a narrow column, the picture and its bars one over the other. The names stay for screen readers. */
+  .bxf.bxf-ps.is-small { width: max-content; min-width: 112px; max-width: 216px; }
+  .bxf-ps.is-small .bxf-ps__row { align-items: center; gap: 6px; padding: 5px 6px; }
+  .bxf-ps.is-small .bxf-ps__row > img { width: 34px; height: 34px; }
+  .bxf-ps.is-small .bxf-ps__body { gap: 2px; }
+  .bxf-ps.is-small .bxf-ps__bar, .bxf-ps.is-small .bxf-ps__bar.is-hp { justify-content: center; min-width: max-content; height: 14px; font-size: 10.5px; line-height: 14px; word-spacing: -1.5px; }
+  .bxf-ps.is-small .bxf-ps__name, .bxf-ps.is-small .bxf-ps__bar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .bxf-ps .bxf-ps__row.is-turn { background: linear-gradient(90deg, color-mix(in srgb, var(--bxf-accent) 20%, transparent), transparent); }
+  .bxf-ps .bxf-ps__row.is-turn::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--bxf-accent); }
+  .bxf-ps .bxf-ps__row.is-turn > img, .bxf-ps .bxf-ps__row.is-picked > img { border-color: var(--bxf-accent); }
+  .bxf-ps .bxf-ps__row.is-down > img { border-color: var(--bxf-invalid); }
+  .bxf-ps .bxf-ps__row.is-down .bxf-ps__name b { color: var(--bxf-invalid); }
+  /* Not on this scene: grey, and dragged onto the map. */
+  .bxf-ps .bxf-ps__row.is-away { cursor: default; }
+  .bxf-ps .bxf-ps__row.is-away[draggable="true"] { cursor: grab; }
+  .bxf-ps .bxf-ps__row.is-away > img { filter: grayscale(1) brightness(0.7); }
+  .bxf-ps .bxf-ps__row.is-away .bxf-ps__bar u { filter: grayscale(1); }
+  /* Small: the colour is all that tells the bars apart. */
+  .bxf-ps.is-small .bxf-ps__row.is-away .bxf-ps__bar u { filter: brightness(0.8); }
+  .bxf-ps .bxf-ps__row.is-away .bxf-ps__name b { color: var(--bxf-ink-muted); }
+  @media (prefers-reduced-motion: reduce) { .bxf-ps .bxf-ps__bar u, .bxf-ps .bxf-ps__fold i { transition: none; } }
+}

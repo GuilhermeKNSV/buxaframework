@@ -1,31 +1,37 @@
-<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}{{#if evoTab}} has-ctabs{{/if}}{{#if evoTab.on}} is-evo-page{{/if}}" style="--c: {{rarityColor}}; --n0: {{nameColor}}">
+<article class="bxf-card bxf-card--{{view.rarity}}{{#if solid}} is-solid{{/if}} {{tintClass}}{{#if evoTab}} has-ctabs{{/if}}{{#if evoTab.on}} is-evo-page{{/if}}" style="--c: {{rarityColor}}; --n0: {{nameColor}}">
+  {{#if solid}}
   <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
   <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
-  {{#if fx.mythical}}
+  {{#if solid.mythical}}
   <svg class="bxf-fx bxf-fx--stars" viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="130" x2="96" y2="96"></line><line x1="96" y1="96" x2="150" y2="122"></line><line x1="150" y1="122" x2="204" y2="84"></line><line x1="250" y1="330" x2="300" y2="300"></line><line x1="300" y1="300" x2="326" y2="352"></line><line x1="60" y1="470" x2="110" y2="440"></line><circle cx="40" cy="130" r="1.4"></circle><circle cx="96" cy="96" r="1.8"></circle><circle cx="150" cy="122" r="1.2"></circle><circle cx="204" cy="84" r="1.6"></circle><circle cx="250" cy="330" r="1.3"></circle><circle cx="300" cy="300" r="1.8"></circle><circle cx="326" cy="352" r="1.2"></circle><circle cx="60" cy="470" r="1.5"></circle><circle cx="110" cy="440" r="1.2"></circle><circle cx="230" cy="200" r="1"></circle><circle cx="30" cy="300" r="1"></circle></svg>
   {{/if}}
-  {{#if fx.special}}
+  {{#if solid.special}}
   <svg class="bxf-fx bxf-fx--flow" aria-hidden="true"><rect class="bxf-flow-base" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)"></rect><rect class="bxf-flow-base" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)"></rect><rect class="bxf-flow-a" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)" pathLength="100"></rect><rect class="bxf-flow-b" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)" pathLength="100"></rect></svg>
   {{/if}}
-  {{#if fx.masterwork}}
+  {{#if solid.masterwork}}
   <div class="bxf-fx bxf-fx--ember" style="left:12%"></div><div class="bxf-fx bxf-fx--ember" style="left:31%;animation-delay:1.7s"></div><div class="bxf-fx bxf-fx--ember" style="left:54%;animation-delay:.8s"></div><div class="bxf-fx bxf-fx--ember" style="left:72%;animation-delay:2.6s"></div><div class="bxf-fx bxf-fx--ember" style="left:88%;animation-delay:3.9s"></div>
   <div class="bxf-fx bxf-fx--rivet" style="left:6px;top:6px"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;top:6px"></div><div class="bxf-fx bxf-fx--rivet" style="left:6px;bottom:6px"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;bottom:6px"></div><div class="bxf-fx bxf-fx--rivet" style="left:6px;top:50%"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;top:50%"></div>
   {{/if}}
-  {{#if fx.relic}}
+  {{#if solid.relic}}
   <div class="bxf-fx bxf-fx--diamond" style="left:-5px;top:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="right:-5px;top:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="left:-5px;bottom:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="right:-5px;bottom:-5px"></div>
   {{/if}}
   <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
   <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+  {{else}}
+  <bxf-material r="{{view.rarity}}" tint="{{tint}}" key="{{img}}" charges="{{chargesLeft}}"></bxf-material>
+  {{/if}}
 
   <div class="bxf-card__body">
     <header class="bxf-card__head">
       <h2 class="bxf-card__name" data-pe="name">{{name}}</h2>
       <div class="bxf-card__kind" data-pe="typeLabel">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}{{#each dnaFields}} <span class="bxf-card__field">{{this}}</span>{{/each}}</div>
       {{#if headFacts.length}}<div class="bxf-card__facts">{{#each headFacts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+      {{#if tags.length}}<div class="bxf-card__tags">{{#each tags}}<span style="--t: {{color}}">{{name}}</span>{{/each}}</div>{{/if}}
       {{#if granted}}<div class="bxf-card__granted"><i class="fa-solid fa-diagram-project" inert></i> {{granted}}</div>{{/if}}
       <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}">{{#if stack.count}}<span class="bxf-card__count">{{stack.count}}</span>{{/if}}</div>
     </header>
     <div class="bxf-rule"></div>
+    {{#if use.length}}<div class="bxf-card__use">{{#each use}}<span{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</span>{{/each}}</div>{{/if}}
 
     {{!-- Board 118 A: each part is a block the item can reorder (CSS order) or unbox; the line above a part follows the order. --}}
     {{#if (or peEdit rolls.length groups.length decorations.beforeDice.length decorations.afterDice.length)}}
@@ -33,30 +39,31 @@
     {{#if blk.dice.rule}}<div class="bxf-rule"></div>{{/if}}
     {{#if peEdit}}<i class="bxf-pe-at" data-pe-place="beforeDice" aria-hidden="true"></i>{{/if}}{{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}" data-pe="deco" data-pe-id="{{id}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{!-- Board 80: the dice big (a +STR chip with no owner), the damage type written under it in its colour. --}}
-    {{#each rolls}}
+    {{#if rolls.length}}<div class="bxf-rolls">{{/if}}{{#each rolls}}
     <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}" style="{{style}}" data-pe-page="fn-dice">
       <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
       {{#if steps}}<span class="bxf-roll__steps">{{steps}}</span>{{/if}}
       <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
     </div>
-    {{/each}}
+    {{/each}}{{#if rolls.length}}</div>{{/if}}
     {{!-- Board 119 A: a small card per dice group; follow-ups indented with a gold edge; a starter is clicked to use it. --}}
     {{#if groups.length}}
     <section class="bxf-grps">
       {{#each groups}}
       <div class="bxf-grps__one{{#if follow}} is-follow{{/if}}{{#if solo}} is-solo{{/if}}{{#if pick}} is-pick{{/if}}" style="--depth: {{depth}}" data-pe-page="fn-dice"{{#if pick}} data-action="bxfUseRoll" data-roll="{{pick}}"{{/if}}>
-        {{#unless solo}}<div class="bxf-grps__head">{{#if follow}}<span class="bxf-grps__arrow" aria-hidden="true">↳</span>{{/if}}<b class="bxf-grps__name">{{name}}</b>{{#if cost}}<span class="bxf-grps__cost">{{cost}}</span>{{/if}}</div>{{/unless}}
-        {{#each rolls}}
+        {{#unless solo}}<div class="bxf-grps__head">{{#if follow}}<span class="bxf-grps__arrow" aria-hidden="true">↳</span>{{/if}}<b class="bxf-grps__name">{{name}}</b>{{#if cond}}<span class="bxf-grps__cond">{{cond}}</span>{{/if}}{{#if cost}}<span class="bxf-grps__cost">{{cost}}</span>{{/if}}</div>{{/unless}}
+        {{#if rolls.length}}<div class="bxf-rolls">{{/if}}{{#each rolls}}
         <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}" style="{{style}}" data-pe-page="fn-dice">
       <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
       {{#if steps}}<span class="bxf-roll__steps">{{steps}}</span>{{/if}}
       <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
     </div>
-        {{/each}}
+        {{/each}}{{#if rolls.length}}</div>{{/if}}
         {{#if post}}<div class="bxf-grps__post">{{post}}</div>{{/if}}
         {{#if vs}}<div class="bxf-grps__vs">{{vs}}</div>{{/if}}
-        {{#if (or triggers.length upTo perTurn)}}<div class="bxf-grps__trg">{{#each triggers}}<span>{{this}}</span>{{/each}}{{#if upTo}}<span>{{upTo}}</span>{{/if}}{{#if perTurn}}<span>{{perTurn}}</span>{{/if}}</div>{{/if}}
-        {{#if fx.length}}<div class="bxf-itemfx is-group">{{#each fx}}<div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}"><span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span><span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em> · {{who}}</span>{{#each also}}<span class="bxf-itemfx__also">{{this}}</span>{{/each}}{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span></div>{{/each}}</div>{{/if}}
+        {{#if (or facts.length upTo perTurn)}}<div class="bxf-grps__trg">{{#each facts}}<span>{{this}}</span>{{/each}}{{#if upTo}}<span>{{upTo}}</span>{{/if}}{{#if perTurn}}<span>{{perTurn}}</span>{{/if}}</div>{{/if}}
+        {{#each triggers}}<div class="bxf-grps__fire">{{this}}</div>{{/each}}
+        {{#if fx.length}}<div class="bxf-itemfx is-group">{{> bxf-fx-rows fx}}</div>{{/if}}
       </div>
       {{/each}}
     </section>
@@ -96,10 +103,11 @@
       <div class="bxf-charges__head"><b class="bxf-charges__count">{{charges.text}}</b>{{#if (or charges.recharge charges.empty)}}<span class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</span>{{/if}}</div>
       {{#if charges.segmented}}<span class="bxf-charges__bar" aria-hidden="true">{{#each charges.segments}}<i{{#unless on}} class="is-off"{{/unless}}></i>{{/each}}</span>
       {{else}}<span class="bxf-charges__bar is-fill" aria-hidden="true"><i style="width: {{charges.fill}}%"></i></span>{{/if}}
+      {{#if charges.says.length}}<div class="bxf-charges__say bxf-charges__more">{{#each charges.says}}<span>{{this}}</span>{{/each}}</div>{{/if}}
     </div>
     </div>
     {{/if}}
-    {{#if (or skill.teaches skill.branchMoves.length)}}
+    {{#if (or skill.teaches skill.branchMoves.length sections.length)}}
     <div class="bxf-blk{{#if blk.teach.free}} is-free{{/if}}" data-blk="teach" style="{{blk.teach.style}}">
     {{#if blk.teach.rule}}<div class="bxf-rule"></div>{{/if}}
     {{#if skill.teaches}}
@@ -117,6 +125,15 @@
       {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" data-item-move="{{uuid}}" tabindex="0" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
     </div>
     {{/if}}
+    {{!-- Owner 2026-12-22: a form's lent and blocked skills, DNA and the summon it calls. --}}
+    {{#each sections}}
+    <div class="bxf-teach" data-section="{{id}}">
+      <span class="bxf-teach__cap">{{cap}}</span>
+      {{#each rows}}<div class="bxf-teach__skill is-move"{{#if uuid}} data-item-move="{{uuid}}" tabindex="0"{{/if}} style="--r: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span><b>{{name}}</b>{{#if sub}}<small>{{sub}}</small>{{/if}}</span></div>{{/each}}
+      {{#if facts.length}}<dl class="bxf-rules">{{#each facts}}<div{{#if tone}} class="is-{{tone}}"{{/if}}><dt>{{name}}</dt><dd>{{text}}</dd></div>{{/each}}</dl>{{/if}}
+      {{#if notes.length}}<div class="bxf-teach__notes">{{#each notes}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+    </div>
+    {{/each}}
     </div>
     {{/if}}
     {{#if effects.length}}
@@ -124,12 +141,7 @@
     {{#if blk.effects.rule}}<div class="bxf-rule"></div>{{/if}}
     <div class="bxf-itemfx">
       {{#if effectsCap}}<span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>{{/if}}
-      {{#each effects}}
-      <div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}">
-        <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
-        <span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em>{{#if who}} · {{who}}{{/if}}</span>{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span>
-      </div>
-      {{/each}}
+      {{> bxf-fx-rows effects}}
     </div>
     </div>
     {{/if}}

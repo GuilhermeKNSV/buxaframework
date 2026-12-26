@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { createDuck } from "./duck.mjs";
 
 const KEY = "bxf-showcase-music";
 const DUCK = { quiet: 0.2, stop: 0, keep: 1 };
@@ -12,40 +13,18 @@ const DUCK = { quiet: 0.2, stop: 0, keep: 1 };
  * → { start(music, { duck, after }), release(), stop(), active() }
  */
 export function createShowcaseMusic({ env, yt = null }) {
+  const duck = createDuck({ env, yt });
   let sound = null;
   let timer = null;
-  let ducked = [];
   let mode = null;
   let runs = 0;
   const share = () => env.game.settings.get(MODULE_ID, "showcaseVolume") ?? 1;
-
-  function playingTracks() {
-    return [...env.game.playlists].flatMap((p) => [...p.sounds].filter((s) => s.playing));
-  }
-
-  function duck(level) {
-    if (level >= 1) return;
-    ducked = playingTracks();
-    for (const s of ducked) {
-      if (s.bxfYouTube) yt?.setVolume(s.uuid, s.volume * level);
-      else s.sound?.fade?.(s.volume * level, { duration: 800 });
-    }
-  }
-
-  function unduck() {
-    for (const s of ducked) {
-      if (!s.playing) continue;
-      if (s.bxfYouTube) yt?.setVolume(s.uuid, s.volume);
-      else s.sound?.fade?.(s.volume, { duration: 1500 });
-    }
-    ducked = [];
-  }
 
   async function start(m, { duck: d = "quiet", after = "back" } = {}) {
     stop();
     if (!m) return;
     mode = after;
-    duck(DUCK[d] ?? DUCK.quiet);
+    duck.down(DUCK[d] ?? DUCK.quiet);
     const loop = after === "keep" || m.repeat === true;
     const volume = Math.max(0, Math.min(1, (m.volume ?? 0.5) * share()));
     if (m.source === "youtube") {
@@ -97,7 +76,7 @@ export function createShowcaseMusic({ env, yt = null }) {
       else { try { s.stop(); } catch { /* stopped */ } }
     }
     yt?.stop(KEY);
-    unduck();
+    duck.up();
   }
 
   return { start, release, stop, active: () => mode !== null };

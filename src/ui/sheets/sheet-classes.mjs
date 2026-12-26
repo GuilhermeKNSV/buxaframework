@@ -4,7 +4,7 @@ import { wireActorRowDrops } from "./actor-row-drop.mjs";
 import { diceStatsOf, formulaWords } from "../base/formula-context.mjs";
 import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
-import { readLoadout, readSkillFlag, skillUseBlock, isSkillKind } from "../../core/skills/skills.mjs";
+import { readLoadout, skillFacts, skillUseBlock, isSkillKind } from "../../core/skills/skills.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
@@ -17,10 +17,11 @@ import { createEffectsStrip } from "./effects-strip.mjs";
 import { createEffectSheets, EFFECT_SHEET_TEMPLATE } from "../apps/effect-sheet.mjs";
 import { createNativeGhost } from "../base/native-ghost.mjs";
 import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
-import { rarityColorVar } from "../../core/rarity.mjs";
+import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { createDropTable } from "./drop-table.mjs";
+import { itemLookups } from "./item-lookups.mjs";
 import { installShowItem } from "../chat/show-item.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
@@ -38,26 +39,29 @@ import { createTableShow } from "../roleplay/table-show.mjs";
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
 import { createDnaTab } from "../dna/dna-tab.mjs";
-import { setupDna } from "../dna/dna-setup.mjs";
+import { setupDna } from "../dna/dna-setup.mjs"; import { setupDnaSpecial } from "../dna/dna-special.mjs";
 import { setupForms } from "../forms/forms-setup.mjs";
+import { setupUseLimits } from "../items/use-limits-setup.mjs"; import { setupItemSpecial } from "../items/special-setup.mjs"; import { setupSkillSpecial } from "../items/skill-setup.mjs"; import { defaultItemRules } from "../../core/items/rules.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupStage } from "../roleplay/stage-setup.mjs";
-import { setupButtons } from "../scene/buttons-setup.mjs"; import { setupHiddenRolls } from "../chat/hidden-rolls.mjs";
+import { setupButtons } from "../scene/buttons-setup.mjs"; import { setupShopWindow } from "../shop/shop-window.mjs"; import { setupHiddenRolls } from "../chat/hidden-rolls.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
 import { createActionsTab } from "./actions-tab.mjs";
 import { setupUsedIn } from "../base/used-in.mjs";
 import { createUseItemRule } from "../apps/use-item.mjs";
+import { summonBodyOf } from "../summons/summon-rule.mjs";
 import { setupSummons } from "../summons/summons-setup.mjs";
 import { createCompanions } from "../summons/companions.mjs";
 import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
-export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, createSummonPictures = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null, follow = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
+  let itemSpecial = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
   /** A skill as the item card shows it (board 57 A). */
   function skillInfo(uuid) {
@@ -65,12 +69,12 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     if (!doc) return null;
     if (doc.pack && !doc.flags && !doc._source?.flags) return { name: doc.name, img: doc.img, kind: "magic", rarity: "common", moves: [] };
     const rules = doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item;
-    return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: Array.isArray(rules?.moves) ? rules.moves : [] };
+    return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: cleanRarity(rules?.rarity, "common"), moves: Array.isArray(rules?.moves) ? rules.moves : [], summonBody: summonBodyOf(doc) };
   }
 
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   // asPlayer: what a player would see (Show item saves this view in the chat message, owner 2026-12-05).
-  function itemContextFor(item, { asPlayer = false } = {}) {
+  function itemContextFor(item, { asPlayer = false, real = false } = {}) {
     const { game, CONFIG } = env;
     const actor = item.actor;
     // ADR 0018: dnd5e abilities plus Buxa attributes and the formula scope (one source with item use).
@@ -82,10 +86,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
     const need = itemUse?.stackCheck?.(item, readPlayedRules(item._source.flags?.[MODULE_ID])) ?? { ok: true };
     const played = readPlayedRules(item._source.flags?.[MODULE_ID]);
+    const special = itemSpecial?.view(item, played) ?? null;
+    // Unidentified: a player reads "???" and nothing else (it can still be used).
+    const veiled = special?.veiled === true && !real && (asPlayer || !game.user.isGM);
     const ctx = prepareItemSheetContext({
+      special: veiled ? null : special,
       usedElsewhere: itemUse?.usedElsewhere?.(item) === true, formulaWords,
       item: {
-        name: item.name,
+        name: `${item.name}${special?.suffix ?? ""}`,
         img: item.img,
         typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         native: { type: item.type, subtype: item._source?.system?.type?.value },
@@ -93,32 +101,27 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
         grantedBy: (() => { const g = item._source.flags?.[MODULE_ID]?.granted; const t = g ? game.journal?.get(g.tree)?._source?.flags?.[MODULE_ID]?.tree : null; return t ? [t.name, t.nodes?.[g.node]?.label].filter(Boolean).join(" · ") : null; })(),
         weight: typeof weight === "number" ? weight : null,
         quantity: item._source?.system?.quantity ?? 1,
-        flagRules: played ?? item._source.flags?.[MODULE_ID]?.item,
+        flagRules: veiled ? { ...defaultItemRules(), kind: played.kind ?? "item", rarity: played.rarity, typeLabel: played.typeLabel ?? "", description: { mode: "standard", text: "???" } } : played ?? item._source.flags?.[MODULE_ID]?.item,
         usageFlag: item._source.flags?.[MODULE_ID]?.usage,
+        liveUses: actor && played?.uses?.maxPlus ? itemUse?.rulesNow?.(item, played)?.uses ?? null : null,
         owned: item.isOwner,
-        actor: actor ? { abilities, formula: dice?.formula ?? null, level: actor.system.details?.level ?? null } : null
+        actor: actor ? { abilities, formula: dice?.formula ?? null, level: progression?.playedLevel?.(actor) ?? null } : null
       },
       isGM: asPlayer ? false : game.user.isGM,
       defaults: itemDisplay?.(),
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
       skillInfo,
-      // Hidden equipment slots an item unlocks, by the name the GM gave them.
-      slotName: (id) => {
-        const s = registry?.get("equipment")?.slots?.find((x) => x.id === id);
-        return s ? (s.label && s.label !== s.type.toUpperCase() ? s.label : game.i18n.localize(`BUXA.EqD.Type.${s.type}`)) : null;
-      },
+      ...itemLookups(env),
       // An attached effect, read from its world item (board 19).
       effectInfo: fxInfo.info,
       attributeLabel: fxInfo.attribute,
-      // Board 80: dnd5e's damage type names (this language) so "Perfurante" or "Piercing Damage" gets its colour.
-      dnaFieldLabels: Object.fromEntries((registry?.get("progression")?.fields ?? []).map((f) => [f.id, f.label])),
-      damageNames: Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([k, v]) => [k, game.i18n.localize(v?.label ?? "")])),
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),
       targetLabel: (target) => targetLabel(target)
     });
+    if (veiled) ctx.actions = itemContextFor(item, { asPlayer, real: true }).actions;
     if (!need.ok && ctx.actions?.show) {
       const name = env.foundry.utils.fromUuidSync?.(need.row.uuid)?.name ?? "?";
       ctx.actions = { ...ctx.actions, canUse: false, why: game.i18n.format(`BUXA.ItemStacks.Why.${need.row.cmp}`, { n: need.row.n, name }) };
@@ -331,7 +334,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       if (!it?.img) return null;
       const rules = readItemRules(it.flags?.[MODULE_ID]?.item);
       const shape = normalizeShape(rules?.shape);
-      return { img: it.img, shape, ...sizeOf(shape), color: rarityColorVar(rules?.rarity ?? "common") };
+      return { img: it.img, shape, ...sizeOf(shape), color: rarityColorVar(cleanRarity(rules?.rarity, "common")) };
     }
   }) : null;
   ghost?.install();
@@ -367,13 +370,19 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const tokenStamps = looks && registry && authority ? setupTokenStamps({ env, gateway, authority, registry, BuxaAppMixin, looks }) : null;
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, tokenStamps, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
   // ADR 0017 / board 86: the DNA tab and the DNA header fields.
-  const dnaTab = registry ? createDnaTab({ env, gateway, registry, cardHtml: (item) => cardHtml(item) }) : null;
+  const dnaTab = registry ? createDnaTab({ env, gateway, registry, cardHtml: (item) => cardHtml(item), levelOf: (a) => progression?.playedLevel?.(a) ?? 0 }) : null;
   if (dnaTab) { invTab?.setDnaDrop?.((sheet, item) => dnaTab.drop(sheet, item)); addCanvasDropGuard((data) => dnaTab.canvasDrop(data)); }
   const DnaSettings = dnaTab ? createDnaSettingsClass(applications, BuxaAppMixin, { env, registry, dnaTab }) : null;
   // ADR 0017 phase 2: items and skills give, lend and evolve DNA.
   if (registry && itemUse) setupDna({ env, gateway, registry, itemUse });
+  if (itemUse && progression) setupDnaSpecial({ env, gateway, itemUse, progression });
   // Board 95: forms (a skill type that switches a state on).
   const forms = itemUse && progression ? setupForms({ env, gateway, itemUse, progression, effects, skills, looks }) : null;
+  // Owner 2026-12-22: cooldowns, combat only, level, a resource share, silences.
+  const limits = itemUse && progression ? setupUseLimits({ env, gateway, itemUse, progression, effects, forms }) : null;
+  // Owner 2026-12-22: sets, wear, sockets, upgrades, curses, ammo… (core/options, services/item-live).
+  itemSpecial = itemUse && progression && inventory && authority && loot ? setupItemSpecial({ env, gateway, authority, itemUse, progression, inventory, equipment, loot }) : null;
+  if (itemSpecial) { invTab?.setExtraMenu?.(itemSpecial.menu); setupSkillSpecial({ env, gateway, itemUse, progression, items: itemSpecial.live, limits, follow }); }
   // Board 98: the Zones tool, roleplay zones (nothing used inside) and forbidden zones.
   const areas = createSceneAreas({ env, gateway, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), notify: { warn: (t) => notices.warn(t), info: (t) => notices.info(t) } });
   areas.mount();
@@ -386,25 +395,26 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const useItemRule = createUseItemRule({ env });
   itemUse?.addGroupGate?.((item, rules, group) => useItemRule.gate(item, group));
   // A magic skill is used only while it (or its branch) is equipped, from every path, not just the hotbar.
-  itemUse?.addUseGate?.((item, rules) => (item?.actor ? skillUseBlock({ id: item.id, kind: rules?.kind, branchOf: readSkillFlag(item._source?.flags?.[MODULE_ID]?.skill).branchOf, npc: item.actor.type === "npc" }, readLoadout(item.actor._source?.flags?.[MODULE_ID]?.skills)) : null));
+  itemUse?.addUseGate?.((item, rules) => (item?.actor ? skillUseBlock({ ...skillFacts(item.id, item._source?.flags?.[MODULE_ID]), kind: rules?.kind, npc: item.actor.type === "npc" }, readLoadout(item.actor._source?.flags?.[MODULE_ID]?.skills)) : null), { look: true });
   itemUse?.addAfterUse?.((item, rules, group) => useItemRule.after(item, group));
   // Owner 2026-11-29: dragging a document onto any Buxa picker list picks it.
   createSelectDrops({ env }).install();
   // Board 101: "Used in N" in the item, skill, summon and journal headers (GM).
   setupUsedIn({ env });
   // Board 100: Summons (calling, keeping, auras) and the GM-only Summon settings window.
-  const summons = itemUse && progression ? setupSummons({ env, authority, itemUse, progression, effects }) : null;
-  const SummonConfig = createSummonConfigClass(applications, BuxaAppMixin, { env, gateway });
-  // Board 96 A: the Journal codex (and the sheet that opens it).
+  const summons = itemUse && progression ? setupSummons({ env, authority, itemUse, progression, effects, createMap: createSummonPictures }) : null;
+  const SummonConfig = createSummonConfigClass(applications, BuxaAppMixin, { env, gateway, progression, openItemConfig });
+  // Board 126 A: the Journal tab and page (and the sheet that opens it).
   invTab?.setExtraMenu?.(wallet.menu);
-  const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
-  const buttons = setupButtons({ env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id), applications, BuxaAppMixin }); // Board 105: map buttons
-  itemUse?.addUseGate?.((item) => areas.gate(item));
+  const journal = setupJournal({ env, gateway, authority });
+  const shops = loot?.buttonShop ? setupShopWindow({ env, service: loot.buttonShop, myActor, getEconomy: () => registry.get("economy"), infoHtml: (item) => cardHtml(item), applications, BuxaAppMixin }) : null; // Board 123
+  const buttons = setupButtons({ shops, env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id) }); // Board 105: map buttons
+  itemUse?.addUseGate?.((item) => areas.gate(item), { look: true });
   // Board 110 A: NPC actions (the Actions tab, "Show in actions" on inventory items; the token card lists them too).
   const actionsTab = itemUse ? createActionsTab({ env, itemUse, progression, openItemConfig }) : null;
   if (actionsTab) invTab?.setExtraMenu?.(actionsTab.invMenu);
   wireActorRowDrops({ env, invTab, actionsTab, skillsPanel, fxStrip, played: (it) => { const r = playedRulesOf(it); return !!r && (isSkillKind(r.kind) || groupsOf(r).length > 0); } });
-  const companions = progression && gateway ? createCompanions({ env, authority, progression, gateway }) : null;
+  const companions = progression && gateway ? createCompanions({ env, authority, progression, gateway, summons }) : null;
   companions?.register();
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { companions, actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     tokenStamps, showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
@@ -435,7 +445,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { companions, tokenStamps, actionsTab, stage, buttons, hideRolls: registry ? setupHiddenRolls({ env, registry }) : null, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { limits, companions, tokenStamps, actionsTab, stage, buttons, zonesPage: areas.page, hideRolls: registry ? setupHiddenRolls({ env, registry }) : null, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */

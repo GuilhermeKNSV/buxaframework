@@ -1,4 +1,4 @@
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { RARITIES, rarityColorVar, ANIMATED_RARITIES, isAnimated } from "../../core/rarity.mjs";
 import { formulaWords, worldProficiencies } from "../base/formula-context.mjs";
 import { catalog } from "../base/gives.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
@@ -25,7 +25,7 @@ import {
  * @param {{key:string,label:string}[]} a.attributes  attribute choices (dnd5e abilities)
  * @param {Record<string,string>} a.errors  path → message
  */
-export function prepareItemConfigContext({ draft, name, attributes, errors = {}, dirty = false, localize, format = null, defaults = undefined }) {
+export function prepareItemConfigContext({ draft, name, attributes, errors = {}, dirty = false, localize, format = null, defaults = undefined, animated = null }) {
   const L = localize;
   const F = format ?? ((k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]));
   const opts = (values, prefix, current) => values.map((v) => ({ value: v, label: L(`${prefix}.${v}`), selected: v === current }));
@@ -98,13 +98,14 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
     ...bonuses.map((b) => ({ ...b.line, label: `${b.valueText} ${selectedLabel(b.targetKey)} ${selectedLabel(b.targetField)}`.replace(/\s+/g, " ").trim() })),
     ...effects.map((e) => ({ ...e.line, label: `★ ${e.text}` }))
   ];
+  const animatedOn = animated ?? isAnimated(draft.rarity);
   return {
     accessLines,
     statusText: errorCount ? `${L("BUXA.Config.Status.errors")} (${errorCount})` : L(`BUXA.Config.Status.${status}`),
     name,
     typeLabel: draft.typeLabel,
     flavor: draft.flavor,
-    rarities: RARITIES.map((id) => ({ value: id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), selected: id === draft.rarity })),
+    animatedOn, rarities: (animatedOn ? ANIMATED_RARITIES : RARITIES).map((id) => ({ value: id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), selected: id === draft.rarity })),
     requirementOn: draft.requirement !== null,
     requirementLevel: draft.requirement?.level ?? "",
     dice,
@@ -196,7 +197,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
 
   const u = draft.uses;
   const turns = u?.recharge?.turns ?? null;
-  const exhaustValues = ["disable", "destroy", "transform"];
+  const exhaustValues = ["disable", "destroy", "break", "transform"];
   const charges = {
     limited: Boolean(u),
     max: u?.max ?? 1,
@@ -207,12 +208,12 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     turnsOn: Boolean(turns),
     turnsEvery: turns?.every ?? 3,
     turnsRule: ["own", "any"].map((v) => ({ value: v, label: L(`BUXA.Config.TurnRule.${v}`), selected: (turns?.rule ?? "own") === v })),
-    rest: ["none", "short", "long"].map((v) => ({ value: v, label: L(`BUXA.Config.Rest.${v}`), selected: (u?.recharge?.rest ?? "none") === v })),
+    rest: ["none", "short", "long", "day"].map((v) => ({ value: v, label: L(`BUXA.Config.Rest.${v}`), selected: (u?.recharge?.rest ?? "none") === v })),
     err: { max: args.errors?.["uses.max"] ?? "", transformTo: args.errors?.["uses.transformTo"] ?? "", every: args.errors?.["uses.recharge.turns.every"] ?? "" }
   };
 
   const secretCount = [...draft.increases, ...draft.effects].filter((e) => e.discovery === "hidden" || e.discovery === "gmOnly").length;
-  const rarity = sel(base.rarities);
+  const rarity = { value: args.draft.rarity, label: args.localize(`BUXA.Rarity.${args.draft.rarity}`), color: rarityColorVar(args.draft.rarity) };
   return {
     ...base,
     dice,
@@ -232,10 +233,10 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     },
     counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length },
     charges,
-    chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses")),
+    chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses") || k.startsWith("onUse")),
     writing,
     looks: buildLooksView({ draft, img, localize: args.localize, format: fmt }),
-    chargesExtra: buildChargesExtra({ draft, resources, itemChoices: materialChoices, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
+    chargesExtra: buildChargesExtra({ draft, errors: args.errors, resources, itemChoices: materialChoices, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shape: buildShapeView(draft, { img, rarityColor: rarity.color, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shapeError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("shape") || k.startsWith("art") || k.startsWith("stack"))
   };
@@ -246,7 +247,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
  * Shows the draft when it is valid, otherwise the last valid version with `stale: true`.
  * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
  */
-export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName, skillInfo, effectInfo, attributeLabel }) {
+export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName, skillInfo, effectInfo, attributeLabel, lookups = {} }) {
   let candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
   // Owner 2026-11-29: an evolution still being written (a quest with no name yet) must not freeze the whole preview:
   // it is left out of the preview until it is complete.
@@ -261,6 +262,7 @@ export function previewSheetContext({ draft, lastValid, name, item, viewer, defa
   const valid = validateItemRules(candidate).length === 0;
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
   const sheet = prepareItemSheetContext({
+    ...lookups,
     item: { ...item, name, flagRules: rules ?? undefined, owned: true },
     isGM: viewer === "gm", formulaWords,
     defaults,

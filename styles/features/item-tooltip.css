@@ -14,24 +14,21 @@
   .bxf .bxf-itip__sec > div { flex-basis: 100%; }
   .bxf .bxf-itip__lbl { flex-basis: 100%; font: 600 10.5px/1.2 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
   .bxf .bxf-itip__muted { color: var(--bxf-ink-muted); }
-  .bxf .bxf-itip__dice { padding-top: 4px; font-size: 14px; }
-  .bxf .bxf-itip__dice b { font: 700 16px var(--bxf-font-display); color: var(--bxf-text-strong); }
-  .bxf .bxf-itip__line b { color: var(--bxf-text-strong); }
   /* Board 80: the card's roll and ledger, a size smaller. */
   .bxf .bxf-itip__roll { padding-top: 4px; gap: 2px; }
   .bxf .bxf-itip__roll .bxf-roll__f { font-size: 20px; }
   .bxf .bxf-itip__roll.is-size-small .bxf-roll__f { font-size: 16px; }
   .bxf .bxf-itip__roll.is-size-big .bxf-roll__f { font-size: 25px; }
   .bxf .bxf-itip__roll .bxf-roll__sub { font-size: 12px; }
+  .bxf .bxf-itip__grps { padding-top: 6px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-itip__fx > b { color: var(--e); }
+  .bxf .bxf-itip__way { color: var(--bxf-ink-muted); }
+  .bxf .bxf-itip__way em { font-style: normal; font-weight: 600; color: var(--bxf-accent); }
   .bxf .bxf-itip__roll .bxf-roll__type { font-size: 13px; }
   .bxf .bxf-itip__ledger .bxf-ledger__row { padding: 2px 0; font-size: 13.5px; line-height: 18px; }
   .bxf .bxf-itip__ledger .bxf-ledger__val { font-size: 14px; }
   .bxf .bxf-itip__body .bxf-power { font-size: 13px; line-height: 18px; }
   .bxf .bxf-itip__body .bxf-power.is-line { padding-left: 8px; }
-  .bxf .bxf-itip__line.is-up:not([style*="--lc"]) b { color: var(--bxf-valid); }
-  .bxf .bxf-itip__line.is-down:not([style*="--lc"]) b { color: var(--bxf-penalty); }
-  .bxf .bxf-itip__line em { font-style: normal; font-size: 12px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-itip__line.bxf-line--lock, .bxf .bxf-itip__line.bxf-line--hidden { color: var(--bxf-ink-faint); }
   .bxf .bxf-itip__deco { text-align: center; color: var(--bxf-ink-muted); letter-spacing: 4px; }
   .bxf .bxf-itip__desc { padding-top: 6px; border-top: 1px solid var(--bxf-line); font-style: italic; color: var(--bxf-ink-muted); }
   .bxf .bxf-pop__opt.is-disabled { opacity: 0.45; cursor: default; }

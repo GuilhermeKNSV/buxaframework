@@ -1,7 +1,7 @@
 import { rollView } from "../../core/dice/roll-view.mjs";
 import { readAdjust, adjustedTotal, adjustParts } from "../../core/chat/roll-adjust.mjs";
+import { esc } from "../../core/html.mjs";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const FALLBACK_PORTRAIT = "icons/svg/mystery-man.svg";
 
 /**

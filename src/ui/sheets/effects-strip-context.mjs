@@ -1,7 +1,8 @@
 import { richText } from "../../core/items/rich-text.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
-import { TRIGGERS, describeEffect } from "../../core/effects/template.mjs";
+import { TRIGGERS, describeEffect, describeMore } from "../../core/effects/template.mjs";
 import { seenAs, timeState } from "../../core/effects/display.mjs";
+import { discoveryNow } from "../../core/effects/special.mjs";
 import { isStack, maxOf } from "../../core/effects/stacks.mjs";
 
 const TAGS = { locked: "Locked", hidden: "Hidden", gmOnly: "GmOnly" };
@@ -13,7 +14,7 @@ const UNKNOWN_COLOR = "var(--bxf-ink-faint)";
  * a Locked one shows its name, picture, stacks and time, not its nature or what it does.
  */
 export function faceOf(instance, { isGM, localize: L }) {
-  const discovery = instance.effect.discovery;
+  const discovery = discoveryNow(instance);
   const seen = seenAs(discovery, isGM === true);
   if (seen === "none") return null;
   const hidden = seen === "hidden";
@@ -113,13 +114,18 @@ export function buildChipTip(id, i, o) {
   const face = faceOf(i, { isGM: o.isGM, localize: L }) ?? faceOf(i, { isGM: true, localize: L });
   const full = face.seen === "full";
   // Modifiers are shown at their current strength; turn ticks say "×N".
-  const scaled = { ...e, modifiers: (e.modifiers ?? []).map((m) => ({ ...m, value: m.value * i.stacks })) };
-  const all = describeEffect(scaled, { L, F, resource: o.resource, attribute: o.attribute, field: o.field });
+  const stack = isStack(e);
+  const scaled = stack ? e : { ...e, modifiers: (e.modifiers ?? []).map((m) => ({ ...m, value: m.value * i.stacks })) };
+  const words = { ...o, L, F };
+  // Without the first line (how long) and "Applied again": the card says the time itself. A stack says "per stack".
+  const all = describeEffect(scaled, words);
+  const more = stack ? [] : describeMore(e, words);
+  const body = stack ? all.slice(1) : all.slice(1, all.length - more.length - 1);
   const ticking = TRIGGERS.filter((t) => e.triggers?.[t]?.on && e.triggers[t].payloads.length);
-  const lines = all.slice(1, -1).map((line, n) => {
-    const t = ticking[n];
+  const lines = [...body.map((line, n) => {
+    const t = stack ? null : ticking[n];
     return i.stacks > 1 && (t === "start" || t === "end") ? { parts: [...line.parts, { text: ` ×${i.stacks}` }] } : line;
-  }).filter((line) => line.parts.some((p) => p.tone));
+  }), ...more].filter((line) => line.parts.some((p) => p.tone));
   const time = e.mode === "timed" ? (Number.isInteger(i.remaining) ? F("BUXA.FxChip.TurnsLeft", { n: i.remaining }) : L("BUXA.Fx.Mode.timed")) : L(`BUXA.Fx.Mode.${e.mode}`);
   const sub = [
     face.hidden ? null : F("BUXA.FxChip.RarityEffect", { rarity: L(`BUXA.Rarity.${i.rarity}`) }),

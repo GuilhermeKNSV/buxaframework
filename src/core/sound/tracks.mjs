@@ -8,6 +8,8 @@ import { isPlainObject } from "../deep.mjs";
  * start/end trim the part that plays (seconds; end null = to the end). A YouTube track has path null.
  */
 export const TRACK_VERSION = 1;
+/** A plain file as a track: the whole song, no fades. */
+export const WHOLE = Object.freeze({ source: "file", videoId: null, title: "", thumb: "", duration: null, start: 0, end: null, fadeIn: 0, fadeOut: 0, startedAt: null });
 export const TRACK_LIMITS = Object.freeze({ seconds: 6 * 3600, fade: 30, title: 200 });
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -97,6 +99,17 @@ export function positionAt(t, now, repeat = false) {
   if (len === null || len <= 0) return { at: t.start + elapsed, ended: false };
   if (elapsed < len) return { at: t.start + elapsed, ended: false };
   return repeat ? { at: t.start + (elapsed % len), ended: false } : { at: t.start + len, ended: true };
+}
+
+/**
+ * How loud a part is at a moment, by its fades alone (0 to 1). t: { start, end, fadeIn, fadeOut } · len: the track's
+ * length, for a part that runs to the end. A looping part does not fade out.
+ */
+export function fadeAt(t, at, len = null, loop = false) {
+  const end = t.end ?? len;
+  const up = t.fadeIn > 0 ? (at - t.start) / t.fadeIn : 1;
+  const down = !loop && t.fadeOut > 0 && end ? (end - at) / t.fadeOut : 1;
+  return Math.max(0, Math.min(1, up, down));
 }
 
 /** 83.4 → "1:23", 3725 → "1:02:05"; tenths when asked: "1:23.4". */

@@ -1,4 +1,5 @@
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { onEscape } from "../base/escape-stack.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The tree editor's menus (board 61): the right-click menu for a node, a line or empty space, and the toolbar's
@@ -71,10 +72,9 @@ export function openMenu(host, x, y, items, { back = null, trigger = null, onClo
   // Close on the next press elsewhere, or on Escape (which then goes no further: the window stays open).
   // (A press on the button that opened it is left to that button, which closes it on its click.)
   const away = (e) => { if (!menu.contains(e.target) && !trigger?.contains(e.target)) closeMenu(); };
-  const key = (e) => { if (e.key !== "Escape") return; e.stopPropagation(); e.preventDefault(); closeMenu(); refocus(); };
+  const layer = onEscape(() => { closeMenu(); refocus(); return true; });
   doc.addEventListener("pointerdown", away, true);
-  doc.addEventListener("keydown", key, true);
-  current = { close: () => { menu.remove(); doc.removeEventListener("pointerdown", away, true); doc.removeEventListener("keydown", key, true); onClose?.(); } };
+  current = { close: () => { menu.remove(); doc.removeEventListener("pointerdown", away, true); layer(); onClose?.(); } };
   menu.querySelector("button:not([disabled])")?.focus({ preventScroll: true });
   return menu;
 }

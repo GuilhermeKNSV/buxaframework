@@ -1,9 +1,11 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { BORDERS, BACKS, STAMP_LIMITS, DEFAULT_STAMP, NATURAL, readTokenGroups, groupFor, groupLook, panStamp, stampColors, isPictureBorder, popPoint, hasPop, readPop, placeImage, POP_ITEMS, POP_SCALE, TOKEN_PX } from "../../core/tokens/stamp.mjs";
+import { BACKS, STAMP_LIMITS, DEFAULT_STAMP, NATURAL, readTokenGroups, groupFor, groupLook, panStamp, stampColors, isPictureBorder, popPoint, hasPop, needsRoom, readPop, placeImage, POP_ITEMS, POP_SCALE, TOKEN_PX } from "../../core/tokens/stamp.mjs";
 import { stampLayers, drawStamp, exportStamp } from "./compose.mjs";
 import { paintTiles } from "./look-tiles.mjs";
+import { ringChoices, showChosenRing } from "./ring-choices.mjs";
+import { ringGlows, ringsMove } from "./rarity-ring.mjs";
 
 /**
  * Token stamper (owner 2026-12-12): makes a round token from a picture. Drag the picture to move it, the wheel zooms,
@@ -23,14 +25,14 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-ts-window"],
       window: { resizable: true, icon: "fa-solid fa-stamp" },
-      position: { width: 780, height: "auto" },
+      position: { width: 980, height: "auto" },
       actions: {
         bxfTsCentre: TokenStamper.#centre, bxfTsPicture: TokenStamper.#picture, bxfTsGroupColour: TokenStamper.#groupColour, bxfTsNatural: TokenStamper.#natural,
-        bxfTsShowAll: TokenStamper.#showAll, bxfTsPopClear: TokenStamper.#popClear, bxfTsPopUndo: TokenStamper.#popUndo,
+        bxfTsMoves: TokenStamper.#moves, bxfTsAnimated: TokenStamper.#animated, bxfTsShowAll: TokenStamper.#showAll, bxfTsPopClear: TokenStamper.#popClear, bxfTsPopUndo: TokenStamper.#popUndo,
         bxfTsSave: TokenStamper.#save, bxfTsCancel: function () { return this.close(); }
       }
     };
-    static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/token-stamper.hbs` } };
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/token-stamper.hbs`, scrollable: [".bxf-ts__rings"] } };
 
     constructor({ actor, key = "", stamp, kind, title, onSave }, options = {}) {
       super({ id: `bxf-stamper-${actor.id}${key ? `-${key}` : ""}`, ...options });
@@ -53,9 +55,9 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
       return {
         s: this.s, lim: STAMP_LIMITS, hasPicture: Boolean(this.s.src), popping: this.popping, hasPop: hasPop(this.s), showAll: this.showAll, brush: this.brush, brushOn: this.tool === "pen" || this.tool === "erase",
         tools: ["move", "shape", "pen", "erase"].map((id) => ({ id, label: L(`BUXA.Ts.Tool.${id}`), on: this.tool === id })), howPop: L(`BUXA.Ts.ToolHow.${this.tool}`), color: color === NATURAL ? g.color : color, bgColor,
-        natural: { show: isPictureBorder(this.s.border), on: color === NATURAL },
+        natural: { show: isPictureBorder(this.s.border), on: color === NATURAL && !this.s.rarity },
         groups: readTokenGroups(groups()).groups.map((x) => ({ id: x.id, name: x.name, on: x.id === g.id })),
-        borders: BORDERS.map((id) => ({ id, label: L(`BUXA.Ts.Border.${id}`), on: this.s.border === id })),
+        ...ringChoices(this.s, L, this.animated), groupOn: !this.s.color && !this.s.rarity,
         custom: { on: this.s.border === "custom", img: this.s.borderImg },
         backs: BACKS.map((id) => ({ id, label: L(`BUXA.Ts.Back.${id}`), on: this.s.bg === id }))
       };
@@ -69,6 +71,7 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      showChosenRing(this.element);
       const el = this.element;
       const sc = this.bxfScope;
       let drag = null;
@@ -125,7 +128,7 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
         const f = e.target.dataset?.tsField;
         if (f === "brush") return this.#setBrush(Number(e.target.value));
         if (f === "zoom" || f === "rot" || f === "opacity" || f === "bgOpacity") this.#set({ [f]: Number(e.target.value) }, f === "opacity" || f === "bgOpacity");
-        else if (f === "color" || f === "bgColor") this.#set({ [f]: e.target.value }, true);
+        else if (f === "color" || f === "bgColor") this.#set({ [f]: e.target.value, ...(f === "color" ? { rarity: null } : {}) }, true);
       });
       sc.listen(el, "change", (e) => {
         if (e.target.dataset?.tsField !== "group") return;
@@ -138,6 +141,9 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
         if (tool) { this.tool = tool; return this.render(); }
         const b = e.target.closest?.("[data-ts-border]")?.dataset.tsBorder;
         const bg = e.target.closest?.("[data-ts-bg]")?.dataset.tsBg;
+        const rarity = e.target.closest?.("[data-ts-rarity]")?.dataset.tsRarity;
+        // The rarity in use, pressed again, gives the ring its colour back.
+        if (rarity) { this.s.rarity = this.s.rarity === rarity ? null : rarity; if (this.s.border === "none") this.s.border = DEFAULT_STAMP.border; return this.render(); }
         if (b === "custom") return this.#custom();
         if (b) { this.s.border = b; if (!isPictureBorder(b) && this.s.color === NATURAL) this.s.color = null; return this.render(); }
         if (bg) { this.s.bg = bg; return this.render(); }
@@ -154,8 +160,9 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
         if (input && Number(input.value) !== v) input.value = String(v);
       }
       if (patch.color !== undefined || patch.bgColor !== undefined) {
-        for (const w of ["color", "bgColor"]) this.element?.querySelector(`[data-action=bxfTsGroupColour][data-which=${w}]`)?.classList.toggle("is-on", !this.s[w]);
-        this.element?.querySelector("[data-action=bxfTsNatural]")?.classList.toggle("is-on", this.s.color === NATURAL);
+        for (const w of ["color", "bgColor"]) this.element?.querySelector(`[data-action=bxfTsGroupColour][data-which=${w}]`)?.classList.toggle("is-on", !this.s[w] && !(w === "color" && this.s.rarity));
+        this.element?.querySelector("[data-action=bxfTsNatural]")?.classList.toggle("is-on", this.s.color === NATURAL && !this.s.rarity);
+        if (patch.rarity === null) for (const b of this.element?.querySelectorAll("[data-ts-rarity].is-on") ?? []) { b.classList.remove("is-on"); b.setAttribute("aria-pressed", "false"); }
       }
       if (!restyle) return this.#draw();
       // Colours change many times a second while a picker is dragged: redraw once per frame.
@@ -173,7 +180,21 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
       if (n !== this.loads) return;
       if (this.s.src && !layers.img) notices.warn(L("BUXA.Ts.PictureFailed"));
       this.layers = layers;
+      layers.live?.paint(0);
       this.#draw();
+      this.#live(layers);
+    }
+
+    /** A rarity's ring is alive in the preview too, as it will be on the map. */
+    #live(layers) {
+      if (!layers.live || !this.s.moves || !ringsMove(env.document)) return;
+      let last = 0;
+      const step = (now) => {
+        if (this.layers !== layers || !this.element?.isConnected || !this.s.moves) return;
+        if (now - last > 33) { last = now; layers.live.paint(now / 1000); this.#draw(); }
+        env.requestAnimationFrame(step);
+      };
+      env.requestAnimationFrame(step);
     }
 
     #draw() {
@@ -182,7 +203,7 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
     }
 
     /** While popping out (or with a pop-out) the preview leaves the room the saved token will have. */
-    #room() { return this.popping || hasPop(this.s) ? POP_SCALE : 1; }
+    #room() { return this.popping || needsRoom(this.s) || ringGlows(this.s) ? POP_SCALE : 1; }
 
     /** Where the pointer is on the picture ([u, v]), or null before the picture has loaded. */
     #toPicture(e) {
@@ -231,9 +252,11 @@ export function createTokenStamperClass({ api }, BuxaAppMixin, { env, groups, fi
       this.render();
     }
 
-    static #natural() { this.#set({ color: NATURAL }, true); this.render(); }
+    static #natural() { this.#set({ color: NATURAL, rarity: null }, true); this.render(); }
+    static #animated(_e, el) { this.animated = el.getAttribute("aria-pressed") !== "true"; this.render(); }
+    static #moves() { this.s.moves = !this.s.moves; this.render(); }
 
-    static #groupColour(_e, el) { this.#set({ [el.dataset.which]: null }, true); this.render(); }
+    static #groupColour(_e, el) { this.#set({ [el.dataset.which]: null, ...(el.dataset.which === "color" ? { rarity: null } : {}) }, true); this.render(); }
 
     static async #save(_e, button) {
       if (this.busy || !this.s.src) return;

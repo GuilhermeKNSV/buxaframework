@@ -1,8 +1,9 @@
+import { chargeErrors, amountOk } from "./charge-rules.mjs";
 import { validateThumb } from "./thumb.mjs";
 import { validateRollPlan } from "./roll-plan.mjs";
 import { validateGroups, upgradeGroups } from "./groups.mjs";
 import { parseFormula } from "../formula/formula.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
 import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorations, validateLayout } from "./writing.mjs";
 import { isPlainObject } from "../deep.mjs";
@@ -18,6 +19,8 @@ import { validateDnaRules } from "../dna/dna.mjs";
 import { validateDnaGrants } from "../dna/grants.mjs";
 import { validateCategoryTags } from "../categories/categories.mjs";
 import { validateForm } from "../forms/forms.mjs";
+import { validateLimits } from "./limits.mjs";
+import { validatePlus } from "../options/plus.mjs";
 import { thingErrors } from "./things.mjs";
 import { stackRowErrors } from "./stack-rows.mjs";
 import { evolutionErrors } from "./evolutions.mjs";
@@ -30,6 +33,7 @@ import { validateRoleplay } from "./roleplay.mjs";
  */
 export const ITEM_RULES_VERSION = 1;
 
+const AMOUNT = "a number, dice like 1d4, or all";
 export const LIMITS = Object.freeze({ dice: 20, increases: 40, effects: 20, diceCount: 100, maxUses: 999999, text: 100000, label: 40 });
 export const DISCOVERY = Object.freeze(["revealed", "locked", "hidden", "gmOnly"]);
 export const ROLL_MODES = Object.freeze(["normal", "advantage", "disadvantage"]);
@@ -101,7 +105,7 @@ export function validateItemRules(rules) {
   const err = (field, message) => errors.push(`${field}: ${message}`);
   if (!isPlainObject(rules)) return ["item: must be an object"];
   if (rules.schemaVersion !== ITEM_RULES_VERSION) err("schemaVersion", `must be ${ITEM_RULES_VERSION}`);
-  if (!RARITIES.includes(rules.rarity)) err("rarity", "unknown rarity");
+  if (!isRarity(rules.rarity)) err("rarity", "unknown rarity");
   if (!isText(rules.typeLabel, TYPE_LABEL_MAX)) err("typeLabel", `text up to ${TYPE_LABEL_MAX} characters`);
   if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
   if (rules.mobOnly !== undefined && typeof rules.mobOnly !== "boolean") err("mobOnly", "on or off");
@@ -112,6 +116,9 @@ export function validateItemRules(rules) {
   validateDnaGrants(rules, err);
   validateCategoryTags(rules, err);
   validateForm(rules, err);
+  validateLimits(rules, err);
+  // Owner 2026-12-22: special rules (set, durability, mastery, cast time, DNA XP…).
+  validatePlus(rules.plus, rules.kind, err);
   // Skills (board 57 A): what an item teaches, a branch's moves, slots an item gives.
   validateSkillRules(rules, err);
   validateDescription(rules.description, err);
@@ -181,8 +188,9 @@ export function validateItemRules(rules) {
     if (!isPlainObject(u)) err("uses", "object or none");
     else {
       if (!(isInt(u.max) && u.max >= 1 && u.max <= LIMITS.maxUses)) err("uses.max", `1 to ${LIMITS.maxUses}`);
-      if (!["disable", "destroy", "transform"].includes(u.onExhaust)) err("uses.onExhaust", "disable, destroy or transform");
+      if (!["disable", "destroy", "break", "transform"].includes(u.onExhaust)) err("uses.onExhaust", "disable, destroy, break or transform");
       if (u.onExhaust === "transform" && !(typeof u.transformTo === "string" && u.transformTo)) err("uses.transformTo", "pick the item it turns into");
+      chargeErrors(u, err);
       const r = u.recharge ?? {};
       if (!isPlainObject(r)) err("uses.recharge", "object");
       else {
@@ -191,10 +199,10 @@ export function validateItemRules(rules) {
           if (!isPlainObject(r.turns) || !(isInt(r.turns.every) && r.turns.every >= 1 && r.turns.every <= 100)) err("uses.recharge.turns.every", "1 to 100 turns");
           else if (!["own", "any"].includes(r.turns.rule)) err("uses.recharge.turns.rule", "the owner's own turns or every turn");
         }
-        if (r.rest !== undefined && !["none", "short", "long"].includes(r.rest)) err("uses.recharge.rest", "none, short or long rest");
+        if (r.rest !== undefined && !["none", "short", "long", "day"].includes(r.rest)) err("uses.recharge.rest", "none, short rest, long rest or new day");
         // Amounts and costs (items R72-R73): restore N (0 = all); button cost free / flat / % of a resource's max.
-        for (const k of ["buttonRestore", "restRestore"]) if (r[k] !== undefined && !(isInt(r[k]) && r[k] >= 0 && r[k] <= LIMITS.maxUses)) err(`uses.recharge.${k}`, "0 (all) or more");
-        if (r.turns && r.turns.restore !== undefined && !(isInt(r.turns.restore) && r.turns.restore >= 0)) err("uses.recharge.turns.restore", "0 (all) or more");
+        for (const k of ["buttonRestore", "restRestore"]) if (r[k] !== undefined && !amountOk(r[k])) err(`uses.recharge.${k}`, AMOUNT);
+        if (r.turns && r.turns.restore !== undefined && !amountOk(r.turns.restore)) err("uses.recharge.turns.restore", AMOUNT);
         if (r.cost !== undefined && r.cost !== null) {
           if (!isPlainObject(r.cost) || !["free", "flat", "percent"].includes(r.cost.kind)) err("uses.recharge.cost", "free, flat or percent");
           else if (r.cost.kind !== "free") {
@@ -204,7 +212,7 @@ export function validateItemRules(rules) {
         }
         if (r.material !== undefined && r.material !== null) {
           if (!isPlainObject(r.material) || typeof r.material.origin !== "string") err("uses.recharge.material", "pick the material");
-          else if (!(isInt(r.material.restore) && r.material.restore >= 0)) err("uses.recharge.material.restore", "0 (all) or more");
+          else if (!amountOk(r.material.restore)) err("uses.recharge.material.restore", AMOUNT);
         }
       }
     }

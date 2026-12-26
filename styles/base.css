@@ -6,6 +6,18 @@
     color: var(--bxf-ink);
   }
 
+  /* Buxa's colours for every field, dropdown, switch and scrollbar, so no window falls back to Foundry's own
+     (owner 2026-12-22: the look of the Items tab and Configure is the look of every window). */
+  .bxf, .bxf * { --color-scrollbar: var(--bxf-line-strong); --color-scrollbar-track: transparent; }
+  .bxf :is(input, select, textarea, code-mirror, color-picker, file-picker) {
+    --input-background-color: var(--bxf-surface-0); --input-border-color: var(--bxf-line-strong); --input-text-color: var(--bxf-ink);
+    --input-placeholder-color: var(--bxf-ink-muted); --input-focus-outline-color: var(--bxf-accent);
+    --checkbox-background-color: var(--bxf-surface-0); --checkbox-checked-color: var(--bxf-accent); --checkbox-checkmark-color: var(--bxf-accent-ink); --checkbox-disabled-color: var(--bxf-ink-faint);
+    --range-track-color: var(--bxf-surface-3); --range-track-border-color: var(--bxf-line-strong); --range-thumb-background-color: var(--bxf-accent); --range-thumb-border-color: var(--bxf-surface-0);
+  }
+  .bxf select { --input-background-color: var(--bxf-surface-2); }
+  .bxf select option { background: var(--bxf-surface-1); color: var(--bxf-ink); }
+
   /* Reset Foundry's global form-control defaults (fixed button height, centered flex, sized inputs)
      inside Buxa UI, so components start clean. Components then set exactly what they need.
      Our layers sit above Foundry's layers, so this reset wins without any priority flags. */
@@ -25,24 +37,8 @@
   }
   .bxf .window-content label { display: block; margin: 0; }
 
-  .bxf .bxf-shell__title {
-    margin: 0 0 var(--bxf-space-3);
-    font-family: var(--bxf-font-display);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border: none;
-  }
-
-  .bxf .bxf-shell__note {
-    margin: 0;
-    color: var(--bxf-ink-muted);
-  }
-
   .bxf .bxf-muted { color: var(--bxf-ink-muted); }
   .bxf .bxf-stat { font: 600 18px/1 var(--bxf-font-display); font-variant-numeric: tabular-nums; }
-  .bxf .bxf-gold { color: var(--bxf-accent); }
 
   @media (prefers-reduced-motion: reduce) {
     .bxf *, .bxf *::before, .bxf *::after {

@@ -6,8 +6,7 @@ import { openMenu } from "../trees/editor-menu.mjs";
 import { notices } from "../base/notices.mjs";
 import { peopleView } from "./people-context.mjs";
 import { setupPartyAsk } from "./party-ask.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The Party Sheet's People tab (board 64): "Players" (every player character) and the GM's own groups for NPCs, mobs,

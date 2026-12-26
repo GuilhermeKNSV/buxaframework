@@ -3,6 +3,7 @@ import { readZone, zoneRef, linkPlanAcross, ZONE_VERSION, isDefaultZoneName } fr
 import { kindOfRegion, areaFlag, AREA_KINDS } from "../../core/scene/areas.mjs";
 import { pickerView } from "../../core/scene/link-picker.mjs";
 import { mapPreview } from "./map-preview.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Teleport links from the Zones panel (board 115 B, owner 2026-12-05). The GM picks where a zone leads from map
@@ -12,7 +13,6 @@ import { mapPreview } from "./map-preview.mjs";
  */
 export function createTeleportLinks({ env, gateway, L, F, notify }) {
   const doc = env.document;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const zoneOf = (r) => readZone(r?._source?.flags?.[MODULE_ID]?.zone);
   const sceneName = (s) => s?.navName || s?.name || "";
   const regionName = (r) => r?.name || L("BUXA.Zone.Unnamed");
@@ -141,7 +141,7 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
         + (chips ? `<div class="bxf-tpl__chips">${chips}</div>` : `<p class="bxf-tpl__empty">${esc(L("BUXA.TpLink.DrawOne"))}</p>`);
     return `<div class="bxf-tpl__hd"><b>${esc(F("BUXA.TpLink.Title", { name: regionName(region) }))}</b>`
       + `<input type="search" class="bxf-tpl__search" data-tpl-search value="${esc(state.query)}" placeholder="${esc(L("BUXA.TpLink.Search"))}" aria-label="${esc(L("BUXA.TpLink.Search"))}">`
-      + `<button type="button" class="bxf-zonesui__x" data-tpl-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button></div>`
+      + `<button type="button" class="bxf-tpl__x" data-tpl-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button></div>`
       + `<div class="bxf-tpl__bd"><div class="bxf-tpl__maps">${maps}</div><div class="bxf-tpl__view">${preview}</div></div>`
       + `<div class="bxf-tpl__ft">${esc(L("BUXA.TpLink.Foot"))}</div>`;
   }
@@ -168,7 +168,7 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
       const z = e.target.closest("[data-tpl-zone]");
       if (!z || z.disabled) return undefined;
       if (z.dataset.tplUsed) {
-        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.TpLink.RelinkTitle") }, content: `<p>${esc(F("BUXA.TpLink.RelinkAsk", { name: z.dataset.tplUsed }))}</p>` });
+        const ok = await env.foundry.applications.api.DialogV2.confirm({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.TpLink.RelinkTitle") }, content: `<p>${esc(F("BUXA.TpLink.RelinkAsk", { name: z.dataset.tplUsed }))}</p>` });
         if (!ok) return undefined;
       }
       closePicker();

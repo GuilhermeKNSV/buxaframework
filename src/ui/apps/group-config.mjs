@@ -1,6 +1,9 @@
 import { scopeEdit } from "./group-scope.mjs";
+import { flowView, flowEdit, flowPress } from "./flow-config.mjs";
+import { tollView } from "./charges-context.mjs";
+import { CHARGES } from "../../core/items/charge-rules.mjs";
 import { setPath } from "../../core/forms.mjs";
-import { COMBINES, TRIGGER_ON, THEN_WHEN, LASTS, PRESETS, newGroup, groupPreset, moveGroup, removeGroup, followUpIds, leaderOf, readGroup, GROUP_LIMITS, actionChances } from "../../core/items/groups.mjs";
+import { COMBINES, TRIGGER_ON, THEN_WHEN, LASTS, PRESETS, groupPreset, moveGroup, removeGroup, followUpIds, leaderOf, readGroup, GROUP_LIMITS, actionChances } from "../../core/items/groups.mjs";
 import { COST_KINDS } from "../../core/items/roll-plan.mjs";
 import { groupLine } from "../../core/items/group-view.mjs";
 import { newDice } from "../../core/items/rows.mjs";
@@ -14,7 +17,8 @@ import { readUseItem } from "./use-item.mjs";
  * groupEdit(draft, path, raw) → next draft | null. wireGroupConfig(root, deps): the ＋ / ✕ buttons.
  */
 const seg = (values, cur, L, prefix) => values.map((v) => ({ value: v, label: L(`${prefix}.${v}`), selected: v === cur }));
-const ADD_TRIGGERS = ["max", "min", "range", "exact", "wins", "loses"];
+const ADD_TRIGGERS = ["max", "min", "range", "exact", "wins", "loses", "beats", "fails", "match"];
+const BY_N = ["beats", "fails", "match"];
 
 export function groupConfigView(draft, { L, resources = [], effects = [], items = [], sel = 0, errors = {}, postWords = (t) => t }) {
   const groups = (draft.groups ?? []).map(readGroup);
@@ -38,11 +42,11 @@ export function groupConfigView(draft, { L, resources = [], effects = [], items 
   const tabs = groups.map((x, k) => ({ i: k, name: x.name || L("BUXA.Grp.Untitled"), sel: k === i, follow: follow.has(x.id), bad: badAt(k), line: groupLine(draft, x, { L, postWords }).dice }));
   const triggers = g.triggers.map((t, j) => {
     const tp = `${path}.triggers.${j}`;
-    const raw = t.on === "wins" || t.on === "loses";
+    const raw = t.on === "wins" || t.on === "loses" || BY_N.includes(t.on);
     return {
       j, path: tp, on: seg(TRIGGER_ON, t.on, L, "BUXA.Grp.On"), showBasis: !raw, basis: seg(["raw", "total"], t.basis ?? "raw", L, "BUXA.Grp.Basis"),
-      showFrom: t.on === "range" || t.on === "exact", showTo: t.on === "range", from: t.from ?? 1, to: t.to ?? 1,
-      acts: (t.do ?? []).map((x, k) => ({ k, path: `${tp}.do.${k}`, kind: x.kind, isOffer: x.kind === "offer", isEffect: x.kind === "effect", isResource: x.kind === "resource", isChat: x.kind === "chat", isDouble: x.kind === "double",
+      showFrom: t.on === "range" || t.on === "exact" || BY_N.includes(t.on), showTo: t.on === "range", from: t.from ?? 1, to: t.to ?? 1,
+      acts: (t.do ?? []).map((x, k) => ({ k, path: `${tp}.do.${k}`, kind: x.kind, isOffer: x.kind === "offer", isEffect: x.kind === "effect", who: x.kind === "effect" && g.apply ? seg(["self", "same"], x.self ? "self" : "same", L, "BUXA.Att.Target") : null, isResource: x.kind === "resource", isChat: x.kind === "chat", isDouble: x.kind === "double",
         chance: actionChances(t)[k], groups: groupOpts(x.group), effects: attOpts(x.attachment), resources: resOpts(x.resource), amount: x.amount ?? 1, text: x.text ?? "", label: L(`BUXA.Grp.Do.${x.kind}`) })),
       showPick: (t.do ?? []).length > 1, pick: seg(["all", "one"], t.pick ?? "all", L, "BUXA.Grp.Pick"),
       canAct: (t.do ?? []).length < GROUP_LIMITS.actions, err: Object.entries(errors).filter(([k]) => k.startsWith(`${tp}.`) || k === tp).map(([, v]) => v).join(" · ")
@@ -62,8 +66,8 @@ export function groupConfigView(draft, { L, resources = [], effects = [], items 
       triggers, addTriggers: ADD_TRIGGERS.map((v) => ({ value: v, label: L(`BUXA.Grp.AddOn.${v}`) })), canTrigger: triggers.length < GROUP_LIMITS.triggers,
       costs, canCost: costs.length < GROUP_LIMITS.costs,
       useItem: { show: g.useItem !== null && g.useItem !== undefined, on: Boolean(u), items: [{ value: "", label: L("BUXA.Config.UseItemNone"), selected: !u }, ...items.map((x) => ({ ...x, selected: x.value === u?.uuid }))], amount: u?.amount ?? 1, consume: u?.consume === true },
-      perTurn: g.perTurn ?? 0, perTurnOn: (g.perTurn ?? 0) > 0, showCharge: Boolean(draft.uses), charge: g.charge !== false,
-      upTo: g.upTo || g.upOpen ? { on: true, resources: resOpts(g.upTo?.resource, "BUXA.Grp.PickResource"), max: g.upTo?.max ?? 3, per: g.upTo?.per ?? 1, dice: g.upTo?.dice ?? "1d6", set: Boolean(g.upTo) } : { on: false },
+      perTurn: g.perTurn ?? 0, perTurnOn: (g.perTurn ?? 0) > 0, showCharge: Boolean(draft.uses), flow: flowView(g, path, { L, resOpts, attOpts, errors }), toll: draft.uses ? tollView(draft, g, L) : null,
+      upTo: g.upTo || g.upOpen ? { on: true, resources: [...resOpts(g.upTo?.resource, "BUXA.Grp.PickResource"), ...(draft.uses ? [{ value: CHARGES, label: L("BUXA.Charges.OfItem"), selected: g.upTo?.resource === CHARGES }] : [])], max: g.upTo?.max ?? 3, per: g.upTo?.per ?? 1, dice: g.upTo?.dice ?? "1d6", set: Boolean(g.upTo) } : { on: false },
       rollMode: seg(["normal", "advantage", "disadvantage"], g.rollMode ?? "normal", L, "BUXA.Config.RollMode"),
       // Owner 2026-12-13: "remove target rolls" — offered only to a group that already rolls against the target.
       against: seg(a.kind === "target" ? ["none", "number", "target"] : ["none", "number"], a.kind, L, "BUXA.Grp.Against"), isNumber: a.kind === "number", isTarget: a.kind === "target",
@@ -130,16 +134,23 @@ export function groupEdit(draft, path, raw) {
   }
   if (rest === "apply.count") return setPath(draft, path, num(raw, 1, GROUP_LIMITS.applyTargets, 2));
   if (/^costs\.\d+\.need$/.test(rest)) { const n = Number.parseInt(raw, 10); return setPath(draft, path, Number.isFinite(n) && n > 0 ? n : 0); }
+  const own = /^triggers\.(\d+)\.do\.(\d+)\.self$/.exec(rest);
+  if (own) {
+    const { self: _s, ...act } = g.triggers[Number(own[1])].do[Number(own[2])];
+    return setPath(draft, path.slice(0, -5), raw === "self" ? { ...act, self: true } : act);
+  }
   const on = /^triggers\.(\d+)\.on$/.exec(rest);
   if (on) {
     const t = g.triggers?.[Number(on[1])];
     if (!t) return draft;
     const next = { ...t, on: raw };
     if ((raw === "range" || raw === "exact") && !Number.isInteger(t.from)) next.from = 1;
+    if (BY_N.includes(raw)) next.from = Math.max(2, Number.isInteger(t.from) ? t.from : raw === "match" ? 2 : 5);
     if (raw === "range" && !(t.to >= next.from)) next.to = next.from + 4;
     return setPath(draft, `${base}.triggers.${on[1]}`, next);
   }
-  return null;
+  const flow = flowEdit(g, rest, raw);
+  return flow ? setPath(draft, base, flow) : null;
 }
 
 /** ＋ / ✕ buttons of the Dice tab. deps: { scope, get, set, select(i), selected(), newId, L, rowLabel(purpose) } */
@@ -211,9 +222,11 @@ export function wireGroupConfig(root, { scope, get, set, select, selected = () =
         const r = { ...row(newId(), d.dice.find((x) => x.id === g.dice[0])?.purpose ?? "damage", 1, 6), ...(b.dataset.kind === "range" ? { kind: "range", min: 1, max: 10 } : b.dataset.kind === "fixed" ? { kind: "fixed", amount: 1 } : {}) };
         return set({ ...d, dice: [...d.dice, r], groups: groups.map((x, k) => (k === i ? { ...x, dice: [...x.dice, r.id] } : x)) });
       }
+      case "flow": case "flow-off": case "more": case "more-off": case "limit": case "limit-off":
+        return g ? put(flowPress(g, b.dataset, { newId, resource: firstResource() })) : undefined;
       case "post": return g ? put({ ...g, post: g.post || "", postOpen: true }) : undefined;
       case "post-off": return g ? put({ ...g, post: "", postOpen: false }) : undefined;
-      case "trigger": return g ? put({ ...g, triggers: [...(g.triggers ?? []), { id: newId(), on: b.dataset.on, basis: "raw", ...(b.dataset.on === "range" ? { from: 1, to: 5 } : b.dataset.on === "exact" ? { from: 1 } : {}), do: [] }] }) : undefined;
+      case "trigger": return g ? put({ ...g, triggers: [...(g.triggers ?? []), { id: newId(), on: b.dataset.on, basis: "raw", ...(BY_N.includes(b.dataset.on) ? { from: b.dataset.on === "match" ? 2 : 5 } : b.dataset.on === "range" ? { from: 1, to: 5 } : b.dataset.on === "exact" ? { from: 1 } : {}), do: [] }] }) : undefined;
       case "trigger-off": return g ? put({ ...g, triggers: g.triggers.filter((_, j) => j !== at("j")) }) : undefined;
       case "act": {
         if (!g) return undefined;

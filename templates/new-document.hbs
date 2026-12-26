@@ -7,8 +7,8 @@
         <label class="bxf-new__lbl" for="bxf-new-name">{{localize "BUXA.New.Name"}}</label>
         <input id="bxf-new-name" class="bxf-new__name" type="text" name="name" value="{{n.name}}" maxlength="120" placeholder="{{n.placeholder}}" autofocus>
         {{#unless n.actor}}
-        <span class="bxf-new__lbl">{{n.rarityText}}</span>
-        <div class="bxf-new__rar" role="radiogroup" aria-label="{{localize "BUXA.New.Rarity"}}">{{#each n.rarities}}<button type="button" class="bxf-new__sw{{#if on}} is-on{{/if}}" style="--s: {{color}}" data-action="bxfNewRarity" data-value="{{id}}" role="radio" aria-checked="{{on}}" aria-label="{{label}}"></button>{{/each}}</div>
+        <span class="bxf-new__rarhead"><span class="bxf-new__lbl">{{n.rarityText}}</span><button type="button" class="bxf-animbtn{{#if n.animatedOn}} is-on{{/if}}" data-action="bxfNewAnimated" aria-pressed="{{n.animatedOn}}">{{localize "BUXA.Config.Animated"}}</button></span>
+        <div class="bxf-new__rar{{#if n.animatedOn}} is-animated{{/if}}" role="radiogroup" aria-label="{{localize "BUXA.New.Rarity"}}">{{#each n.rarities}}<button type="button" class="bxf-new__sw{{#if on}} is-on{{/if}}" style="--s: {{color}}" data-action="bxfNewRarity" data-value="{{id}}" role="radio" aria-checked="{{on}}" aria-label="{{label}}"><bxf-material mode="tile" r="{{color}}"></bxf-material></button>{{/each}}</div>
         {{/unless}}
       </div>
     </div>

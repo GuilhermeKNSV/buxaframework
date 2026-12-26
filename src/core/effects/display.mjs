@@ -5,8 +5,6 @@
 
 /** Card sizes of board 15, in px. A column needs its width plus the gap to the sheet. */
 export const CARDS = Object.freeze({ full: 188, compact: 48, gap: 8, between: 6, fullHeight: 58, compactHeight: 54 });
-export const CARD_SIDES = Object.freeze(["auto", "left", "right"]);
-export const CARD_SIZES = Object.freeze(["auto", "full", "compact"]);
 
 /**
  * What this viewer may see of an effect (R29). The GM sees everything (with a tag for anything not revealed).

@@ -1,3 +1,4 @@
+import { stillOf } from "../../core/media/still.mjs";
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { PARTY, PLAN_LIMITS } from "../../core/combat/plans.mjs";
@@ -20,12 +21,12 @@ export function createPlanWindowClass({ api }, BuxaAppMixin, { env, plans }) {
   const actorInfo = (id) => {
     const a = env.game.actors.get(id);
     if (!a) return null;
-    return { name: a.name, img: a.prototypeToken?.texture?.src || a.img, boss: a.type === "npc" && readNpc(a._source?.flags?.[MODULE_ID]?.npc).kind === "boss",
+    return { name: a.name, img: stillOf(a.prototypeToken?.texture?.src, a.img), boss: a.type === "npc" && readNpc(a._source?.flags?.[MODULE_ID]?.npc).kind === "boss",
       w: a.prototypeToken?.width ?? 1, h: a.prototypeToken?.height ?? 1, npc: a.type === "npc" };
   };
-  const party = () => env.game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner).map((a) => ({ name: a.name, img: a.prototypeToken?.texture?.src || a.img }));
+  const party = () => env.game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner).map((a) => ({ name: a.name, img: stillOf(a.prototypeToken?.texture?.src, a.img) }));
   const pickable = () => env.game.actors.filter((a) => ["npc", "character"].includes(a.type)).sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "npc" ? -1 : 1))
-    .map((a) => ({ id: a.id, name: a.name, img: a.prototypeToken?.texture?.src || a.img, boss: actorInfo(a.id).boss }));
+    .map((a) => ({ id: a.id, name: a.name, img: stillOf(a.prototypeToken?.texture?.src, a.img), boss: actorInfo(a.id).boss }));
 
   class PlanWindow extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     static DEFAULT_OPTIONS = {

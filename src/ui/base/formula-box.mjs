@@ -1,4 +1,6 @@
+import { isRestoringTyping } from "./keep-typing.mjs";
 import { tokenize, parseFormula, describe, evaluate, formulaProblem, refKey } from "../../core/formula/formula.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The formula box (ADR 0018, board 89 A): names as coloured tags, signs, numbers; click names below to build, or type
@@ -9,12 +11,13 @@ import { tokenize, parseFormula, describe, evaluate, formulaProblem, refKey } fr
  * Markup: <div class="bxf-fbox" data-fbox data-fpath="…" data-value="{a:for} + 2"></div>
  * enhanceFormulaBoxes(root, { names: [{ ref, kind, label, long }], sample: { name, resolve(ref) } | null, exclude(path) })
  */
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const L = (k, fallback) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Formula.${k}`); return v && v !== `BUXA.Formula.${k}` ? v : fallback; };
 const OP_SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷", "(": "(", ")": ")", ",": ",", "=": "=" };
 const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["lv", "Progression"], ["l", "Last roll"]];
 // Board 119: a follow-up dice group (data-flast) can use the roll it came after.
-const withLast = (el, opts) => (el.dataset.flast === undefined ? opts : { ...opts, names: [...(opts.names ?? []), { ref: "l:total", kind: "l", label: L("LastTotal", "Last total"), long: "" }, { ref: "l:raw", kind: "l", label: L("LastRaw", "Last dice"), long: "" }] });
+// 2026-12-24: an item with charges can count the ones left and the ones this use takes.
+const withCharges = (el, opts) => (el.dataset.fcharges === undefined ? opts : { ...opts, names: [...(opts.names ?? []), { ref: "l:charges", kind: "l", label: L("ChargesLeft", "Charges left"), long: "" }, { ref: "l:spent", kind: "l", label: L("ChargesSpent", "Charges spent"), long: "" }] });
+const withLast = (el, opts) => withCharges(el, el.dataset.flast === undefined ? opts : { ...opts, names: [...(opts.names ?? []), { ref: "l:total", kind: "l", label: L("LastTotal", "Last total"), long: "" }, { ref: "l:raw", kind: "l", label: L("LastRaw", "Last dice"), long: "" }, { ref: "l:margin", kind: "l", label: L("LastMargin", "Won by"), long: "" }] });
 const boxes = new WeakMap();
 
 const toText = (tokens) => tokens.map((t) => (t.type === "num" ? (t.text ?? String(t.value)).replace(/\.$/, "") : t.type === "op" ? t.value : t.type === "fn" ? t.value : t.kind === "lv" || t.kind === "res" ? `{${t.kind}}` : `{${t.kind}:${t.id}${t.field ? `.${t.field}` : ""}}`)).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(min|max|floor|ceil|round|abs) \(/g, "$1(");
@@ -111,7 +114,7 @@ function wire(el, st) {
   const box = el.querySelector(".bxf-fbox__in");
   const pal = el.querySelector(".bxf-fbox__pal");
   const open = () => { pal.hidden = false; el.classList.add("is-open"); };
-  box.addEventListener("focus", open);
+  box.addEventListener("focus", () => { if (!isRestoringTyping()) open(); });
   el.addEventListener("focusout", (e) => {
     if (el.contains(e.relatedTarget)) return;
     pal.hidden = true;

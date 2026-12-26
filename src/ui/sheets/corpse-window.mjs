@@ -1,6 +1,6 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { rarityColorVar, RARITIES } from "../../core/rarity.mjs";
+import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 
 /**
  * Corpse window (M10-3, board 37; combat-death R20–R22, R34). One per dead NPC token, beside it. Clicking an item
@@ -14,7 +14,7 @@ export function createCorpseWindows({ api }, BuxaAppMixin, { env, kill, myActor 
   const F = (k, d) => env.game.i18n.format(k, d);
   const instance = (id) => env.foundry.applications.instances.get(id);
   const why = (code) => { const k = `BUXA.Corpse.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
-  const rarityOf = (item) => { const r = item?.flags?.[MODULE_ID]?.item?.rarity; return RARITIES.includes(r) ? r : "common"; };
+  const rarityOf = (item) => { const r = item?.flags?.[MODULE_ID]?.item?.rarity; return cleanRarity(r, "common"); };
 
   class CorpseWindow extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     static DEFAULT_OPTIONS = {

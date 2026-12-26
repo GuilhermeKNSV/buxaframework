@@ -1,10 +1,10 @@
+import { esc } from "../../core/html.mjs";
 /**
  * Search in the Buxa settings window (owner 2026-12-12: "my friend can't find anything"). Pure.
  * Every word typed must appear in the setting's name, hint or place (any order, any case, accents ignored); names
  * that start with the words come first, then names that hold them, then hints.
  */
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** index: [{ tab, page, key?, name, hint, crumb }] → the matches, best first (at most 40). */
 export function searchSettings(index, query) {

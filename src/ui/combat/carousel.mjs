@@ -1,3 +1,4 @@
+import { stillOf } from "../../core/media/still.mjs";
 import { buildCarouselView, carouselEffects } from "./carousel-context.mjs";
 import { shownHp } from "./shown-hp.mjs";
 import { trackerOf } from "../../core/looks/looks.mjs";
@@ -5,12 +6,11 @@ import { thumbStyle } from "../../core/items/thumb.mjs";
 
 /** Board 92: the worn look's banner framing for the full body (none: top centre as before). */
 // Owner 2026-12-14: a custom tracker picture (Character images or the worn look) and how it sits in the card.
-const trackerView = (actor, fallback) => { const t = trackerOf(actor?._source?.flags?.buxaframework, actor?.img || fallback); return { img: t.img || fallback, fit: t.banner ? thumbStyle({ thumb: t.banner }) : "" }; };
+const trackerView = (actor, fallback) => { const t = trackerOf(actor?._source?.flags?.buxaframework, actor?.img || fallback); return { img: stillOf(t.img, fallback), fit: t.banner ? thumbStyle({ thumb: t.banner }) : "" }; };
 import { isPlayerActor } from "../../services/encounter.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The carousel's markup for a view (also used by tools/preview-carousel.mjs). Board 45 A: a gold round tab over the

@@ -1,0 +1,33 @@
+{{!-- The card on top of the combat pane: whoever acts, or getting the fight ready (2026-12-24). --}}
+{{#if now}}
+<section class="bxf-cp__now is-{{now.side}}{{#if now.boss}} is-boss{{/if}}{{#if now.hidden}} is-hidden{{/if}}" data-cid="{{now.id}}">
+  <div class="bxf-cp__who">
+    <img src="{{now.img}}" alt="" draggable="false">
+    <div class="bxf-cp__whom">
+      <b class="bxf-cp__nowname">{{now.name}}</b>
+      <small>{{now.sub}}</small>
+      {{#if now.hp}}
+      <div class="bxf-cp__nowhp{{#if now.hp.low}} is-low{{/if}}"><u style="width: {{now.hp.pct}}%"></u>{{#if isGM}}<input type="text" name="hpnow-{{now.id}}" data-cp-edit="hp" data-id="{{now.id}}" value="{{now.hp.value}}" aria-label="{{now.hpLabel}}" autocomplete="off">{{else}}<span>{{now.hp.value}}</span>{{/if}}<i>/ {{now.hp.max}}</i></div>
+      {{/if}}
+    </div>
+  </div>
+  {{#if now.fx.length}}<div class="bxf-cp__fx is-big">{{#each now.fx}}<span style="--f: {{color}}" data-tooltip="{{name}}"><img src="{{img}}" alt="" draggable="false">{{#if left}}<i>{{left}}</i>{{/if}}</span>{{/each}}</div>{{/if}}
+  {{#with now}}{{#if tray}}{{> bxf-cp-tray}}{{/if}}{{/with}}
+</section>
+{{/if}}
+{{#if isGM}}
+{{#if combat.started}}
+{{#if unplaced}}<div class="bxf-cp__bar is-place"><button type="button" data-cp="place">{{placeLabel}}</button></div>{{/if}}
+{{#if over}}<div class="bxf-cp__over"><b>{{localize "BUXA.Cp.AllDown"}}</b><button type="button" data-cp="end">{{localize "BUXA.Cp.EndFight"}}</button></div>{{/if}}
+<div class="bxf-cp__turn">
+  <button type="button" data-cp="prev" aria-label="{{localize "BUXA.Cp.PrevTurn"}}"><i class="fa-solid fa-caret-left" inert></i></button>
+  <button type="button" class="bxf-cp__go" data-cp="next"><b>{{localize "BUXA.Cp.NextTurn"}}</b>{{#if now.next}}<small>{{now.next}}</small>{{/if}}<i class="fa-solid fa-caret-right" inert></i></button>
+</div>
+{{else}}
+<div class="bxf-cp__turn">
+  {{#if unplaced}}<button type="button" class="bxf-cp__go" data-cp="place"><b>{{placeLabel}}</b></button>
+  {{else}}<button type="button" class="bxf-cp__go" data-cp="start" {{#if startWhy}}disabled{{/if}}><b>{{localize "BUXA.Cp.StartFight"}}</b></button>{{/if}}
+</div>
+{{#if otherScene}}<p class="bxf-cp__why">{{startWhy}} <button type="button" data-cp="goScene">{{localize "BUXA.Cp.GoScene"}}</button></p>{{/if}}
+{{/if}}
+{{else}}{{#if myTurn}}<div class="bxf-cp__turn"><button type="button" class="bxf-cp__go" data-cp="endTurn"><b>{{localize "BUXA.Cp.EndTurn"}}</b></button></div>{{/if}}{{/if}}

@@ -11,7 +11,7 @@
  * - Enemies: players see bars without numbers (default), nothing, or exact values; their initiative stays hidden.
  * - Defeated: greyed, then gone once the round they fell in is over (default), or stay grey.
  */
-import { seenAs } from "../../core/effects/display.mjs";
+import { seenNow } from "../../core/effects/special.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 
 export const MAX_EFFECTS = 4;
@@ -22,7 +22,7 @@ export const MAX_EFFECTS = 4;
  * unknown). instances: [instance] → [{ name, img, color, left }]
  */
 export function carouselEffects(instances, isGM) {
-  return instances.filter((i) => ["full", "locked"].includes(seenAs(i.effect?.discovery, isGM === true)))
+  return instances.filter((i) => ["full", "locked"].includes(seenNow(i, isGM === true)))
     .map((i) => ({ name: i.name, img: i.img, color: rarityColorVar(i.rarity), left: Number.isInteger(i.remaining) ? i.remaining : null }));
 }
 /** Cards on each side of the big centre card (board 45). */

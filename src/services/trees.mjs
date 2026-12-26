@@ -23,10 +23,11 @@ import { maySpend, receiversOf } from "../core/party/party.mjs";
  *
  * deps: { gateway, docs: { all() → JournalEntry[], create(data) → doc, remove(doc), actor(id) }, levelOf(actor),
  *         hasItem(actor, uuid), attrOf(actor, key) → score, hasClass(actor, identifier), isGM(),
- *         hasDna(actor, uuid, how), questDone(uuid) (board 101),
+ *         hasDna(actor, uuid, how), questDone(uuid) (board 101), questsDone(uuids) → how many finished quests count,
+ *         chargeRefund(actor, refundCost) → an undo function once paid, or null when it cannot be paid (board 134),
  *         rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
  */
-export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, hasDna = () => false, questDone = () => false, isGM = () => false, playersRefund = () => true, rewards = null, now = () => Date.now() }) {
+export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, hasDna = () => false, questDone = () => false, questsDone = () => 0, chargeRefund = async () => null, isGM = () => false, playersRefund = () => true, rewards = null, now = () => Date.now() }) {
   // History (board 60 D): every change writes a line with the progress it changes.
   const log = (p, k, extra = {}) => withLog(p, { t: now(), k, ...extra });
   const treeOf = (doc) => readTree(doc?._source?.flags?.[MODULE_ID]?.tree);
@@ -153,7 +154,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const t = tree ? { ...saved, tree } : saved;
     const prog = progressOf(t, actor);
     const level = levelFor(t, actor);
-    const points = pointsOf(t.tree, prog, level);
+    const points = pointsOf(t.tree, prog, level, t.tree.earn.quests?.on ? questsDone(t.tree.earn.quests.uuids) : 0);
     const currencies = currencyPoints(t.tree, prog, level);
     const ctx = {
       level: levelOf(actor) ?? 0, hasItem: (u) => hasItem(actor, u), learnedTree: (tid) => learnedAny(tid, actor), pointsLeft: points.left,
@@ -169,7 +170,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const rules = rulesOf(t);
     // Owner 2026-12-05: the world setting playersRemove off makes every refund the GM's.
     const mayRefund = asGM || (playersRefund() && (rules ? rules.refunds && !block : t.tree.refunds === "players"));
-    return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: nextLevelPoint(t.tree, level), mayRefund, party: rules };
+    return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: t.tree.earn.max && points.earned - (t.tree.earn.gm ? prog.gm : 0) >= t.tree.earn.max ? null : nextLevelPoint(t.tree, level), mayRefund, party: rules };
   }
 
   const nextLevelPoint = (tree, level) => (tree.earn.levels.on ? (Math.floor(level / tree.earn.levels.every) + 1) * tree.earn.levels.every : null);
@@ -344,18 +345,23 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const prog = progressOf(t, actor);
     const r = canRefund(t.tree, prog, nodeId);
     if (!r.ok) return r;
+    // Board 134: taking a point back may cost a player money or an item (never the GM, never a rank given for free).
+    const cost = t.tree.refundCost;
+    const unpay = !byGM && cost?.kind && cost.kind !== "none" && r.entry?.free !== true ? await chargeRefund(actor, cost) : () => {};
+    if (!unpay) return { ok: false, reason: "refund-cost" };
     // Taking a node out of a completed group takes its capstone back first, every rank of it (board 60 B).
     let took = false;
     for (const c of r.capstones) {
       while ((progressOf(get(id), actor).ranks[c] ?? 0) > 0) {
         const res = await dropRank(get(id), actor, c, null);
-        if (res?.ok === false) { if (took) await capstones(id, actor, true); return res; }
+        if (res?.ok === false) { if (took) await capstones(id, actor, true); await unpay(); return res; }
         took = true;
       }
     }
     const res = await dropRank(get(id), actor, nodeId);
     // The node stays: its group is still complete, so its capstone comes back.
     if (res?.ok === false && took) await capstones(id, actor, true);
+    if (res?.ok === false) await unpay();
     return res;
   }
 

@@ -4,6 +4,7 @@ import { readActorShowcase } from "../../core/looks/looks.mjs";
 import { sceneHtml, playChange, playEntrances, finishAll } from "./stage-view.mjs";
 import { reducedMotion } from "../hud/prefs-setup.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Roleplay stage, live (board 103 A). Every client draws the stage from the zone's flags (`stage`, `stageLive`); only
@@ -17,7 +18,6 @@ import { openItemMenu } from "../base/item-menu.mjs";
 export function createStageLive({ env, gateway, L, notify }) {
   const doc = env.document;
   const channel = `module.${MODULE_ID}`;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const isGM = () => env.game.user.isGM;
   const flags = (r) => r?._source?.flags?.[MODULE_ID] ?? {};
   const stageOf = (r) => readStage(flags(r).stage);

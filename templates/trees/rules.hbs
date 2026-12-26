@@ -1,0 +1,65 @@
+{{!-- Points and rules (board 134). Context: ui/trees/editor-rules `view`. A field's data-path is its place in the tree. --}}
+{{#*inline "ru-sw"}}<button type="button" class="bxf-ti__sw{{#if on}} is-on{{/if}}" role="switch" aria-checked="{{#if on}}true{{else}}false{{/if}}" data-ru="{{#if do}}{{do}}{{else}}flip{{/if}}" data-path="{{path}}"><span>{{localize text}}</span><i></i></button>{{/inline}}
+{{#*inline "ru-seg"}}<span class="bxf-seg bxf-seg--sm">{{#each opts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ru="set" data-path="{{../path}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>{{/inline}}
+{{#*inline "ru-items"}}<div class="bxf-ru__items" data-tc-drop="{{where}}">{{#each list}}<span class="bxf-ru__item{{#if gone}} is-bad{{/if}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}{{name}}<button type="button" data-ru="drop" data-where="{{../where}}" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}">×</button></span>{{/each}}</div>{{/inline}}
+{{#*inline "ru-type"}}
+<div class="bxf-ru__type" style="--c: {{color}}">
+  <div class="bxf-ru__head">
+    <button type="button" class="bxf-ru__pic" data-ru="img" data-path="{{#if isBase}}earn.img{{else}}cur:{{id}}.img{{/if}}" aria-label="{{localize "BUXA.Tree.Picture"}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</button>
+    <input type="text" data-ruf="text" data-path="{{#if isBase}}earn.name{{else}}cur:{{id}}.name{{/if}}" value="{{name}}" placeholder="{{placeholder}}" maxlength="80" aria-label="{{localize "BUXA.Tree.Name"}}">
+    <input type="color" class="bxf-ti__color" data-ruf="color" data-path="{{#if isBase}}earn.color{{else}}cur:{{id}}.color{{/if}}" value="{{color}}" aria-label="{{localize "BUXA.Tree.Color"}}">
+    {{#if canDel}}<button type="button" class="bxf-ti__x" data-ru="remove" data-value="{{id}}" aria-label="{{localize "BUXA.Tree.Remove"}}">×</button>{{/if}}
+  </div>
+  <div class="bxf-ru__row">{{> ru-sw path=levels.path on=levels.on text="BUXA.TreeEd.Set.levels"}}</div>
+  {{#if levels.on}}<div class="bxf-ru__row is-in"><span>{{localize "BUXA.TreeEd.Set.every"}}</span><input type="number" class="bxf-ti__num" min="1" max="{{levels.maxEvery}}" data-ruf="num" data-path="{{levels.everyPath}}" value="{{levels.every}}" aria-label="{{localize "BUXA.TreeEd.Set.every"}}"><span>{{localize "BUXA.TreeEd.Set.gives"}}</span><input type="number" class="bxf-ti__num" min="1" max="{{levels.maxPoints}}" data-ruf="num" data-path="{{levels.pointsPath}}" value="{{levels.points}}" aria-label="{{localize "BUXA.TreeEd.Set.gives"}}"></div>{{/if}}
+  {{#if quests}}
+  <div class="bxf-ru__row">{{> ru-sw path="earn.quests.on" on=quests.on text="BUXA.TreeEd.Set.quests"}}</div>
+  {{#if quests.on}}<div class="bxf-ru__row is-in"><span>{{localize "BUXA.TreeEd.Set.eachGives"}}</span><input type="number" class="bxf-ti__num" min="1" max="{{quests.max}}" data-ruf="num" data-path="earn.quests.points" value="{{quests.points}}" aria-label="{{localize "BUXA.TreeEd.Set.eachGives"}}"></div>
+  <div class="bxf-ru__items is-in">{{#each quests.list}}<span class="bxf-ru__item{{#if gone}} is-bad{{/if}}">{{name}}<button type="button" data-ru="drop" data-where="quest" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}">×</button></span>{{/each}}<select data-ruf="quest" aria-label="{{localize "BUXA.TreeEd.Set.quests"}}"><option value="">{{#if quests.list.length}}{{localize "BUXA.TreeEd.Set.addQuest"}}{{else}}{{localize "BUXA.TreeEd.Set.anyQuest"}}{{/if}}</option>{{#each quests.add}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select></div>{{/if}}
+  {{/if}}
+  {{#if item.always}}<div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.Set.item"}}</b></div>{{> ru-items item}}{{else}}<div class="bxf-ru__row">{{> ru-sw path=item.path on=item.on text="BUXA.TreeEd.Set.item"}}</div>{{#if item.on}}{{> ru-items item}}{{/if}}{{/if}}
+  <div class="bxf-ru__row">{{> ru-sw path=gm.path on=gm.on text="BUXA.TreeEd.Set.gm"}}</div>
+  {{#if isBase}}<div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.Set.max"}}</b><input type="number" class="bxf-ti__num" min="0" max="9999" data-ruf="num" data-path="earn.max" value="{{max}}" placeholder="{{localize "BUXA.TreeEd.Set.noMax"}}" aria-label="{{localize "BUXA.TreeEd.Set.max"}}"></div>{{/if}}
+</div>
+{{/inline}}
+
+<div class="bxf-ru">
+  <div class="bxf-ru__col">
+    <section style="--c: {{color}}">
+      <div class="bxf-ru__head is-tree"><button type="button" class="bxf-ru__pic" data-ru="img" data-path="img" aria-label="{{localize "BUXA.Tree.Picture"}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</button><input type="text" class="bxf-ti__name" data-ruf="text" data-path="name" value="{{name}}" maxlength="80" aria-label="{{localize "BUXA.Tree.Name"}}"><input type="color" class="bxf-ti__color" data-ruf="color" data-path="color" value="{{color}}" aria-label="{{localize "BUXA.Tree.Color"}}"></div>
+    </section>
+    <section>
+      <h4>{{localize "BUXA.TreeEd.Points"}}</h4>
+      {{#if base}}{{> ru-type base}}{{/if}}
+      {{#each curs}}{{> ru-type this}}{{/each}}
+      <div class="bxf-ru__adds">{{#unless base}}<button type="button" class="bxf-ti__chip is-add" data-ru="addBase">+ {{localize "BUXA.TreeEd.Points"}}</button>{{/unless}}{{#if canAdd}}<button type="button" class="bxf-ti__chip is-add" data-ru="add">+ {{localize "BUXA.Tree.AddCurrency"}}</button>{{/if}}</div>
+    </section>
+  </div>
+  <div class="bxf-ru__col">
+    <section>
+      <h4>{{localize "BUXA.TreeEd.Set.back"}}</h4>
+      <div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.Set.who"}}</b>{{> ru-seg refunds}}</div>
+      <div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.RankCosts"}}</b>{{> ru-seg costs}}</div>
+      {{#if money}}<div class="bxf-ru__row is-in"><input type="number" class="bxf-ti__num" min="1" max="999999" data-ruf="num" data-path="refundCost.amount" value="{{money.amount}}" aria-label="{{localize "BUXA.Gm.Amount"}}"><select data-ruf="pick" data-path="refundCost.cur" aria-label="{{localize "BUXA.Gm.Currency"}}"><option value="">—</option>{{#each money.coins}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/if}}
+      {{#if costItem}}{{> ru-items costItem}}{{/if}}
+    </section>
+    <section>
+      <h4>{{localize "BUXA.Tree.BuildsLabel"}}</h4>
+      <div class="bxf-ru__row">{{> ru-sw path="builds.on" on=builds text="BUXA.TreeEd.Set.builds"}}</div>
+      {{#if builds}}<div class="bxf-ru__row"><b>{{localize "BUXA.Tree.SwapLabel"}}</b>{{> ru-seg swap}}</div>{{#if swapItem}}{{> ru-items swapItem}}{{/if}}{{/if}}
+    </section>
+    <section>
+      <h4>{{localize "BUXA.TreeEd.Set.see"}}</h4>
+      <div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.LookCap"}}</b>{{> ru-seg look}}</div>
+      <div class="bxf-ru__row">{{> ru-sw do="fog" on=fog.on text="BUXA.TreeEd.FogOn"}}</div>
+      {{#if fog.on}}<div class="bxf-ru__row is-in"><input type="number" class="bxf-ti__num" min="0" max="20" data-ruf="fog" value="{{fog.ahead}}" aria-label="{{localize "BUXA.TreeEd.FogAhead"}}"><span>{{localize "BUXA.TreeEd.FogAhead"}}</span></div>{{/if}}
+      <div class="bxf-ru__row">{{> ru-sw path="names" on=names text="BUXA.TreeEd.NamesOn"}}</div>
+      <div class="bxf-ru__row">{{> ru-sw path="flow" on=flow text="BUXA.TreeEd.Flow"}}</div>
+    </section>
+    <section>
+      <h4>{{localize "BUXA.TreeEd.Set.items"}}</h4>
+      <div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.Set.unlock"}}</b></div>{{> ru-items unlock}}
+      <div class="bxf-ru__row"><b>{{localize "BUXA.TreeEd.Set.reset"}}</b></div>{{> ru-items reset}}
+    </section>
+  </div>
+</div>

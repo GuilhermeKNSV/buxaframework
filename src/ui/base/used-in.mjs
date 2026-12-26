@@ -1,19 +1,19 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { findUses } from "../../core/links/used-in.mjs";
 import { linkOf } from "./links.mjs";
+import { esc } from "../../core/html.mjs";
 
 const SKILL_KINDS = new Set(["magic", "passive", "branch", "form"]);
 
 /**
  * "Used in" (board 101, owner 2026-11-29): a small "Used in N" button in the header of the item / skill
- * configuration, the Summon settings and a codex journal (GM only). Click → the list; each row opens that document.
+ * configuration, the Summon settings and a journal's page (GM only). Click → the list; each row opens that document.
  * Hidden when nothing uses it. The world is scanned when a window draws, and the scan is kept until a document changes.
  * deps: { env }
  */
 export function setupUsedIn({ env }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   let cache = null;
   for (const doc of ["Item", "JournalEntry", "Actor", "Scene"]) for (const h of ["create", "update", "delete"]) env.Hooks.on(`${h}${doc}`, () => { cache = null; });
 
@@ -32,8 +32,8 @@ export function setupUsedIn({ env }) {
   function targetOf(app) {
     const cls = app?.options?.classes ?? [];
     if (cls.includes("bxf-item-config")) return { uuid: app.item?.uuid, anchor: ".bxf-config__item", after: true };
-    if (cls.includes("bxf-summoncfg")) return { uuid: app.actor?.uuid, anchor: ".bxf-sumcfg" };
-    if (cls.includes("bxf-codex") && app.current) return { uuid: env.game.journal?.get(app.current)?.uuid, anchor: ".bxf-cx__head" };
+    if (cls.includes("bxf-summoncfg")) return { uuid: app.actor?.uuid, anchor: ".bxf-config__item", after: true, own: "summons" };
+    if (cls.includes("bxf-jp") && app.current) return { uuid: env.game.journal?.get(app.current)?.uuid, anchor: ".bxf-cx__foot, .bxf-cx__body" };
     return null;
   }
 
@@ -51,7 +51,8 @@ export function setupUsedIn({ env }) {
     const anchor = t?.uuid ? root?.querySelector(t.anchor) : null;
     const holder = t?.after ? anchor?.parentElement : anchor;
     if (!anchor || holder?.querySelector(":scope > .bxf-usedin")) return;
-    const uses = findUses(t.uuid, sources());
+    // A summon's window has its own page for what calls it.
+    const uses = findUses(t.uuid, sources()).filter((u) => u.role !== t.own);
     if (!uses.length) return;
     const box = env.document.createElement("div");
     box.className = "bxf-usedin";

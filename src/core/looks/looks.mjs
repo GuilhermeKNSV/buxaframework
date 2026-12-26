@@ -10,10 +10,11 @@ import { isPlainObject } from "../deep.mjs";
 import { readTrack, TRACK_VERSION } from "../sound/tracks.mjs";
 import { thumbOf } from "../items/thumb.mjs";
 import { readStamp } from "../tokens/stamp.mjs";
+import { SWAP_MS } from "./swap-shaders.mjs";
 
 export const LOOKS_VERSION = 1;
 export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
-export const ANIMS = Object.freeze(["fade", "flip", "spin", "pop", "shrink", "flash", "rise", "drop", "glitch", "swirl"]);
+export const ANIMS = Object.freeze(["fade", "flip", "spin", "pop", "shrink", "flash", "rise", "drop", "glitch", "swirl", ...Object.keys(SWAP_MS)]);
 export const DEFAULT_ANIM = "pop";
 export const ANIM_MS = 650;
 /** Showcase placement (owner 2026-11-14): offset in % of the screen, size in %, turn in degrees. */

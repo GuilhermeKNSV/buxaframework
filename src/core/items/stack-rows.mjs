@@ -101,11 +101,11 @@ export function ifDamageFormula(formula, per, stacks) {
 /** What the item's card says it does with stacks (the sheet's "gives" lines). nameOf(uuid) → name */
 export function rowWords(r, { L, F, nameOf }) {
   const name = nameOf(r.uuid) ?? "?";
-  const who = L(`BUXA.ItemStacks.Who.${r.who}`);
+  const who = L(`BUXA.ItemStacks.Says.Who.${r.who}`);
   if (r.kind === "need") return F(`BUXA.ItemStacks.Says.need.${r.cmp}`, { n: r.n, name, who });
   if (r.kind === "take") return r.n ? F("BUXA.ItemStacks.Says.take", { n: r.n, name, who }) : F("BUXA.ItemStacks.Says.takeAll", { name, who });
   if (r.kind === "give") return F(r.chance < 100 ? "BUXA.ItemStacks.Says.giveChance" : "BUXA.ItemStacks.Says.give", { n: r.n, name, who, chance: r.chance, on: L(`BUXA.ItemStacks.On.${r.on}`) });
-  const cond = F(`BUXA.ItemStacks.Says.if.${r.cmp}`, { n: r.n, name, who });
+  const cond = F(`BUXA.ItemStacks.Says.if.${r.cmp}`, { n: r.n, name, who: L(`BUXA.ItemStacks.Says.Has.${r.who}`) });
   const t = r.then ?? {};
   const then = t.kind === "damage" ? F(t.per ? "BUXA.ItemStacks.Says.thenDamagePer" : "BUXA.ItemStacks.Says.thenDamage", { formula: t.formula })
     : t.kind === "give" ? F("BUXA.ItemStacks.Says.thenGive", { n: t.n, name: nameOf(t.uuid) ?? "?" }) : L("BUXA.ItemStacks.Says.thenTake");

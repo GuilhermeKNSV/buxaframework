@@ -6,13 +6,15 @@ import { pickImage } from "../base/image-pick.mjs";
 import { effectDrag, EFFECT_DRAG_TYPE } from "../base/effect-drag.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
-import { newPayload } from "../../core/effects/template.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
-import { buildEffectListView, buildEffectEditorView } from "./effects-context.mjs";
+import { buildEffectListView, buildEffectEditorView, sayOpts } from "./effects-context.mjs";
 import { defaultCounter } from "../../core/effects/stacks.mjs";
-import { newRule, newAction } from "../../core/effects/rules.mjs";
+import { newAction } from "../../core/effects/rules.mjs";
+import { lifeAdds, lifeAdd, lifeDrop, lifeWake, lifeMove } from "../../core/effects/life.mjs";
 import { openPopover } from "../base/popover.mjs";
-import { SWITCH_ON, cycleDtype, toggleStatus, detonateRule } from "./effects-extras-view.mjs";
+import { cycleDtype, toggleStatus, toggleBlock } from "./effects-extras-view.mjs";
+import { esc } from "../../core/html.mjs";
+import { plusLists, plusEdit } from "../options/plus-page.mjs";
 
 /**
  * The Effects windows (M5-5; owner pick board 10 B, design m5/EffectWindow board 11): a list of every effect and a
@@ -41,7 +43,7 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-fx-editor"],
       window: { resizable: true },
-      position: { width: 980, height: 760 }
+      position: { width: 1120, height: 780 }
     };
     static PARTS = {
       page: { template: `${TEMPLATE_ROOT}/effects/editor-page.hbs`, scrollable: [".bxf-fx__page"] },
@@ -49,7 +51,7 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       footer: { template: `${TEMPLATE_ROOT}/effects/editor-footer.hbs` }
     };
 
-    item; d; errors = {};
+    item; d; errors = {}; ui = { open: null, more: false };
     constructor(options) {
       super(options);
       this.item = options.item;
@@ -69,14 +71,30 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
     }
 
     async _prepareContext(options) {
-      return { ...(await super._prepareContext(options)), ...buildEffectEditorView(this.d, this.errors, opts()) };
+      return { ...(await super._prepareContext(options)), ...buildEffectEditorView(this.d, this.errors, this.#opts(), this.ui) };
+    }
+
+    #opts() {
+      const o = opts();
+      return { ...o, lists: plusLists(env, { resources: o.resources, cats: o.cats }) };
+    }
+
+    /** A line was added, taken out, moved or opened: the effect it leaves, and the line to open. */
+    async #life(effect, open = this.ui.open, added = false) {
+      this.ui.open = open;
+      if (effect !== this.d.effect) await this.#change("effect", effect);
+      else await this.render({ parts: ["page"] });
+      // A line just added: its first number or name is ready to type in.
+      const line = added && open ? this.element?.querySelector(".bxf-fx__li.is-open") : null;
+      line?.scrollIntoView({ block: "nearest" });
+      line?.querySelector('.bxf-fx__ctl input[type="text"]')?.select();
     }
 
     #change(path, value, parts = ["page", "summary", "footer"]) {
-      this.d = setPath(this.d, path, value);
+      this.d = path.startsWith("effect.plus.") ? { ...this.d, effect: plusEdit(this.d.effect, path.slice(7), value, "effect") ?? this.d.effect } : setPath(this.d, path, value);
       this.d.dirty = true;
       drafts.set(this.item.uuid, this.d);
-      if (parts) this.render({ parts });
+      return parts ? this.render({ parts }) : undefined;
     }
 
     async _onFirstRender(context, options) {
@@ -98,17 +116,16 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
           const mods = this.d.effect.modifiers.map((m, j) => (j === i ? { ...m, target: { kind, key, field }, mode: FLAT_ONLY.has(`${kind}:${key}`) ? "flat" : m.mode } : m));
           return this.#change("effect.modifiers", mods);
         }
-        if (!t.dataset?.path) return;
-        // Options that are a whole block: on gives its starting values, off removes it.
-        if (t.type === "checkbox" && SWITCH_ON[t.dataset.path]) {
-          this.#change(t.dataset.path, t.checked ? SWITCH_ON[t.dataset.path]() : null);
-          const b = t.checked && t.dataset.path === "effect.aura" ? this.element.querySelector('[data-fx="pickAura"]') : null;
-          return b ? this.#pickEffect(b, (uuid) => this.#change("effect.aura.give", uuid)) : undefined;
+        if (t.dataset?.addAction !== undefined) {
+          const i = Number(t.dataset.addAction);
+          if (!t.value) return;
+          return this.#change(`effect.rules.${i}.do`, [...(this.d.effect.rules[i].do ?? []), newAction(t.value, resourceChoices()[0]?.id ?? "hp")]);
         }
+        if (!t.dataset?.path) return;
         if (t.type === "checkbox") return this.#change(t.dataset.path, t.checked);
         if (t.dataset.path === "effect.ends.save.ability") {
           const cur = this.d.effect.ends?.save;
-          return this.#change("effect.ends.save", t.value ? { ability: t.value, dc: cur?.dc ?? 12, at: cur?.at ?? "end" } : null);
+          return this.#change("effect.ends.save", { ability: t.value, dc: cur?.dc ?? 12, at: cur?.at ?? "end" });
         }
         if (t.tagName === "SELECT" && t.dataset.path.endsWith(".dtype")) return this.#change(t.dataset.path, t.value || null);
         // A rule's "when" changes as a whole: "count reaches" comes with a count and a mode.
@@ -128,49 +145,40 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       if (segBtn) return this.#seg(segBtn.dataset.segPath, segBtn.dataset.segValue);
       const act = e.target.closest?.("[data-fx]");
       if (!act) return;
-      const { fx, trigger, index } = act.dataset;
+      const { fx, index } = act.dataset;
       const e2 = this.d.effect;
-      const list = (t) => `effect.triggers.${t}.payloads`;
       switch (fx) {
         case "img": {
           const path = await pickImage({ current: this.d.img, type: "image" });
           if (path) this.#change("img", path);
           break;
         }
-        case "addResource": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, newPayload("resource", resourceChoices()[0]?.id ?? "hp")]);
-        case "addTrigger": return this.#change(`effect.triggers.${trigger}.on`, true);
-        case "addRoll": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, newPayload("roll")]);
-        case "addCleanse": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, { kind: "cleanse", tag: "", label: "" }]);
+        case "more": this.ui.more = !this.ui.more; return this.render({ parts: ["page"] });
+        case "open": return this.#life(e2, this.ui.open === act.dataset.id ? null : act.dataset.id);
+        case "add": return this.#pickLine(act);
+        case "drop": return this.#life(lifeDrop(e2, act.dataset.id), null);
+        case "wake": return this.#life(lifeWake(e2, act.dataset.id));
+        case "move": { const m = lifeMove(e2, act.dataset.id, act.dataset.to); return this.#life(m.effect, m.open); }
+        case "step": {
+          const { path, by, min, max } = act.dataset;
+          const now = Number(getPath(this.d, path)) || 0;
+          return this.#change(path, Math.min(Number(max), Math.max(Number(min), now + Number(by) * (e.shiftKey ? 5 : 1))));
+        }
         case "status": return this.#change("effect.extra", toggleStatus(e2.extra, act.dataset.value));
+        case "block": return this.#change("effect.extra", toggleBlock(e2.extra, act.dataset.value));
         case "dtype": return this.#change("effect.extra", cycleDtype(e2.extra, act.dataset.value));
         case "pickAura": return this.#pickEffect(act, (uuid) => this.#change("effect.aura.give", uuid));
-        case "addDetonate": return this.#change("effect.rules", [...(e2.rules ?? []), detonateRule(env.foundry.utils.randomID(8), resourceChoices().find((r) => r.id === "hp")?.id ?? resourceChoices()[0]?.id ?? "hp")]);
-        case "removePayload": return this.#change(list(trigger), e2.triggers[trigger].payloads.filter((_, i) => i !== Number(index)));
-        case "addModifier": {
-          const a = attributes()[0];
-          if (!a) return;
-          return this.#change("effect.modifiers", [...e2.modifiers, { target: { kind: "attribute", key: a.key, field: "mod" }, mode: "flat", value: 1 }]);
-        }
-        case "removeModifier": return this.#change("effect.modifiers", e2.modifiers.filter((_, i) => i !== Number(index)));
         // Board 68: a stack's max (or none), and what it turns into at the max.
         case "maxOn": return this.#change("effect.counter.max", e2.counter?.max > 0 ? e2.counter.max : 3);
         case "maxOff": return this.#change("effect.counter.max", 0);
         case "pickInto": return this.#pickInto(act);
-        // Board 68: stack rules ("When … → Do …").
-        case "addRule": return this.#change("effect.rules", [...(e2.rules ?? []), newRule(env.foundry.utils.randomID(8))]);
-        case "removeRule": return this.#change("effect.rules", (e2.rules ?? []).filter((_, i) => i !== Number(index)));
-        case "addAction": {
-          const i = Number(index);
-          const r = e2.rules[i];
-          return this.#change(`effect.rules.${i}.do`, [...(r.do ?? []), newAction(act.dataset.kind, resourceChoices()[0]?.id ?? "hp")]);
-        }
         case "removeAction": {
           const i = Number(index);
           return this.#change(`effect.rules.${i}.do`, e2.rules[i].do.filter((_, j) => j !== Number(act.dataset.action)));
         }
         case "pickRuleEffect": return this.#pickEffect(act, (uuid) => this.#change(act.dataset.path, uuid));
         case "save": return this.#save();
-        case "discard": this.#reset(); return this.render();
+        case "discard": this.#reset(); this.ui.open = null; return this.render();
         case "delete": return this.#delete();
       }
       return undefined;
@@ -183,7 +191,8 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         const e = this.d.effect;
         if ((e.kind ?? "effect") === value) return undefined;
         if (value === "stack") {
-          const counter = e.counter ?? { ...defaultCounter(), max: e.stack?.rule === "stack" ? e.stack.max : 3 };
+          const does = e.modifiers.length > 0 || Object.values(e.triggers).some((t) => t.on && t.payloads.length);
+          const counter = e.counter ?? { ...defaultCounter(), max: e.stack?.rule === "stack" ? e.stack.max : 3, does, timers: e.mode === "timed" ? "shared" : "none" };
           return this.#change("effect", { ...e, kind: "stack", counter, mode: counter.timers === "none" ? "permanent" : "timed", stack: { ...e.stack, rule: "stack" } });
         }
         return this.#change("effect", { ...e, kind: "effect" });
@@ -193,11 +202,8 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         const counter = { ...c, timers: value, again: value === "each" && c.again === "extend" ? "keep" : c.again, atMax: value === "none" && c.atMax === "refresh" ? "ignore" : c.atMax };
         return this.#change("effect", { ...this.d.effect, counter, mode: value === "none" ? "permanent" : "timed", turns: this.d.effect.turns || 2 });
       }
-      if (path === "effect.counter.atMax" && value === "turn" && !this.d.effect.counter?.into?.uuid) {
-        this.#change(path, value);
-        const b = this.element.querySelector('[data-fx="pickInto"]');
-        return b ? this.#pickInto(b) : undefined;
-      }
+      if (path === "effect.mapTip") return this.#change(path, value === "1");
+      if (path === "effect.counter.perSource") return this.#change(path, value === "1");
       if (path === "effect.extra.shield.mode") return this.#change("effect.extra.shield", { mode: value, value: value === "dice" ? "2d6" : 10 });
       if (path.endsWith(".amount.mode")) {
         const start = { dice: "1d4", flat: 1, percent: 10 }[value];
@@ -207,13 +213,47 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       return this.#change(path, value);
     }
 
+    /** "+ Add" of a moment: a searchable list of what it can still get; a search looks through every moment. */
+    #pickLine(anchor) {
+      const at = anchor.dataset.moment;
+      const say = sayOpts(this.#opts());
+      const all = lifeAdds(this.d.effect, say);
+      const row = (x) => `<button type="button" class="bxf-fx-add__row" data-pop="${esc(x.id)}" data-at="${x.at}" data-words="${esc(`${x.label} ${x.words}`.toLowerCase())}"${x.at === at ? "" : " hidden"}><span>${esc(x.label)}</span><small${x.at === at ? " hidden" : ""}>${esc(L(`BUXA.Fx.Life.Moment.${x.at}`))}</small></button>`;
+      const groups = [...new Set(all.map((x) => x.group))];
+      const html = `<div class="bxf-fx-add"><label class="bxf-give__search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-add-search placeholder="${esc(L("BUXA.Fx.Life.Find"))}" aria-label="${esc(L("BUXA.Fx.Life.Find"))}"></label><div class="bxf-fx-add__list">${groups.map((g) => `<section>${g ? `<h4>${esc(g)}</h4>` : ""}${all.filter((x) => x.group === g).sort((a, b) => (b.at === at) - (a.at === at)).map(row).join("")}</section>`).join("")}<p hidden>${esc(L("BUXA.Fx.NoMatch"))}</p></div></div>`;
+      openPopover(this.element, anchor, html, {
+        scope: this.bxfScope, className: "bxf-pop--fxadd",
+        onClick: (b, close) => {
+          close();
+          const next = lifeAdd(this.d.effect, b.dataset.pop, { newId: env.foundry.utils.randomID(8), resource: resourceChoices().find((r) => r.id === "hp")?.id ?? resourceChoices()[0]?.id ?? "hp" });
+          this.#life(next.effect, next.open, true);
+        }
+      });
+      const pop = this.element.querySelector(".bxf-pop--fxadd");
+      const input = pop?.querySelector("[data-add-search]");
+      const show = () => {
+        const q = input.value.toLowerCase().trim();
+        for (const b of pop.querySelectorAll("[data-pop]")) {
+          b.hidden = q ? !q.split(/\s+/).every((w) => b.dataset.words.includes(w)) : b.dataset.at !== at;
+          b.querySelector("small").hidden = b.dataset.at === at;
+        }
+        let any = false;
+        for (const s of pop.querySelectorAll("section")) { s.hidden = !s.querySelector("[data-pop]:not([hidden])"); any ||= !s.hidden; }
+        pop.querySelector("p").hidden = any;
+      };
+      if (!input) return;
+      show();
+      input.addEventListener("input", show);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pop.querySelector("section:not([hidden]) [data-pop]:not([hidden])")?.click(); } });
+      input.focus();
+    }
+
     /** What a stack turns into at its max: a small picker of every other effect, with pictures. */
     #pickInto(anchor) {
       return this.#pickEffect(anchor, (uuid) => this.#change("effect.counter.into", { uuid, count: this.d.effect.counter?.into?.count ?? 1 }));
     }
 
     #pickEffect(anchor, onPick) {
-      const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       const rows = effects.list().filter((r) => r.id !== this.item.id).sort((a, b) => a.name.localeCompare(b.name));
       const tiles = rows.map((r) => `<button type="button" class="bxf-give__tile" data-pop="${esc(r.uuid)}" data-words="${esc(r.name.toLowerCase())}"><span class="bxf-giveic"><img src="${esc(r.img)}" alt=""></span><span class="bxf-give__name"><b>${esc(r.name)}</b><small>${esc(r.line ?? "")}</small></span></button>`).join("");
       const html = `<div class="bxf-give"><label class="bxf-give__search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-give-search placeholder="${esc(L("BUXA.Fx.PickInto"))}" aria-label="${esc(L("BUXA.Fx.PickInto"))}"></label><div class="bxf-give__list"><div class="bxf-give__tiles">${tiles || `<p class="bxf-fx__note">${esc(L("BUXA.Fx.NoOtherEffects"))}</p>`}</div></div></div>`;
@@ -235,6 +275,8 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       if (!res.ok) {
         this.errors = errorsByPath(res.problems);
         if (res.problems.length) notices.warn(F("BUXA.Config.FixProblems", { count: res.problems.length }));
+        // Open the first line that needs fixing.
+        this.ui.open = buildEffectEditorView(this.d, this.errors, this.#opts(), this.ui).life.firstBad ?? this.ui.open;
         return this.render();
       }
       drafts.delete(this.item.uuid);

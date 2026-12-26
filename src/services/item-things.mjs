@@ -1,6 +1,6 @@
 import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { wantedThings, thingsDiff, thingKey } from "../core/items/things.mjs";
-import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
+import { readLoadout, slottedSkillIds, skillFacts, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 
@@ -17,7 +17,7 @@ import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
  */
 export function createItemThings({ moduleId, readRules, docs, skills, effects, logger }) {
   const queues = new Map();
-  const mark = (w) => ({ granted: { schemaVersion: 1, item: w.item, thing: w.thing.id } });
+  const mark = (w) => ({ granted: { schemaVersion: 1, item: w.item, thing: w.thing.id, ...(w.thing.ready ? { ready: true } : {}) } });
   const givenKey = (flags) => {
     const g = flags?.[moduleId]?.granted;
     return g?.item && g?.thing ? thingKey(g.item, g.thing) : null;
@@ -29,14 +29,14 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
     const have = [];
     // A skill in the Skills panel counts as worn (board 57 A), as for its bonuses.
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills),
-      [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[moduleId]?.skill?.branchOf })));
+      [...(actor.items ?? [])].map((it) => skillFacts(it.id, it._source?.flags?.[moduleId])));
     const dnaActive = activeIds(readDna(actor._source?.flags?.[moduleId]?.dna), [...(actor.items ?? [])].map((i) => i.id));
     // Board 95: a form gives while it is on (slotted or not) and nothing while off, as for its bonuses (progression).
     const formsOn = activeFormIds(readForms(actor._source?.flags?.[moduleId]?.forms));
     for (const it of actor.items ?? []) {
       const src = it._source ?? {};
       const key = givenKey(src.flags);
-      if (key) have.push({ key, docId: it.id, type: "Item", move: Boolean(src.flags?.[moduleId]?.skill?.branchOf) });
+      if (key) have.push({ key, docId: it.id, type: "Item", move: Boolean(src.flags?.[moduleId]?.skill?.branchOf), ...(src.flags?.[moduleId]?.skill ? { ready: src.flags[moduleId].granted?.ready === true } : {}) });
       const rules = readRules(src.flags?.[moduleId]);
       // DNA (ADR 0017): what it gives counts only while it is active in a header field.
       const gate = dnaGate(rules?.kind, it.id, dnaActive);
@@ -116,7 +116,8 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
   function involved(actor) {
     for (const it of actor?.items ?? []) {
       const f = it._source?.flags?.[moduleId];
-      if (f?.granted?.item || (Array.isArray(f?.item?.things) && f.item.things.length)) return true;
+      // A DNA that levels up can unlock skills.
+      if (f?.granted?.item || f?.item?.plus?.xp || (Array.isArray(f?.item?.things) && f.item.things.length)) return true;
     }
     for (const ae of actor?.effects ?? []) if (ae._source?.flags?.[moduleId]?.granted?.item) return true;
     return false;

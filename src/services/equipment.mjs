@@ -13,6 +13,8 @@ import { runTransaction } from "./transactions.mjs";
  * deps: { gateway, inventory, journal?, events?, logger }
  */
 export function createEquipment({ gateway, inventory, journal, events, logger }) {
+  // A cursed item stays where it is until something lifts it (services/item-live). Rules that push it out still can.
+  let keep = null;
   async function commit(actor, plan, action) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const rev = inventory.revOf(actor);
@@ -20,11 +22,12 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
       const res = plan(inventory.context(actor, current));
       if (!res.ok) return res;
       if (res.placements === current && !res.sync.length) return res;
+      if (keep && action !== "equip-pushout" && res.sync.some((s) => !s.equipped && actor.items.get(s.id) && keep(actor.items.get(s.id)))) return { ok: false, reason: "cursed" };
       const ids = new Set(inventory.itemsOf(actor).map((i) => i.id));
-      const keep = (m) => Object.fromEntries(Object.entries(m ?? {}).filter(([id]) => ids.has(id)));
+      const only = (m) => Object.fromEntries(Object.entries(m ?? {}).filter(([id]) => ids.has(id)));
       // An item put in a slot leaves its bag (M6): one place at a time.
-      const bags = Object.fromEntries(Object.entries(keep(res.placements.bags)).filter(([id]) => !res.placements.equip?.[id]));
-      const next = { ...res.placements, cells: keep(res.placements.cells), slots: keep(res.placements.slots), equip: keep(res.placements.equip), bags };
+      const bags = Object.fromEntries(Object.entries(only(res.placements.bags)).filter(([id]) => !res.placements.equip?.[id]));
+      const next = { ...res.placements, cells: only(res.placements.cells), slots: only(res.placements.slots), equip: only(res.placements.equip), bags };
       let stale = false;
       const steps = [
         {
@@ -79,6 +82,7 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
   const run = (kind) => (actor, ...args) => (inventory.routed ? inventory.routed("equipment.run", actor, { kind, args }, () => ops[kind](actor, ...args)) : ops[kind](actor, ...args));
 
   return {
+    setKeep: (fn) => { keep = fn; },
     state: (actor) => inventory.equipment(actor),
     /** Drop onto a slot position (drag): swaps with the occupant (R6). */
     equip: run("equip"),

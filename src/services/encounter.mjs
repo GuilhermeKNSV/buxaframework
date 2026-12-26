@@ -1,4 +1,4 @@
-import { encounterName, canJoin, placementSpot, reorderUpdates } from "../core/combat/encounter.mjs";
+import { copyName, encounterName, canJoin, placementSpot, reorderUpdates } from "../core/combat/encounter.mjs";
 import { isDown } from "../core/combat/turns.mjs";
 
 /**
@@ -48,6 +48,9 @@ export function createEncounter({ docs, defeatedStatus, logger }) {
     const data = token
       ? { actorId: actor.id, tokenId: token.id, sceneId: scene.id, hidden: token.hidden }
       : { actorId: actor.id, hidden: !isPC };
+    // Owner 2026-12-24: copies are told apart; the token placed later takes the same name.
+    const name = isPC ? actor.name : copyName(actor.name, (combat.combatants.contents ?? [...combat.combatants]).map((c) => c.name));
+    if (name !== actor.name) data.name = name;
     await combat.createEmbeddedDocuments("Combatant", [data]);
     return { ok: true, placed: Boolean(token) || isPC };
   }
@@ -79,6 +82,7 @@ export function createEncounter({ docs, defeatedStatus, logger }) {
     // Hidden, unless it came from a plan that did not hide it (owner 2026-11-14).
     const hidden = combatant.flags?.buxaframework?.reveal !== true;
     const data = await docs.tokenData(actor, { ...spot, hidden, actorLink: false, flags: tag(combat) });
+    if (combatant._source?.name) data.name = combatant._source.name;
     const [token] = await docs.createTokens(scene, [data]);
     if (!token) return { ok: false, reason: "failed" };
     try {

@@ -1,4 +1,5 @@
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { rarityLists } from "../base/rarity-lists.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DESCRIPTION_LOOKS, DECORATION_PLACES, colorCss, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 
@@ -63,7 +64,7 @@ function colorChoices(path, current, L) {
       { value: "neutral", label: L("BUXA.Writing.Color.neutral"), selected: current === "neutral" || !current },
       { value: "item", label: L("BUXA.Writing.Color.item"), selected: current === "item" }
     ],
-    rarities: RARITIES.map((id) => ({ value: `rarity:${id}`, label: L(`BUXA.Rarity.${id}`), selected: current === `rarity:${id}` })),
+    ...rarityLists(L, current, (id) => `rarity:${id}`),
     isRarity,
     isCustom,
     custom: isCustom ? current : "#d9b25a",

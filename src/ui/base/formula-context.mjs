@@ -1,5 +1,5 @@
 import { formulaNames, resolverFor } from "../../core/progression/calculated.mjs";
-import { parseFormula, describe, evaluate } from "../../core/formula/formula.mjs";
+import { parseFormula, describe, evaluate, lastName } from "../../core/formula/formula.mjs";
 
 /**
  * What formulas can use in this world (ADR 0018), set once at startup so every window's formula box, the item card
@@ -58,12 +58,14 @@ export function exampleCharacter() {
 }
 
 /** A formula written with names (no character): "FOR + Ki Efetivo ÷ 2". */
+/** The words, or the equation as written when it can't be read. */
+export const formulaSays = (text) => { try { return formulaWords(text) || text; } catch { return text; } };
 export function formulaWords(text) {
   const p = parseFormula(text);
   if (!p.ok || !p.ast) return "";
   const names = new Map(worldFormulaNames().map((n) => [n.ref, n.label]));
   const key = (r) => (r.kind === "lv" ? "lv" : `${r.kind}:${r.id}${r.field ? `.${r.field}` : ""}`);
-  return describe(p.ast, (r) => (r.kind === "l" ? (r.id === "raw" ? "last dice" : "last total") : names.get(key(r)) ?? "?"));
+  return describe(p.ast, (r) => (r.kind === "l" ? lastName(r.id) : names.get(key(r)) ?? "?"));
 }
 
 /** Evaluate with a scope. → { value, steps } | null */

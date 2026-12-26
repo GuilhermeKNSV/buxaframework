@@ -1,0 +1,68 @@
+/* Quest journals (board 126 A): the text, objectives as outlined rows, rewards as tiles; the stamp; the pinned list. */
+@layer bxf.features {
+  .bxf-jq { display: flex; flex-direction: column; }
+  .bxf-jq .bxf-jq__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 12px; color: var(--bxf-ink-muted); font-size: 13.5px; }
+  .bxf-jq .bxf-jq__rarity { color: var(--q); font-weight: 700; }
+  .bxf.application .bxf-jq .bxf-jq__meta label { display: inline-flex; align-items: center; gap: 4px; }
+  .bxf.application .bxf-jq input { height: 26px; padding: 0 6px; border: 0; background: none; color: var(--bxf-text-strong); font: 600 13.5px/1 var(--bxf-font-sans); }
+  .bxf.application .bxf-jq .bxf-jq__meta input { field-sizing: content; min-width: 28px; max-width: 220px; }
+  .bxf-jq .bxf-jq__link { color: var(--bxf-accent); font-weight: 600; }
+  .bxf-jq .bxf-jq__who { margin-left: auto; }
+  .bxf-jq .bxf-k-seg { max-width: 420px; margin-bottom: 12px; }
+  .bxf.application .bxf-jq .bxf-jq__story { display: block; field-sizing: content; width: calc(100% + 16px); min-height: 44px; margin: 0 -8px; padding: 6px 8px; border: 0; background: none; color: var(--bxf-text-body); font: 400 15px/1.6 var(--bxf-font-sans); white-space: pre-line; resize: none; }
+
+  .bxf-jq .bxf-jq__list { display: grid; gap: 4px; }
+  .bxf-jq .bxf-jq__obj { position: relative; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 8px 3px 11px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font-weight: 500; font-size: 14.5px; transition: border-color 140ms ease; }
+  .bxf-jq .bxf-jq__box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-accent-ink); font-size: 11px; }
+  .bxf-jq button.bxf-jq__box { position: relative; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms var(--bxf-ease); }
+  .bxf-jq button.bxf-jq__box::after { content: ""; position: absolute; inset: -11px; }
+  .bxf-jq button.bxf-jq__box:active { transform: scale(0.9); }
+  .bxf-jq .bxf-jq__box i { opacity: 0; transform: scale(0.6); transition: opacity 120ms ease, transform 180ms var(--bxf-ease); }
+  .bxf-jq .is-done .bxf-jq__box { border-color: var(--bxf-accent); background: var(--bxf-accent); }
+  .bxf-jq .is-done .bxf-jq__box i { opacity: 1; transform: none; }
+  .bxf-jq .bxf-jq__text { flex: 1; min-width: 0; }
+  .bxf.application .bxf-jq .bxf-jq__text input { width: 100%; margin-left: -6px; font-weight: 500; font-size: 14.5px; }
+  .bxf.application .bxf-jq .is-done .bxf-jq__text, .bxf.application .bxf-jq .is-done .bxf-jq__text input { color: var(--bxf-ink-muted); }
+  .bxf-jq .bxf-jq__obj.is-hidden { border-style: dashed; background: none; }
+  .bxf-jq .bxf-jq__count { flex: none; display: flex; align-items: center; gap: 4px; color: var(--bxf-accent); font: 700 18px/1 var(--bxf-font-display); font-variant-numeric: tabular-nums; }
+  .bxf.application .bxf-jq .bxf-jq__count input { field-sizing: content; min-width: 20px; padding: 0 3px; color: inherit; font: inherit; }
+  .bxf-jq .bxf-jq__bar { position: absolute; inset: auto 0 0; height: 2px; background: var(--q); transform-origin: 0 50%; transition: transform 260ms var(--bxf-ease); }
+  .bxf-jq .bxf-jq__ic { flex: none; width: 28px; height: 30px; justify-content: center; color: var(--bxf-ink-muted); font-size: 12px; transition: color 140ms ease, opacity 140ms ease; }
+  .bxf-jq .bxf-jq__ic:disabled { color: var(--bxf-ink-faint); }
+  .bxf-jq .bxf-jq__ic.is-on { color: var(--bxf-accent); }
+  .bxf.application .bxf-jq .bxf-jq__new { display: flex; align-items: center; gap: 10px; min-height: 42px; margin-top: 4px; padding: 0 11px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-ink-muted); cursor: text; }
+  .bxf-jq .bxf-jq__new > i { width: 20px; text-align: center; }
+  .bxf.application .bxf-jq .bxf-jq__new input { flex: 1; margin-left: -6px; font-weight: 500; font-size: 14.5px; }
+  .bxf.application .bxf-jq .bxf-jq__new input:is(:hover, :focus) { background: none; box-shadow: none; }
+  .bxf-jq .bxf-jq__new:focus-within { border-color: var(--bxf-accent); }
+
+  .bxf-jq .bxf-jq__rws { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bxf-jq .bxf-jq__rw { gap: 9px; min-height: 44px; padding: 5px 13px 5px 5px; border: 1px solid var(--c, var(--bxf-line)); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font-size: 13.5px; transition: border-color 140ms ease, transform 140ms var(--bxf-ease); }
+  .bxf-jq .bxf-jq__rw:active { transform: scale(0.98); }
+  .bxf-jq .bxf-jq__rw img { flex: none; width: 32px; height: 32px; object-fit: cover; }
+  .bxf-jq .bxf-jq__rw > i { display: grid; place-items: center; width: 32px; height: 32px; color: var(--bxf-ink-muted); font-size: 14px; }
+  .bxf-jq .bxf-jq__rw > i.is-off { width: auto; font-size: 11px; }
+  .bxf-jq .bxf-jq__rw b { font-weight: 600; color: var(--c, inherit); }
+  .bxf-jq .bxf-jq__rw.is-hidden { border-style: dashed; background: none; }
+  .bxf-jq .bxf-jq__rw.is-add { border: 1px dashed var(--bxf-line-strong); background: none; color: var(--bxf-ink-muted); font-weight: 600; }
+  .bxf-jp .bxf-jq__stamp { position: absolute; right: 30px; bottom: 26px; padding: 5px 14px 3px; border: 4px solid var(--bxf-valid); color: var(--bxf-valid); font: 700 24px/1.1 var(--bxf-font-display); letter-spacing: 0.14em; text-transform: uppercase; rotate: -10deg; opacity: 0.9; pointer-events: none; }
+  .bxf-jp :not(.has-pic) > * .bxf-jq__stamp { bottom: 4px; }
+  .bxf-jp .bxf-jq__stamp.is-failed { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }
+  .bxf-jp .bxf-jq__stamp.is-fresh { animation: bxf-jq-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  @keyframes bxf-jq-stamp { 0% { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: 0.94; } 100% { opacity: 0.9; scale: 1; } }
+  @media (hover: hover) and (pointer: fine) {
+    .bxf-jq .bxf-jq__obj:hover { border-color: var(--bxf-line-strong); }
+    .bxf-jq .bxf-jq__obj:not(:hover, :focus-within) .bxf-jq__ic:not(.is-on, .bxf-jq__count > *) { opacity: 0; }
+    .bxf-jq button.bxf-jq__box:hover, .bxf-jq .bxf-jq__rw:hover { border-color: var(--bxf-accent); }
+    .bxf-jq :is(.bxf-jq__ic:not(:disabled), .is-add):hover { color: var(--bxf-accent); }
+  }
+
+  /* Pinned quests on the player's screen. */
+  .bxf.bxf-qpins { position: fixed; z-index: 40; top: 240px; right: 330px; display: flex; flex-direction: column; width: 250px; background: color-mix(in srgb, var(--bxf-surface-0) 94%, transparent); box-shadow: 0 0 0 1px var(--bxf-gold-line), var(--bxf-shadow-window); }
+  .bxf-qpins .bxf-qpins__head { padding: 9px 12px 7px; border-bottom: 1px solid var(--bxf-line); color: var(--bxf-accent); font: 700 14px/1 var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; cursor: grab; }
+  .bxf-qpins .bxf-qpins__q { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 8px 12px; border: 0; border-left: 3px solid var(--q); border-bottom: 1px solid var(--bxf-line); border-radius: 0; background: none; box-shadow: none; color: var(--bxf-text-body); font: 500 12.5px/1.35 var(--bxf-font-sans); text-align: left; transition: background-color 120ms ease; cursor: pointer; }
+  .bxf-qpins .bxf-qpins__q:hover { background: var(--bxf-surface-1); }
+  .bxf-qpins .bxf-qpins__q b { overflow: hidden; color: var(--bxf-text-strong); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-qpins .bxf-qpins__bar { height: 3px; margin-top: 4px; background: var(--bxf-line-strong); }
+  .bxf-qpins .bxf-qpins__bar span { display: block; height: 100%; background: var(--q); }
+}

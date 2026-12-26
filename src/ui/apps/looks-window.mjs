@@ -3,12 +3,15 @@ import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { fillSlots, swapSlots, wirePictureSlots } from "../base/picture-slots.mjs";
 import { ANIMS, LOOK_LIMITS, ORIGINAL_LOOK } from "../../core/looks/looks.mjs";
+import { SWAP_SHADERS, isSwap } from "../../core/looks/swap-shaders.mjs";
+import { createSwapPreview } from "../tokens/swap-preview.mjs";
+import { RARITY_HEX } from "../../core/rarity.mjs";
 import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { wireThumbEditor } from "./thumb-editor.mjs";
 
 /**
  * Looks window (board 43): an actor's look cards on the left (the worn one marked), the chosen card's editor on the
- * right (name, token and full-body pictures, one of ten animations with a live preview). Saves as you change;
+ * right (name, token and full-body pictures, one of the animations with a live preview). Saves as you change;
  * "Wear this look" switches now. One window per actor; it follows changes made elsewhere (another client, the token
  * right-click strip).
  *
@@ -32,7 +35,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, toke
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-lk-window"],
       window: { resizable: true, icon: "fa-solid fa-masks-theater" },
-      position: { width: 760, height: "auto" },
+      position: { width: 880, height: "auto" },
       actions: {
         bxfLookPick: LooksWindow.#pick, bxfLookAdd: LooksWindow.#add, bxfLookImage: LooksWindow.#image,
         bxfLookAnim: LooksWindow.#anim, bxfLookPlay: LooksWindow.#play, bxfLookDuplicate: LooksWindow.#duplicate,
@@ -45,6 +48,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, toke
     constructor(actor, options = {}) {
       super({ id: `bxf-looks-${keyOf(actor).replace(/[^\w-]/g, "-")}`, ...options });
       this.actor = actor;
+      this.swap = createSwapPreview(env);
       const l = looks.read(actor);
       this.selected = l.worn ?? l.cards[0]?.id ?? null;
       this.hook = null; // registered on first render, so a window never rendered leaves no hook behind
@@ -66,7 +70,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, toke
         // Board 92: how the full body sits in the combat banner (this look's framing).
         // Owner 2026-12-14: Custom tracker, a picture of its own for the tracker (else the full body), framed the same way.
         banner: card?.art || card?.tracker ? { ...thumbOf({ thumb: card.banner }), img: card.tracker || card.art, custom: Boolean(card.tracker), whole: card.banner?.fit === "whole", style: card.banner ? thumbStyle({ thumb: card.banner }) : "--tz:1;--tx:50%;--ty:0%", set: Boolean(card.banner) } : null,
-        anims: ANIMS.map((id) => ({ id, label: animLabel(id), on: card?.anim === id })),
+        animSets: [ANIMS.filter((id) => !SWAP_SHADERS[id]), ANIMS.filter((id) => SWAP_SHADERS[id])].map((ids, i) => ({ label: L(`BUXA.Lk.AnimSet.${i ? "blend" : "move"}`), anims: ids.map((id) => ({ id, label: animLabel(id), on: card?.anim === id })) })),
         animHint: card ? `${animLabel(card.anim)}: ${L(`BUXA.Lk.Anims.${card.anim}.Hint`)}` : ""
       };
     }
@@ -126,11 +130,26 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, toke
     /** Plays the chosen animation on the preview token (CSS keyframes bxf-lk-<anim>, motion.css respects reduced motion). */
     #preview() {
       const el = this.element?.querySelector("[data-bxf-look-preview]");
-      const anim = looks.read(this.actor).cards.find((c) => c.id === this.selected)?.anim;
+      const card = looks.read(this.actor).cards.find((c) => c.id === this.selected);
+      const anim = card?.anim;
       if (!el || !anim) return;
       el.dataset.anim = "";
+      if (isSwap(anim) && card.token && !env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return void this.#blend(el, card);
+      this.swap.stop();
+      el.parentElement.classList.remove("is-blending");
       void el.offsetWidth;
       el.dataset.anim = anim;
+    }
+
+    /** The ones that blend two pictures: from the token worn now (or another look's) to this look's. */
+    async #blend(el, card) {
+      const stage = el.parentElement;
+      const l = looks.read(this.actor);
+      const pics = [l.cards.find((c) => c.id === l.worn)?.token, l.base?.token, this.actor.prototypeToken?.texture?.src, ...l.cards.map((c) => c.token), this.actor.img];
+      const hex = RARITY_HEX[card.stamp?.rarity] ?? card.stamp?.color;
+      const color = /^#[0-9a-f]{6}$/i.test(hex ?? "") ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) : null;
+      const ok = await this.swap.play(stage.querySelector("canvas"), { id: card.anim, from: pics.find((p) => p && p !== card.token) ?? card.token, to: card.token, color, onStart: () => stage.classList.add("is-blending") });
+      if (!ok) el.dataset.anim = "flash";
     }
 
     static #pick(_e, el) { this.selected = el.dataset.id; return this.render(); }

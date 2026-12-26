@@ -1,6 +1,5 @@
 import { notices } from "../base/notices.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The build picker on the Skill Trees tab (board 60 C): "Build: Battle Healer ▾" opens a small menu with the saved

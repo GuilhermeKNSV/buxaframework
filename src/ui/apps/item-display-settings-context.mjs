@@ -1,5 +1,6 @@
+import { rarityLists } from "../base/rarity-lists.mjs";
 import { ITEM_CHOICES, LINE_CHOICES, DESCRIPTION_MODES, WEIGHT_UNITS } from "../../core/items/display-defaults.mjs";
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { ANIMATED_RARITIES, baseRarity, RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { LOOK_BACKGROUNDS } from "../../core/items/display-defaults.mjs";
 import { POWER_FORMS, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
 import { DAMAGE_COLORS } from "../../core/items/damage-types.mjs";
@@ -41,7 +42,7 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
     conditionCustom: !["auto", "hide"].includes(draft.line.condition),
     conditionText: ["auto", "hide"].includes(draft.line.condition) ? "" : draft.line.condition,
     conditionDiffer: differ("line.condition", "Lines"),
-    rarities: RARITIES.map((id) => ({ value: id, label: L(`BUXA.Rarity.${id}`), selected: id === draft.newItem.rarity })),
+    ...rarityLists(L, draft.newItem.rarity),
     descriptionModes: seg("newItem.descriptionMode", DESCRIPTION_MODES, draft.newItem.descriptionMode, "BUXA.IDS.DescMode"),
     stackSize: draft.newItem.stackSize,
     weightUnits: seg("weightUnit", WEIGHT_UNITS, draft.weightUnit, "BUXA.Config.WeightUnit"),
@@ -54,7 +55,7 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
       diceSizes: seg("look.diceSize", DICE_SIZES, draft.look.diceSize ?? "normal", "BUXA.Writing.DiceLook.size"),
       diceGlows: seg("look.diceGlow", DICE_GLOWS, draft.look.diceGlow ?? "off", "BUXA.Writing.DiceLook.glow"),
       bgOpacity: draft.look.bgOpacity, bgBrightness: draft.look.bgBrightness,
-      beams: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 })),
+      beams: [...RARITIES, ...ANIMATED_RARITIES.filter((id) => baseRarity(id) === id)].map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 })),
       // Owner 2026-11-27: the damage type written under a roll, in its colour; each one changeable.
       damage: Object.keys(DAMAGE_COLORS).map((id) => ({ id, label: L(`BUXA.Dmg.${id}`), value: draft.look.damageColors?.[id] ?? DAMAGE_COLORS[id], own: Boolean(draft.look.damageColors?.[id]) }))
     },

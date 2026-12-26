@@ -1,7 +1,7 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { ANIMATED_RARITIES, isAnimated, RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData, newCount, newNames, NEW_COUNT_MAX, rememberedChoices } from "../../core/creation/new-document.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 import { quickAttackSet, quickRange, quickProblems } from "../../core/creation/quick-attacks.mjs";
@@ -18,7 +18,7 @@ export function startParts(id, { L, F, resource, attribute, field }) {
   const d = effectDoes(e, { L, F, resource, attribute, field });
   const t = d.triggers[0];
   const parts = t ? [...t.payloads[0], { text: ` ${L(`BUXA.Item.Fx.When.${t.trigger}`)}` }] : [...(d.modifiers[0] ?? [])];
-  if (e.mode === "timed" && id !== "once") parts.push({ text: ` · ${F("BUXA.Fx.Turns", { n: e.turns })}` });
+  if (e.mode === "timed" && id !== "once") parts.push({ text: ` · ${F(e.turns === 1 ? "BUXA.Fx.Turn" : "BUXA.Fx.Turns", { n: e.turns })}` });
   if (e.mode === "passive") parts.push({ text: ` · ${L("BUXA.Fx.Mode.passive").toLowerCase()}` });
   return parts;
 }
@@ -47,7 +47,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       window: { resizable: false },
       position: { width: 560, height: "auto" },
       actions: {
-        bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewMagic: NewDocument.#magic,
+        bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewAnimated: NewDocument.#animated, bxfNewMagic: NewDocument.#magic,
         bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create, bxfNewPreset: NewDocument.#preset, bxfNewQuick: NewDocument.#quick
       }
     };
@@ -62,6 +62,8 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       // last time for this kind of document (this browser only); a preset asked for by the caller still wins.
       const last = rememberedChoices(NewDocument.#last()[mode], LAST_FIELDS[mode]);
       for (const k of Object.keys(last)) if (!(k === "preset" && options.preset)) this.d[k] = last[k];
+      // The + menu already asked which kind.
+      if (mode === "item" && options.skill !== undefined) this.d.skill = options.skill;
     }
     static #last() { try { return JSON.parse(env.localStorage?.getItem?.(LAST_KEY) ?? "{}") ?? {}; } catch { return {}; } }
     #remember() {
@@ -78,7 +80,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       this.#remember();
       if (d.mode === "actor") return { n: this.#actorView() };
       const fx = d.mode === "effect";
-      const rarityName = L(`BUXA.Rarity.${d.rarity}`);
+      const rarityName = L(`BUXA.Rarity.${d.rarity}`), animatedOn = this.animated ?? isAnimated(d.rarity);
       const folder = d.folder ? env.game.folders.get(d.folder)?.name : null;
       const o = { L, F, resource: resourceLabel, attribute: attrLabel, field: (f) => L(`BUXA.Fx.Field.${f}`) };
       return { n: {
@@ -86,7 +88,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         img: d.img || (fx ? "icons/svg/aura.svg" : env.CONFIG.Item.documentClass.DEFAULT_ICON ?? "icons/svg/item-bag.svg"),
         name: d.name, placeholder: L(fx ? "BUXA.New.EffectPlaceholder" : "BUXA.New.ItemPlaceholder"),
         rarityText: F("BUXA.New.RarityIs", { rarity: rarityName }),
-        rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
+        animatedOn, rarities: (animatedOn ? ANIMATED_RARITIES : RARITIES).map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), on: id === d.rarity })),
         // ADR 0017: DNA is made here too (no dnd5e type to pick; it is never an inventory item).
         isSkill: ["magic", "passive", "branch", "form", "dna"].includes(d.skill),
         skillKinds: [{ id: "", label: L("BUXA.Disc.ItemKind.item"), on: !d.skill },
@@ -138,6 +140,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       const path = await pickImage({ current: this.d.img });
       if (path) { this.d.img = path; this.#redraw(); }
     }
+    static #animated(_e, el) { this.animated = el.getAttribute("aria-pressed") !== "true"; this.#redraw(); }
     static #rarity(_e, el) { this.d.rarity = el.dataset.value; this.#redraw(); }
     static #magic(_e, el) { this.d.skill = el.dataset.value ?? ""; this.#redraw(); }
     static #start(_e, el) {

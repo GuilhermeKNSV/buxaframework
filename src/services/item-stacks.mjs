@@ -19,16 +19,19 @@ export function createItemStacks({ effects, docs, roll, now = () => Date.now() }
   const nameOf = async (uuid) => (await docs.fromUuid(uuid))?.name ?? "?";
   const rarityOf = async (uuid) => readItemRules((await docs.fromUuid(uuid))?._source?.flags?.[MODULE_ID]?.item)?.rarity ?? "common";
 
-  /** Before the use: → { ok, until } | { ok: false, reason: "stack-needs", row } */
-  function check(item, rules) {
-    const res = checkNeeds(rules?.stacks, (who, uuid) => countOn(actorFor(item, who), uuid));
+  /** Who a use landed on, as actors. */
+  const landedOn = async (uuids) => (await Promise.all((uuids ?? []).map((uuid) => docs.fromUuid(uuid)))).filter(Boolean);
+
+  /** Before the use (o.hit: the actor the pointer picked): → { ok, until } | { ok: false, reason: "stack-needs", row } */
+  function check(item, rules, o = {}) {
+    const res = checkNeeds(rules?.stacks, (who, uuid) => countOn((who === "target" && o.hit) || actorFor(item, who), uuid));
     return res.ok ? res : { ok: false, reason: "stack-needs", row: res.row, have: res.have };
   }
 
   /** One give / take on an actor, now. → a card line (effectLine) */
   async function doRow(r, actor, item) {
     const name = await nameOf(r.uuid);
-    const base = { name, targetName: actor.name, rarity: await rarityOf(r.uuid) };
+    const base = { name, target: actor.uuid, targetName: actor.name, rarity: await rarityOf(r.uuid) };
     if (r.kind === "give") {
       if (r.chance < 100) {
         const d100 = (await roll("1d100")).total;
@@ -48,40 +51,50 @@ export function createItemStacks({ effects, docs, roll, now = () => Date.now() }
   /** A row waiting in the card for the GM. */
   const waiting = async (r, actor, item, by, extra = {}) => ({
     ok: true, pending: true, id: `s${now().toString(36)}${r.id}`, name: `${await nameOf(r.uuid)}${r.n > 1 ? ` ×${r.n}` : ""}${r.chance < 100 ? ` (${r.chance}%)` : ""}`,
-    rarity: await rarityOf(r.uuid), target: actor.uuid, targetName: actor.name, item: item.uuid, by, stack: { row: r.id, ...extra }
+    rarity: await rarityOf(r.uuid), target: actor.uuid, targetName: actor.name, item: item.uuid, by, stack: { row: r.id, ...extra },
+    // Sure to land: it can share a line with the item's other ways of giving it (core/effects/waiting).
+    ...(r.kind === "give" && r.chance >= 100 ? { uuid: r.uuid, plain: await nameOf(r.uuid), n: r.n } : {})
   });
 
-  /** After the use: the rows (up to `until`, where an unmet "skip" need stops them). → [card line] */
-  async function run(item, rules, until = Infinity) {
+  /**
+   * After the use: the rows (up to `until`, where an unmet "skip" need stops them). → [card line]
+   * o.hit: who the use landed on ([uuid]: the pointer's pick, 2026-12-23): "the target" is each of them, before Foundry's own targets.
+   */
+  async function run(item, rules, until = Infinity, o = {}) {
     const rows = (rules?.stacks ?? []).slice(0, until);
     const out = [];
     const user = docs.user();
+    const hit = await landedOn(o.hit);
     for (const r of rows) {
       // A "show only" row is listed on the item, never run (owner 2026-11-29).
       if (r.kind === "need" || r.showOnly) continue;
-      const actor = actorFor(item, r.who);
-      if (!actor) { out.push({ ok: false, name: await nameOf(r.uuid), targetName: "", reason: "no-target" }); continue; }
-      const other = actor !== item.actor;
-      if (r.kind === "if") {
-        const have = countOn(actor, r.uuid);
-        if (!compare(r.cmp, have, r.n)) continue;
-        const t = r.then ?? {};
-        if (t.kind === "damage") {
-          const formula = ifDamageFormula(t.formula, t.per, have);
-          const total = (await roll(formula)).total;
-          out.push({ ok: true, name: await nameOf(r.uuid), stacks: have, targetName: actor.name, rarity: await rarityOf(r.uuid), lines: [{ kind: "roll", formula, total, label: "" }] });
-          continue;
-        }
-        const then = t.kind === "give" ? { ...r, kind: "give", uuid: t.uuid, n: t.n, chance: 100, on: "use" } : { ...r, kind: "take", n: 0 };
-        if (other && !actor.isOwner) out.push(await waiting(then, actor, item, user.id, { then: true }));
-        else out.push(await doRow(then, actor, item));
-        continue;
-      }
-      // give / take: "on hit" and rows on someone this user does not own wait for the GM's Apply.
-      if (other && (r.on === "hit" || !actor.isOwner || user.isGM !== true)) out.push(await waiting(r, actor, item, user.id));
-      else out.push(await doRow(r, actor, item));
+      const on = r.who === "target" && hit.length ? hit : [actorFor(item, r.who)].filter(Boolean);
+      if (!on.length) out.push({ ok: false, name: await nameOf(r.uuid), targetName: "", reason: "no-target" });
+      for (const actor of on) await runRow(r, actor, item, user, out);
     }
     return out;
+  }
+
+  async function runRow(r, actor, item, user, out) {
+    const other = actor !== item.actor;
+    if (r.kind === "if") {
+      const have = countOn(actor, r.uuid);
+      if (!compare(r.cmp, have, r.n)) return;
+      const t = r.then ?? {};
+      if (t.kind === "damage") {
+        const formula = ifDamageFormula(t.formula, t.per, have);
+        const total = (await roll(formula)).total;
+        out.push({ ok: true, name: await nameOf(r.uuid), stacks: have, targetName: actor.name, rarity: await rarityOf(r.uuid), lines: [{ kind: "roll", formula, total, label: "" }] });
+        return;
+      }
+      const then = t.kind === "give" ? { ...r, kind: "give", uuid: t.uuid, n: t.n, chance: 100, on: "use" } : { ...r, kind: "take", n: 0 };
+      if (other && !actor.isOwner) out.push(await waiting(then, actor, item, user.id, { then: true }));
+      else out.push(await doRow(then, actor, item));
+      return;
+    }
+    // give / take: "on hit" and rows on someone this user does not own wait for the GM's Apply.
+    if (other && (r.on === "hit" || !actor.isOwner || user.isGM !== true)) out.push(await waiting(r, actor, item, user.id));
+    else out.push(await doRow(r, actor, item));
   }
 
   /** GM: Apply on a waiting row. entry: { item, target, by, stack: { row, then } } → card line */
@@ -99,5 +112,5 @@ export function createItemStacks({ effects, docs, roll, now = () => Date.now() }
     return doRow(r, actor, item);
   }
 
-  return { check, run, confirm, countOn };
+  return { check, landedOn, run, confirm, countOn };
 }

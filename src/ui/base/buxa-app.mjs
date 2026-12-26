@@ -5,6 +5,7 @@ import { enhanceFormulaBoxes } from "./formula-box.mjs";
 import { addPickButtons, wirePickButtons } from "./doc-picker.mjs";
 import { worldFormulaNames, exampleCharacter } from "./formula-context.mjs";
 import { readScroll, putScroll, scrollKey } from "./scroll-keep.mjs";
+import { createTypingKeeper } from "./keep-typing.mjs";
 
 /**
  * Base behavior for every Buxa ApplicationV2 window (ADR 0013):
@@ -22,6 +23,7 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
   return (Base) =>
     class BuxaApp extends Base {
       #scope = null;
+      #typing = createTypingKeeper();
 
       /** Key for remembered UI state; documents use their uuid so state follows the document. */
       get bxfStateKey() {
@@ -38,6 +40,7 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         this.#scope.listen(this.element, "click", (event) => {
           handleTabClick(event, this.element, tabMemory, this.bxfStateKey);
         });
+        this.#typing.wire(this.element, this.#scope);
         // Owner 2026-12-13: scroll is remembered as it happens, so a redraw (or a browser reset) cannot lose it.
         this.#scope.listen(this.element, "scroll", (e) => {
           const el = e.target;
@@ -75,6 +78,9 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         for (const [k, v] of readScroll(this.element)) this.#scroll.set(k, v);
       }
 
+      /** A redraw while someone types neither saves half a word nor loses it. */
+      _replaceHTML(...args) { return this.#typing.around(this.element, () => super._replaceHTML(...args)); }
+
       /**
        * Puts the remembered scroll back now and again once the page has finished drawing (a window may add or move
        * parts after the redraw, e.g. the token groups or an editor inside the Buxa settings).
@@ -99,6 +105,8 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         // ADR 0018: formula boxes with the world's names (a window may redraw them with its own, e.g. a draft).
         if (this.element.querySelector("[data-fbox]")) enhanceFormulaBoxes(this.element, { names: worldFormulaNames(), sample: exampleCharacter() });
         // Owner 2026-12-13: every scrolled box keeps its place, not only tab panels.
+        const kept = this.#typing.restore(this.element);
+        if (kept) (globalThis.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(() => this.#typing.restore(this.element, kept));
         this.bxfRestoreScroll();
       }
 

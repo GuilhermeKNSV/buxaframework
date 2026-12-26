@@ -1,8 +1,9 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
 import { createNamedZones } from "./named-zones.mjs";
-import { createZonesPanel } from "./zones-panel.mjs";
+import { createZonesPage } from "../gm/page-zones.mjs";
 import { createTeleportLinks } from "./teleport-link.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Zones of a scene (board 98): the Zones tool in the scene's left toolbar (GM), roleplay zones (only moving inside),
@@ -16,7 +17,6 @@ import { createTeleportLinks } from "./teleport-link.mjs";
  */
 export function createSceneAreas({ env, gateway, L, F, notify }) {
   const doc = env.document;
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const scene = () => env.canvas?.scene ?? null;
   const flagsOf = (r) => r._source?.flags?.[MODULE_ID] ?? {};
   const kindOf = (r) => kindOfRegion(flagsOf(r));
@@ -63,6 +63,22 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   // ── Zones tool (GM) ─────────────────────────────────────────────────────────────────────────
+  /**
+   * Turn a canvas layer on for our own toolbar entry. A layer that wakes up switches the toolbar to the entry named after it
+   * (InteractionLayer.activate reads layerOptions.name once), which threw the Zones tool out to Regions > Select: the drawn
+   * shape and the kind were lost. That one read gets our name.
+   */
+  function activateAs(layer, control) {
+    if (!layer?.activate) return;
+    const cls = layer.constructor;
+    const own = Object.getOwnPropertyDescriptor(cls, "layerOptions");
+    if (!own?.get || !own.configurable) { layer.activate(); return; }
+    const restore = () => Object.defineProperty(cls, "layerOptions", own);
+    Object.defineProperty(cls, "layerOptions", { configurable: true, get() { restore(); return { ...own.get.call(this), name: control }; } });
+    try { layer.activate(); } finally { restore(); }
+  }
+
+  /** Its button in the toolbar is hidden (gm-drawer.css): the drawer's Zones page turns it on and off (owner 2026-12-26). */
   function addControl(controls) {
     if (!env.game.user.isGM) return;
     const base = controls.regions?.tools ?? {};
@@ -71,27 +87,16 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     controls.buxaZones = {
       name: "buxaZones", order: (controls.regions?.order ?? 7) + 0.5, title: "BUXA.Area.Tool", icon: "fa-solid fa-vector-square", layer: "regions",
       visible: true, activeTool: "rectangle", tools,
-      onChange: (_e, active) => { if (active) env.canvas?.regions?.activate(); toggleUi(active); }
+      onChange: (_e, active) => { if (active) activateAs(env.canvas?.regions, "buxaZones"); page.setTool(active); }
     };
   }
 
-  // Board 104 A: the Zones panel (ui/scene/zones-panel) while the tool is on.
-  // Board 115 B: teleport links are made in the panel.
+  // Board 122 A: zones are set up in the GM drawer's Zones page. Board 115 B: links are made there too.
   const links = createTeleportLinks({ env, gateway, L, F, notify: (type, text) => (type === "warn" ? notify?.warn?.(text) : notify?.info?.(text)) });
-  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, links, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
-  function toggleUi(on) { if (on) panel.open(); else panel.close(); }
-  const draw = () => panel.draw();
-  /** The panel's X leaves the Zones tool (back to Tokens), which also closes the panel. */
-  function closeTool() {
-    toggleUi(false);
-    env.ui?.controls?.activate?.({ control: "tokens" });
-  }
-  doc.addEventListener("click", (e) => { if (e.target.closest?.(".bxf-zonesui [data-area-close]")) closeTool(); });
+  const page = createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, links, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
 
   /** A region drawn while the Zones tool is on gets the chosen kind, its colour and a name. */
-  // Owner 2026-11-30: drawn zones came out as plain "Region". The Zones tool is "on" while its bar is open (ui), not
-  // when Foundry's active control has our name (drawing can run under the Regions control).
-  const zonesOn = () => panel.isOpen();
+  const zonesOn = () => page.armed();
   const zoneData = (region, data) => {
     const n = [...(region.parent?.regions ?? [])].filter((r) => kindOf(r) === nextKind).length + 1;
     return { name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: areaFlag(nextKind) };
@@ -103,8 +108,8 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   /** Fallback: a region this GM drew while the Zones tool was on that still has no kind gets it now. */
   function onCreate(region, _options, userId) {
     if (!zonesOn() || userId !== env.game.user.id) return;
-    // The new zone opens in the panel, ready to name.
-    panel.pick(region.id);
+    // The new zone opens in the drawer, ready to name.
+    page.pick(region.id);
     if (!kindOf(region)) gateway.update(region, zoneData(region, { name: region.name }), { context: { action: "zone-new" } });
   }
 
@@ -115,9 +120,8 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     env.Hooks.on("createRegion", onCreate);
     env.Hooks.on("deleteRegion", (region) => { links.forgetDeleted(region).catch(() => {}); });
     env.Hooks.on("preMoveToken", onPreMove);
-    for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasReady"]) env.Hooks.on(h, () => draw());
-    env.Hooks.on("canvasPan", () => panel.follow());
-    env.Hooks.on("canvasTearDown", () => toggleUi(false));
+    env.Hooks.on("canvasPan", () => page.follow());
+    env.Hooks.on("canvasTearDown", () => page.setTool(false));
     // Stepping into or out of a roleplay zone opens or closes the inventory on the open sheet.
     const resheet = (tokenDoc) => { const a = tokenDoc?.actor; if (a?.sheet?.rendered) a.sheet.render(); };
     env.Hooks.on("moveToken", resheet);
@@ -128,5 +132,5 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     for (const h of ["dnd5e.preRollAttackV2", "dnd5e.preRollDamageV2"]) env.Hooks.on(h, (config) => (roleplayLocked(config?.subject?.actor) ? refuse() : true));
   }
 
-  return { mount, roleplayLocked, gate, kindOf, setStage: (s) => { stage = s; }, zonesOpen: () => panel.isOpen() };
+  return { mount, roleplayLocked, gate, kindOf, setStage: (s) => { stage = s; }, page };
 }

@@ -1,5 +1,6 @@
+import { rarityLists } from "../base/rarity-lists.mjs";
 import { ABILITY_COLOR } from "../../core/gives/catalog.mjs";
-import { RARITIES } from "../../core/rarity.mjs";
+import { isAnimated, RARITIES } from "../../core/rarity.mjs";
 import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../core/progression/config.mjs";
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
 import { HOLDER_MODES, holdersOf } from "../../core/progression/holders.mjs";
@@ -87,7 +88,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     rebirthAttrs: draft.attributes.map((a, i) => ({ ...a, i })),
     tiers: draft.rebirthTiers.map((t, i) => ({
       ...t, i, n: i + 1, canRemove: draft.rebirthTiers.length > 1,
-      rarities: opts(RARITIES, t.rarity, (v) => L(`BUXA.Rarity.${v}`)), color: `var(--bxf-rarity-${t.rarity})`
+      ...rarityLists(L, t.rarity), color: `var(--bxf-rarity-${t.rarity})`
     })),
     drResources: draft.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.otherStats.damageReduction.resourceId })),
     initAttrs: attrOpts(draft.otherStats.initiative.attributeId),
@@ -104,7 +105,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     invComplex: inv?.mode === "complex",
     loot,
     lootLooks: loot ? opts(["pillar", "off"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : [],
-    lootBeamFrom: loot ? opts(["none", ...RARITIES], loot.beamFrom, (v) => (v === "none" ? L("BUXA.PS.BeamNever") : L(`BUXA.Rarity.${v}`))) : [],
+    lootBeamFrom: loot ? opts(["none", ...RARITIES, ...(isAnimated(loot.beamFrom) ? [loot.beamFrom] : [])], loot.beamFrom, (v) => (v === "none" ? L("BUXA.PS.BeamNever") : L(`BUXA.Rarity.${v}`))) : [],
     lootNames: loot ? opts(["held", "hover", "always"], loot.names, (v) => L(`BUXA.PS.LootNames.${v}`)) : []
   };
 }

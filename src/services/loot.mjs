@@ -1,5 +1,7 @@
+import { maskData } from "../core/items/live.mjs";
 import { AuthorityRejection } from "./authority.mjs";
 import { readLoot, makeRecord, centerOf, distanceUnits, clampInside, quickDropPoint } from "../core/loot/records.mjs";
+import { seesPast } from "../core/loot/sight.mjs";
 
 /**
  * Loot on the scene (spec scene-items R1-R14, R28, R33, R43, R50-R56; owner order: inventory + looting first).
@@ -8,7 +10,7 @@ import { readLoot, makeRecord, centerOf, distanceUnits, clampInside, quickDropPo
  * destination first, then removes the source; a failure rolls the destination back (R14).
  *
  * deps: { gateway, authority, inventory, getRules, foundry: { scene(id), actor(uuid), user(id), tokensOf(actor, scene),
- *         grid(scene) → { size, distance, rect }, createWorldItem(data)?, deleteWorldItem(item)?, canCreateItems(user)? },
+ *         grid(scene) → { size, distance, rect }, wallsOf(scene, token)? → [wall data] (null: the scene has no token vision), createWorldItem(data)?, deleteWorldItem(item)?, canCreateItems(user)? },
  *         newId(), now(), events?, logger }
  */
 export function createLoot({ gateway, authority, inventory, getRules, foundry: F, newId, now = () => Date.now(), events, logger }) {
@@ -59,6 +61,12 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
 
   const tokenCenter = (token, grid) => ({ x: token.x + (token.width * grid.size) / 2, y: token.y + (token.height * grid.size) / 2 });
 
+  /** Owner 2026-12-22: a wall stands between the player's token and the item (the player cannot see it). */
+  const unseen = (scene, token, record) => {
+    const walls = F.wallsOf?.(scene, token);
+    return Boolean(token && walls?.length) && !seesPast(tokenCenter(token, F.grid(scene)), record, walls);
+  };
+
   /** GM side: drop items from an actor onto the scene (R13, R14, R43, R52). */
   async function handleDrop({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
@@ -102,6 +110,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const record = loot.items[payload.recordId] ?? reject("gone");
     // Owner 2026-11-29: a locked item stays on the map for players.
     if (record.locked && !user.isGM) reject("locked");
+    if (record.invisible && !user.isGM) reject("invisible");
+    if (!user.isGM && unseen(scene, token, record)) reject("not-seen");
     if (!user.isGM && saleCheck?.(scene, record)) reject("for-sale");
     if (payload.expectQuantity !== undefined && payload.expectQuantity !== record.quantity) reject("changed");
     const quantity = payload.quantity ?? record.quantity;
@@ -143,7 +153,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     lootOf(scene);
     const grid = F.grid(scene);
     const point = clampInside(validPoint(payload.point), grid.size, grid.rect);
-    const data = source.toObject();
+    const data = maskData(source.toObject()); // an unidentified item lies there under its made-up name
     // Picked-up copies remember the world item they came from (items R63).
     data.flags = { ...(data.flags ?? {}), buxaframework: { ...(data.flags?.buxaframework ?? {}), origin: source.uuid } };
     const record = makeRecord({ id: newId(), data, quantity: data.system?.quantity ?? 1, point, size: grid.size, origin: source.uuid, at: now() });
@@ -176,6 +186,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
     if (record.locked && !user.isGM) reject("locked");
+    if (record.invisible && !user.isGM) reject("invisible");
     if (!user.isGM && saleCheck?.(scene, record)) reject("for-sale");
     const created = await F.createWorldItem({ ...record.data, system: { ...record.data.system, quantity: record.quantity } });
     if (!created) reject("write-failed");
@@ -297,7 +308,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     read: (scene) => readLoot(flagOf(scene)),
     handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMark, handleMapLook, handleClear },
     // Ground bags (bag-access.mjs) reuse the same checks and writes.
-    internals: { lootOf, writeLoot, requester, tokenCenter, reject, F, saleCheck: (s, r) => Boolean(saleCheck?.(s, r)) },
+    internals: { lootOf, writeLoot, requester, tokenCenter, reject, unseen, F, saleCheck: (s, r) => Boolean(saleCheck?.(s, r)) },
     // Board 98: a shop item (inside a Shop zone) can't be picked up by players; services/shop sets the check.
     setSaleCheck: (fn) => { saleCheck = fn; }
   };

@@ -1,16 +1,11 @@
+import { shapeCards } from "./shape-svg.mjs";
+
 /**
  * What the Skill trees sidebar tab shows (board 63, owner pick A). Pure.
  * input: { trees: [{ id, tree }], people(t) → [{ id, name, img, left }] (who has the tree, points left: a shared tree
  *   gives the party's points once), recent: [line], query, L, F }
- * → { empty, starters, cards: [card], recent, query, none }
+ * → { empty, shapes (nothing yet: the shapes to start from), cards: [card], recent, query, none }
  */
-export const STARTER_ROWS = Object.freeze([
-  { id: "blank", icon: "fa-solid fa-plus", color: "#d9b25a" },
-  { id: "class", icon: "fa-solid fa-sitemap", color: "#c96bd8" },
-  { id: "web", icon: "fa-solid fa-circle-nodes", color: "#7cc8ff" },
-  { id: "import", icon: "fa-solid fa-file-import", color: "#5fd08a" }
-]);
-
 export function tabView({ trees, people, recent = [], query = "", L, F }) {
   const q = query.trim().toLowerCase();
   const cards = trees.filter(({ tree }) => !q || tree.name.toLowerCase().includes(q)).map((t) => {
@@ -32,6 +27,6 @@ export function tabView({ trees, people, recent = [], query = "", L, F }) {
   });
   return {
     empty: !trees.length, none: Boolean(trees.length) && !cards.length, query, cards, recent: recent.slice(0, 5),
-    starters: STARTER_ROWS.map((s) => ({ ...s, name: L(`BUXA.TreeTab.Start.${s.id}`), sub: L(`BUXA.TreeTab.Start.${s.id}Sub`) }))
+    shapes: trees.length ? [] : shapeCards(L)
   };
 }

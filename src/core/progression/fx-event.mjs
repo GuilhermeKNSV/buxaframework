@@ -2,7 +2,7 @@
  * Scene FX events (spec progression R38-R43, R69). Pure: build, validate, dedupe.
  * Every client plays an event once, keyed by a stable id (no time-window dedupe).
  */
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 
 export const FX_TYPES = Object.freeze(["level", "rebirth"]);
 
@@ -30,7 +30,7 @@ export function validFxEvent(e) {
     && (e.sceneId === null || typeof e.sceneId === "string")
     && Number.isInteger(e.value) && e.value >= 0 && e.value < 100000
     && typeof e.name === "string" && e.name.length <= 60
-    && RARITIES.includes(e.rarity);
+    && isRarity(e.rarity);
 }
 
 /** Remembers played ids (bounded) so a replay or echo never plays twice. */

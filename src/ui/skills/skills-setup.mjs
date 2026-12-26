@@ -2,8 +2,7 @@ import { readPlayedRules } from "../../core/items/played.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { createSkills } from "../../services/skills.mjs";
 import { notices } from "../base/notices.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * Skills (board 57 A, owner 2026-11-14): the service, and what using a Learn skill item does — it asks first
@@ -50,6 +49,24 @@ export function setupSkills({ env, gateway, registry }) {
     if (userId !== env.game.user.id || actor?.documentName !== "Actor" || rulesOf(item)?.kind !== "branch") return;
     const ids = [...actor.items].filter((i) => i._source?.flags?.[MODULE_ID]?.skill?.branchOf === item.id).map((i) => i.id);
     if (ids.length) actor.deleteEmbeddedDocuments("Item", ids).catch(() => {});
+  });
+
+  // An item that gave slots is gone, or the world limit went down: what no longer fits is unequipped. Waits a moment, so
+  // an item that is only being replaced (upgraded, moved) keeps the loadout as it is.
+  const waiting = new Map();
+  const trimSoon = (actor) => {
+    if (actor?.documentName !== "Actor" || actor.type === "npc") return;
+    clearTimeout(waiting.get(actor.uuid));
+    waiting.set(actor.uuid, setTimeout(async () => {
+      waiting.delete(actor.uuid);
+      const r = await skills.trim(actor).catch((error) => { console.error("Buxa | skill slots", error); return null; });
+      if (r?.dropped?.length) notices.info(F("BUXA.SkillPanel.Trimmed", { names: r.dropped.map((id) => actor.items.get(id)?.name).filter(Boolean).join(", ") }));
+    }, 300));
+  };
+  for (const hook of ["updateItem", "deleteItem"]) env.Hooks?.on?.(hook, (item, _a, _b, id) => { if ((hook === "deleteItem" ? _b : id) === env.game.user.id && item.parent) trimSoon(item.parent); });
+  env.Hooks?.on?.("updateSetting", (setting, _c, _o, userId) => {
+    if (userId !== env.game.user.id || ![`${MODULE_ID}.skillSlots`, `${MODULE_ID}.passiveSlots`].includes(setting.key)) return;
+    for (const a of env.game.actors ?? []) trimSoon(a);
   });
 
   /** Forget a skill (right-click in the Skills panel): asks first; a branch goes with its moves. */

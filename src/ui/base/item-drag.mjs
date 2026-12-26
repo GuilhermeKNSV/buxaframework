@@ -128,7 +128,7 @@ export function makeItemDrag(root, o) {
     const edges = cellEdges(cells);
     const bg = rect ? "" : cells.map(([x, y], i) => `<i class="bxf-inv__cellbg" style="left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px;border-width:${edges[i]}"></i>`).join("");
     const img = `<img src="${src.replace(/"/g, "&quot;")}" alt="" draggable="false" style="width:${w * c - 10}px;height:${h * c - 10}px;transform:${complex ? artTransform(m.art) : "none"}">`;
-    return { w: w * c, h: h * c, shaped: !rect, html: `<span class="bxf-inv__clip" style="clip-path:${rect ? "none" : shapeClip(cells, c)}">${bg}${img}</span>` };
+    return { w: w * c, h: h * c, shaped: !rect, html: `<span class="bxf-inv__clip" style="clip-path:${rect ? "none" : shapeClip(cells, c)}">${bg}<bxf-material mode="tile" r="${getComputedStyle(el).getPropertyValue("--c").trim()}" w="${w * c}" h="${h * c}" cells="${rect ? "" : cells.map((x) => x.join()).join(";")}"></bxf-material>${img}</span>` };
   }
 
   const transformOf = (d, x = d.pos.x, y = d.pos.y, angle = d.angle, turn = d.vis, scale = d.scale) =>

@@ -1,0 +1,13 @@
+{{!-- Effects on the item card: one full row per effect with every way it lands; is-brief only names one described above. --}}
+{{#each this}}
+<div class="bxf-itemfx__row{{#if brief}} is-brief{{/if}}" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}">
+  <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
+  <span class="bxf-itemfx__text">
+    <span class="bxf-itemfx__name"><b>{{name}}</b>{{#if timed}}<small>{{timed}}</small>{{/if}}</span>
+    {{#if (or when who)}}<span class="bxf-itemfx__way"><em>{{when}}</em>{{#if who}} {{who}}{{/if}}</span>{{/if}}
+    {{#each also}}<span class="bxf-itemfx__way"><em>{{when}}</em>{{#if who}} {{who}}{{/if}}</span>{{/each}}
+    {{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}
+    {{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}
+  </span>
+</div>
+{{/each}}

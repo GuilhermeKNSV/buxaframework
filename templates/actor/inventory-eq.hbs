@@ -11,7 +11,7 @@
         style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}; --s: {{color}}{{#if item}}; --c: {{item.color}}{{/if}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}" aria-label="{{label}}">
         {{{icon}}}
         {{#if item}}
-        <div class="bxf-inv__item is-worn" data-item-id="{{item.id}}" data-shape="{{item.shape}}" data-rot="0" data-stack="{{item.stackKey}}" style="--c: {{item.color}}" aria-label="{{item.name}}" role="button" tabindex="0">
+        <div class="bxf-inv__item is-worn" data-item-id="{{item.id}}" data-shape="{{item.shape}}" data-rot="0" data-stack="{{item.stackKey}}" style="--c: {{item.color}}" aria-label="{{item.name}}" role="button" tabindex="0"><bxf-material mode="tile" r="{{item.color}}"></bxf-material>
           <img src="{{item.img}}" alt="" draggable="false" class="{{#if item.plain}}bxf-plain-icon{{/if}}" style="{{item.artStyle}}">
           {{#if item.qty}}<span class="bxf-eq__qty">{{item.qty}}</span>{{/if}}
         </div>
@@ -24,7 +24,7 @@
     {{#if inv.eq.recovery.length}}
     <aside class="bxf-eq__recovery">
       <span class="bxf-cap">{{inv.eq.recoveryHint}}</span>
-      {{#each inv.eq.recovery}}<div class="bxf-eq__rec"><div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="[[0,0]]" data-rot="0" style="--c: {{color}}" aria-label="{{name}}" role="button" tabindex="0"><img src="{{img}}" alt="" draggable="false"></div><span><b>{{name}}</b>{{why}}</span></div>{{/each}}
+      {{#each inv.eq.recovery}}<div class="bxf-eq__rec"><div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="[[0,0]]" data-rot="0" style="--c: {{color}}" aria-label="{{name}}" role="button" tabindex="0"><bxf-material mode="tile" r="{{color}}"></bxf-material><img src="{{img}}" alt="" draggable="false"></div><span><b>{{name}}</b>{{why}}</span></div>{{/each}}
     </aside>
     {{/if}}
   </div>

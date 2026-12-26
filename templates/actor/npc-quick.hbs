@@ -20,6 +20,6 @@
   {{/if}}{{/if}}
   {{#if inv.eq.slots.length}}
   <span class="bxf-cap">{{localize "BUXA.Npc.Equipped"}}</span>
-  <div class="bxf-npcq__worn">{{#each inv.eq.slots}}{{#if item}}<span class="bxf-npcq__wi" style="--c: {{item.color}}" data-item-id="{{item.id}}" aria-label="{{item.name}}"><img src="{{item.img}}" alt="" draggable="false"></span>{{/if}}{{/each}}</div>
+  <div class="bxf-npcq__worn">{{#each inv.eq.slots}}{{#if item}}<span class="bxf-npcq__wi" style="--c: {{item.color}}" data-item-id="{{item.id}}" aria-label="{{item.name}}"><bxf-material mode="tile" r="{{item.color}}"></bxf-material><img src="{{item.img}}" alt="" draggable="false"></span>{{/if}}{{/each}}</div>
   {{/if}}
 </div>

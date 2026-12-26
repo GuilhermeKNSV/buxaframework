@@ -3,7 +3,7 @@ import { isSkillKind } from "../../core/skills/skills.mjs";
 import { notices } from "../base/notices.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
-import { rarityColorVar } from "../../core/rarity.mjs";
+import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 
 /**
  * The Skills panel on the character sheet's inventory page (board 57 A).
@@ -30,7 +30,7 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     const byId = new Map(view.skills.map((s) => [s.id, s.item]));
     const info = (id) => {
       const it = byId.get(id);
-      return it ? { name: it.name, img: it.img, uuid: it.uuid, rarity: it._source?.flags?.[MODULE_ID]?.item?.rarity ?? "common" } : null;
+      return it ? { name: it.name, img: it.img, uuid: it.uuid, rarity: cleanRarity(it._source?.flags?.[MODULE_ID]?.item?.rarity, "common") } : null;
     };
     return buildSkillsPanelView({ view, info, open: true, localize: L });
   }
@@ -59,7 +59,7 @@ export function createSkillsPanel({ env, skills, forget = null }) {
       e.preventDefault();
       e.stopPropagation();
       if (!extra.length) return forget(sheet.actor, s.dataset.skId);
-      const rarity = item._source?.flags?.[MODULE_ID]?.item?.rarity ?? "common";
+      const rarity = cleanRarity(item._source?.flags?.[MODULE_ID]?.item?.rarity, "common");
       const key = await openItemMenu({
         doc: env.document, anchor: s, title: item.name, color: rarityColorVar(rarity), subtitle: L(`BUXA.Rarity.${rarity}`),
         entries: [...extra, { key: "open", label: L("BUXA.Inv.Menu.Open"), icon: "open", kbd: L("BUXA.Menu.DoubleClick") }, ...(forget ? ["-", { key: "forget", label: L("BUXA.SkillPanel.Forget"), icon: "delete", danger: true }] : [])]

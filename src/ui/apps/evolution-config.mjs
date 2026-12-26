@@ -1,4 +1,5 @@
-import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { rarityLists } from "../base/rarity-lists.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 import { SHOW, newEvolution, newQuest, readProgress, questProgress, evolutionStatus, DONE_BY, doneBy } from "../../core/items/evolutions.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 
@@ -17,7 +18,6 @@ export function buildEvolutionConfigView(draft, ui, o) {
   const e = Math.min(ui.e ?? 0, Math.max(0, list.length - 1));
   const evo = list[e];
   const err = (path) => o.errors?.[path] ?? "";
-  const rarityOpts = (cur) => RARITIES.map((r) => ({ value: r, label: L(`BUXA.Rarity.${r}`), selected: r === cur }));
   const seg = (path, values, cur, label) => values.map((v) => ({ path, value: v, label: label(v), on: v === cur }));
   const view = {
     count: list.length,
@@ -34,7 +34,7 @@ export function buildEvolutionConfigView(draft, ui, o) {
   const st = progress ? evolutionStatus(evo, list, progress) : null;
   view.sel = {
     e, base, id: evo.id, name: evo.name, text: evo.text, img: evo.img, color: rarityColorVar(evo.rarity),
-    rarities: rarityOpts(evo.rarity),
+    ...rarityLists(L, evo.rarity),
     show: seg(`${base}.show`, SHOW.filter((v) => v !== "noReward" || evo.show === "noReward"), evo.show, (v) => L(`BUXA.Evo.Cfg.show.${v}`)),
     needs: seg(`${base}.needs.mode`, ["all", "count"], evo.needs?.mode ?? "all", (v) => L(`BUXA.Evo.Cfg.needs.${v}`)),
     needsCount: evo.needs?.mode === "count", needsN: evo.needs?.n ?? 1,
@@ -51,9 +51,9 @@ export function buildEvolutionConfigView(draft, ui, o) {
       type: seg(`${base}.quests.${q}.type`, ["check", "counter"], quest.type, (v) => L(`BUXA.Evo.Cfg.type.${v}`)),
       // Owner 2026-11-29, board 101: a checkbox quest is done by hand, by reading a journal, or by a journal quest finishing.
       doneBy: quest.type === "check" ? doneByView(quest, o.journals ?? [], L, `${base}.quests.${q}`) : null,
-      rarities: rarityOpts(quest.rarity),
+      ...rarityLists(L, quest.rarity),
       accent: quest.look?.accent ?? "", hasAccent: Boolean(quest.look?.accent), swatch: quest.look?.accent || rarityColorVar(quest.look?.frame || quest.rarity),
-      frames: [{ value: "", label: L("BUXA.Evo.Cfg.frameOwn"), selected: !quest.look?.frame }, ...RARITIES.map((r) => ({ value: r, label: L(`BUXA.Rarity.${r}`), selected: r === quest.look?.frame }))],
+      frames: [{ value: "", label: L("BUXA.Evo.Cfg.frameOwn"), selected: !quest.look?.frame }, ...rarityLists(L, quest.look?.frame).rarities], framesAnimated: rarityLists(L, quest.look?.frame).animated,
       banner: quest.look?.banner ?? "",
       err: { name: err(`${base}.quests.${q}.name`), need: err(`${base}.quests.${q}.need`), start: err(`${base}.quests.${q}.start`) }
     } : null,

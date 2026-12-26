@@ -1,7 +1,5 @@
 import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
-import { rollableDice } from "../../core/items/template.mjs";
-import { rollName, costText, paysSomething } from "../../core/items/roll-plan.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { createInventoryBags } from "./inventory-bags.mjs";
@@ -13,7 +11,7 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
 import { canStack } from "../../core/inventory/plans.mjs";
-import { materialMatches } from "../../core/items/uses.mjs";
+import { materialMatches, usedOf } from "../../core/items/uses.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { buildEquipmentContext } from "./equipment-context.mjs";
 import { createEquipmentTab } from "./equipment-tab.mjs";
@@ -163,7 +161,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const target = actor.items.get(otherId);
     const rules = target && readItemRules(target._source.flags?.[MODULE_ID]?.item);
     if (!dragged || !rules || !materialMatches(rules, dragged._source.flags?.[MODULE_ID]?.origin)) return false;
-    return (target._source.flags?.[MODULE_ID]?.usage?.used ?? 0) > 0;
+    return usedOf(rules, target._source.flags?.[MODULE_ID]?.usage) > 0;
   }
 
   /** Restore first, then use up one material; if that fails, the restore is taken back. */
@@ -326,32 +324,31 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const npcWorn = actor.type === "npc" ? doc._source.system?.equipped === true : null;
     const equipEntry = npcWorn === null ? eqTab?.menuEntry(actor, id, model) ?? null
       : actor.isOwner && "equipped" in (doc._source.system ?? {}) ? { key: npcWorn ? "unequip" : "equip", label: L(npcWorn ? "BUXA.Equip.Menu.TakeOff" : "BUXA.Equip.Menu.Equip"), detail: L(npcWorn ? "BUXA.Npc.UnequipDetail" : "BUXA.Npc.EquipDetail") } : null;
+    // Its rolls stand for "Use" (boards 113 A, 127): each one a row with Adv · Dis · + beside it.
+    const extra = extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []).filter((e) => !e.top || (usable && acts.canUse));
     const entries = [
       equipEntry,
       bagsUi.menuEntry(sheet, id, model),
-      usable ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? L("BUXA.Inv.Menu.UseDetail") : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
-      // Board 92: an item with several rolls offers each one here.
-      ...(usable && acts.canUse ? rollableDice(rules) : []).slice(0, rollableDice(rules).length > 1 ? 8 : 0).map((d, i) => ({ key: `use:${i}`, label: F("BUXA.Inv.Menu.UseRoll", { roll: rollName(d, i) }), detail: paysSomething(d.cost) ? F("BUXA.Inv.Menu.RollCost", { n: costText(d.cost, L) }) : "" })),
-      rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
+      usable && !extra.some((e) => e.top) ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? "" : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
+      rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? "" : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
-      outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
-      model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
+      outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? "" : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
-      ...extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []),
-      { key: "show", label: L("BUXA.Inv.Menu.Show"), detail: L("BUXA.Inv.Menu.ShowDetail") },
+      ...extra,
+      { key: "show", label: L("BUXA.Inv.Menu.Show") },
       // Owner 2026-12-13: no "Open sheet" here, a double click opens it.
-      actor.isOwner && mayRemove() && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
+      actor.isOwner && mayRemove() && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), danger: true } : null
     ].filter(Boolean);
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
-    const ICON = { ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`use:${i}`, "roll"])), pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", show: "show", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
+    const ICON = { "sp:mend": "repair", "sp:up": "up", "sp:identify": "show", pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", show: "show", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
     const danger = entries.filter((e) => e.danger);
     // Combat dice (board 113 A): attack lines ("top") come first.
     const items = [...entries.filter((e) => !e.danger && e.top), ...entries.filter((e) => !e.danger && !e.top), ...(danger.length ? ["-", ...danger] : [])]
-      .map((e) => (e === "-" ? e : { ...e, icon: ICON[e.key] ?? (e.key.startsWith("equip") ? "equip" : null), kbd: e.key === "open" ? L("BUXA.Menu.DoubleClick") : "" }));
+      .map((e) => (e === "-" ? e : { ...e, icon: e.icon ?? ICON[e.key] ?? (e.key.startsWith("equip") ? "equip" : null), kbd: e.key === "open" ? L("BUXA.Menu.DoubleClick") : "" }));
     const view = itemContextFor ? itemContextFor(doc).view : null;
     const key = await openItemMenu({
       doc: env.document, anchor: el, title: doc.name, color: rarityColorVar(model.rarity ?? "common"),
-      subtitle: [L(`BUXA.Rarity.${model.rarity ?? "common"}`), view?.typeLabel].filter(Boolean).join(" · "), entries: items
+      subtitle: [L(`BUXA.Rarity.${model.rarity ?? "common"}`), view?.typeLabel].filter(Boolean).join(" · "), entries: items, wide: items.some((e) => e.mods)
     });
     if (!key) return;
     {
@@ -361,8 +358,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (key === "show") await showItem(doc, actor);
         if ((key === "equip" || key === "unequip") && npcWorn !== null) await gateway?.update(doc, { system: { equipped: key === "equip" } }, { context: { action: `npc-${key}` } });
         else if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
-        if ((key === "use" || key.startsWith("use:")) && rules) {
-          const res = await itemUse.use(doc, rules, key.startsWith("use:") ? { roll: Number(key.slice(4)) } : {});
+        if (key === "use" && rules) {
+          const res = await itemUse.use(doc, rules, {});
           if (res.ok) { if (!res.quiet) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); } else explainUse(res, L);
         }
         if (key === "recharge" && rules) {
@@ -376,7 +373,6 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         }
         if (key === "delete") remove(sheet, doc);
         if (key.startsWith("hotbar-")) await outside.hotbar?.onMenu(key, actor, id);
-        if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
         for (const m of extraMenus) await m.run(sheet, key, doc, model);
       }

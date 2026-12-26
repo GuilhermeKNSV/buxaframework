@@ -10,7 +10,7 @@ export function cardBlocks(ctx, rules) {
     bonuses: Boolean(ctx.rows?.length),
     powers: Boolean(ctx.powers?.length || ctx.stack),
     charges: Boolean(ctx.charges),
-    teach: Boolean(ctx.skill?.teaches || ctx.skill?.branchMoves?.length),
+    teach: Boolean(ctx.skill?.teaches || ctx.skill?.branchMoves?.length || ctx.sections?.length),
     effects: Boolean(ctx.effects?.length),
     description: Boolean(ctx.description?.length || ctx.decorations?.beforeDescription?.length)
   };

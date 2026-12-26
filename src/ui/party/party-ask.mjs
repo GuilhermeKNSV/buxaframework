@@ -2,6 +2,7 @@ import { readPlayedRules } from "../../core/items/played.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { notices } from "../base/notices.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * "Ask to use" (board 64, advanced People subtab): a player asks to use something an NPC offers (a healer's healing
@@ -13,7 +14,6 @@ import { notices } from "../base/notices.mjs";
 export function setupPartyAsk({ env, party, authority, itemUse }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = env.foundry.utils.escapeHTML ?? ((x) => String(x));
   const fromUuid = (u) => env.foundry.utils.fromUuidSync?.(u) ?? null;
   const CM = () => env.CONFIG.ChatMessage.documentClass;
   const offered = (npcUuid, itemUuid) => party.read().subtabs.some((s) => s.kind === "advanced" && s.rows.some((r) => r.actor === npcUuid && r.slots.includes(itemUuid)));

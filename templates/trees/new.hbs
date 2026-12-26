@@ -1,0 +1,12 @@
+{{!-- New skill tree (board 134). Context: ui/trees/new-tree. --}}
+<div class="bxf-tn">
+  <input type="text" class="bxf-tn__name" data-tn-name value="{{name}}" maxlength="80" placeholder="{{localize "BUXA.TreeNew.Name"}}" aria-label="{{localize "BUXA.TreeNew.Name"}}">
+  <div class="bxf-tn__shapes">
+    {{#each shapes}}<button type="button" class="bxf-tn__shape{{#if on}} is-on{{/if}}" data-tn="shape" data-kind="{{id}}" aria-pressed="{{on}}"><span class="bxf-tn__art" data-tn-art>{{{svg}}}</span><b>{{name}}</b></button>{{/each}}
+  </div>
+  <footer class="bxf-tn__foot">
+    <div class="bxf-tn__asks" data-tn-asks>{{#each asks}}<label><span>{{label}}</span><input type="number" min="{{min}}" max="{{max}}" value="{{value}}" data-tn-ask="{{id}}"></label>{{/each}}</div>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-tn="import">{{localize "BUXA.TreeNew.Import"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-tn="create">{{localize "BUXA.Tree.Create"}}</button>
+  </footer>
+</div>

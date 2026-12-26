@@ -157,9 +157,6 @@ export function alignLines(text, rawStart, rawEnd, align) {
   return { text: out, start: visToRaw[a], end: visToRaw[b] };
 }
 
-/** Tidy marks written by hand or by older versions (nested, repeated, empty). */
-export const tidyMarks = (text) => serialize(styleModel(text).chars).text;
-
 const WORD = /[\p{L}\p{N}'’_-]/u;
 /**
  * The whole words a drag from raw position `a` to `b` touches (the pencil snaps to words, so a rough drag still

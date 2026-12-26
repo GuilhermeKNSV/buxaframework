@@ -2,8 +2,8 @@
 labelled lines with its kind's colour on the edge. Context: stk (ui/apps/item-stack-config). --}}
 {{#*inline "bxf-stk-pick"}}<button type="button" class="bxf-fx__into" data-stk="pick" data-path="{{base}}{{tail}}"{{#if picked}} style="--gc: {{picked.color}}"{{/if}}>{{#if picked}}<img src="{{picked.img}}" alt=""><span>{{picked.name}}</span>{{else}}<i class="fa-solid fa-plus" inert></i><span>{{localize "BUXA.ItemStacks.Pick"}}</span>{{/if}}</button>{{/inline}}
 {{#*inline "bxf-stk-seg"}}<div class="bxf-seg bxf-seg--sm">{{#each this}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/inline}}
-<div class="bxf-card2 bxf-fn-stacks bxf-stk">
-  <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.ItemStacks.Title"}}</div><div class="bxf-config__desc">{{localize "BUXA.ItemStacks.Desc"}}</div></div></div>
+<div class="bxf-fn-stacks bxf-stk">
+  <p class="bxf-config__desc">{{localize "BUXA.ItemStacks.Desc"}}</p>
   {{#each stk.rows}}
   <div class="bxf-stkrow bxf-stkrow--{{kind}}{{#if showOnly}} is-showonly{{/if}}">
     <header class="bxf-stkrow__head"><span class="bxf-stkrow__k">{{label}}</span>

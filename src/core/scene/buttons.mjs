@@ -1,20 +1,19 @@
 import { isPlainObject } from "../deep.mjs";
 
 /**
- * Map buttons (board 105 A, owner 2026-12-01): an area drawn on the map (a Region of the zone kind "button") that makes
- * something in the map art interactive. Pure.
- * Region flag `button` = { schemaVersion, does, target, storage: { item, record }, looks, text, sub, icon, shows, near,
- *   use, reach }
- * - does: "storage" (a hidden, locked ground chest at the button's centre, made from a container item: storage.item is
+ * Map buttons (board 105 A, owner 2026-12-01; owner 2026-12-22: just a button, no area and no lock): a small plate that
+ * stands on the map and opens something when clicked. Pure.
+ * button = { schemaVersion, does, target, storage: { item, record }, looks, text, sub, icon, shows, near, use, reach }
+ * - does: "storage" (a hidden, locked ground chest under the button, made from a container item: storage.item is
  *   the world item uuid, storage.record the ground record id) | "board" | "journal" (target: a JournalEntry id) |
- *   "picture" (target: an image path).
- * - looks: "spot" (nothing until the mouse is over it) | "marker" (icon + text) | "label" (text) | "outline".
+ *   "picture" (target: an image path) | "shop" (its goods and prices: scene flag `shops`, core/economy/button-shop).
+ * - looks: "marker" (icon + text) | "label" (text) | "icon".
  * - shows: "always" | "near" (one of the player's tokens within `near` feet) | "hover". The GM always sees buttons.
  * - use: "all" | "gm". reach: feet a token must be within to use it (null = the world's pickup distance).
  */
 export const BUTTON_VERSION = 1;
-export const BUTTON_DOES = Object.freeze(["storage", "board", "journal", "picture"]);
-export const BUTTON_LOOKS = Object.freeze(["spot", "marker", "label", "outline"]);
+export const BUTTON_DOES = Object.freeze(["shop", "storage", "board", "journal", "picture"]);
+export const BUTTON_LOOKS = Object.freeze(["marker", "label", "icon"]);
 export const BUTTON_SHOWS = Object.freeze(["always", "near", "hover"]);
 export const BUTTON_USE = Object.freeze(["all", "gm"]);
 export const BUTTON_LIMITS = Object.freeze({ text: 40, sub: 80, feet: [0, 500] });
@@ -35,11 +34,12 @@ export function readButton(flag) {
     target: does === "picture" ? pic(f.target) : (typeof f.target === "string" && ID.test(f.target) ? f.target : ""),
     storage: { item: typeof s.item === "string" && s.item.length <= 200 ? s.item : "", record: typeof s.record === "string" && s.record.length <= 64 ? s.record : "" },
     looks: one(f.looks, BUTTON_LOOKS, "marker"), text: text(f.text, BUTTON_LIMITS.text), sub: text(f.sub, BUTTON_LIMITS.sub), icon: pic(f.icon),
-    shows: one(f.shows, BUTTON_SHOWS, "always"), near: feet(f.near, 10), use: one(f.use, BUTTON_USE, "all"), reach: feet(f.reach, null)
+    // "spot" (from when a button was an area) showed players nothing until the mouse was on it.
+    shows: one(f.shows, BUTTON_SHOWS, "always") === "always" && f.looks === "spot" ? "hover" : one(f.shows, BUTTON_SHOWS, "always"), near: feet(f.near, 10), use: one(f.use, BUTTON_USE, "all"), reach: feet(f.reach, null)
   };
 }
 
-/** One setting changed in the Zones panel. Changing what it does clears the old target (a journal id is no picture). */
+/** One setting changed in the GM drawer. Changing what it does clears the old target (a journal id is no picture). */
 export function buttonEdit(flag, field, value) {
   const b = readButton(flag);
   if (field === "does") return readButton({ ...b, does: value, target: "" });
@@ -48,6 +48,9 @@ export function buttonEdit(flag, field, value) {
   if (field === "storageRecord") return readButton({ ...b, storage: { ...b.storage, record: value } });
   return readButton({ ...b, [field]: value });
 }
+
+/** Whether a click has something to open. */
+export const buttonReady = (b) => (b.does === "shop" ? true : b.does === "storage" ? Boolean(b.storage.record) : Boolean(b.target));
 
 /** Whether a button shows for this viewer. o: { isGM, nearest (feet to the closest own token, or Infinity), hover } */
 export function buttonShows(b, { isGM = false, nearest = Infinity, hover = false } = {}) {
@@ -62,32 +65,26 @@ export function buttonShows(b, { isGM = false, nearest = Infinity, hover = false
 export function buttonRefusal(b, { isGM = false, nearest = Infinity, pickup = 5 } = {}) {
   if (isGM) return null;
   if (b.use === "gm") return "gm-only";
-  if (b.does === "storage" && !b.storage.record) return "not-ready";
-  if ((b.does === "board" || b.does === "journal" || b.does === "picture") && !b.target) return "not-ready";
+  if (!buttonReady(b)) return "not-ready";
   // Storage reach is checked again by the GM when the chest opens (bag access); this one only saves a round trip.
   if (nearest > (b.reach ?? pickup)) return "too-far";
   return null;
 }
 
-/** What the marker / label says: its own text, else the zone's name. */
-export const buttonText = (b, regionName) => b.text || regionName || "";
+/** What the marker / label says: its own text, else the button's name. */
+export const buttonText = (b, name) => b.text || name || "";
 
 // ── The scene's buttons (owner 2026-12-02: a button is an object on the map, not a zone) ─────────
-/**
- * Scene flag `buttons` = { schemaVersion, list: [button] }; button = the settings above plus { id, name, x, y, w, h
- * (scene pixels: top-left corner and size), locked }. A locked button is clicked by players and passed through for
- * the GM's other tools; an unlocked one is the GM's to drag and resize.
- */
+/** Scene flag `buttons` = { schemaVersion, list: [button] }; button = the settings above plus { id, name, x, y (scene pixels: its middle) }. */
 export const BUTTONS_LIMIT = 200;
 const BID = /^[A-Za-z0-9]{1,32}$/;
-const px = (v, d, lo = -100000, hi = 100000) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Math.round(Number(v)))) : d);
+const px = (v) => (Number.isFinite(Number(v)) ? Math.min(100000, Math.max(-100000, Math.round(Number(v)))) : 0);
+// Before 2026-12-22 a button was an area: a corner with a size (w, h). It now stands in the middle of it.
+const half = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) / 2 : 0);
 
 export function readSceneButton(raw) {
   if (!isPlainObject(raw) || !BID.test(raw.id ?? "")) return null;
-  return {
-    ...readButton({ ...raw, schemaVersion: BUTTON_VERSION }), id: raw.id, name: text(raw.name, 60) || "Button",
-    x: px(raw.x, 0), y: px(raw.y, 0), w: px(raw.w, 100, 10, 20000), h: px(raw.h, 100, 10, 20000), locked: raw.locked !== false
-  };
+  return { ...readButton({ ...raw, schemaVersion: BUTTON_VERSION }), id: raw.id, name: text(raw.name, 60) || "Button", x: px(px(raw.x) + half(raw.w)), y: px(px(raw.y) + half(raw.h)) };
 }
 
 export function readSceneButtons(flag) {
@@ -97,26 +94,27 @@ export function readSceneButtons(flag) {
 }
 
 const wrap = (list) => ({ schemaVersion: BUTTON_VERSION, list });
-/** A new button: unlocked (ready to drag), centred on `at`. → { flag, id } */
-export function addSceneButton(list, { id, name, at, size = 100 }) {
-  const b = readSceneButton({ id, name, x: at.x - size / 2, y: at.y - size / 2, w: size, h: size, locked: false });
-  return { flag: wrap([...list, b].slice(0, BUTTONS_LIMIT)), id };
+/** A new button at a point. → { flag, id } */
+export function addSceneButton(list, { id, name, at }) {
+  return { flag: wrap([...list, readSceneButton({ id, name, x: at.x, y: at.y })].slice(0, BUTTONS_LIMIT)), id };
 }
-/** Settings fields go through buttonEdit (its rules for does / target / storage); position, size, name and lock too. */
+/** Settings fields go through buttonEdit (its rules for does / target / storage); the place ("move") and the name too. */
 export function editSceneButton(list, id, field, value) {
   return wrap(list.map((b) => {
     if (b.id !== id) return b;
-    if (["x", "y", "w", "h"].includes(field)) return readSceneButton({ ...b, [field]: value });
-    if (field === "move") return readSceneButton({ ...b, ...value });
+    if (field === "move") return readSceneButton({ ...b, x: value.x, y: value.y });
     if (field === "name") return readSceneButton({ ...b, name: text(value, 60) || b.name });
-    if (field === "locked") return readSceneButton({ ...b, locked: value === true });
-    return readSceneButton({ ...b, ...buttonEdit(b, field, value), id: b.id, name: b.name, x: b.x, y: b.y, w: b.w, h: b.h, locked: b.locked });
+    return readSceneButton({ ...b, ...buttonEdit(b, field, value), id: b.id, name: b.name, x: b.x, y: b.y });
   }));
 }
 export const removeSceneButton = (list, id) => wrap(list.filter((b) => b.id !== id));
-/** A button zone made before buttons left the Zones panel → a scene button with the same area and settings. */
-export const buttonFromZone = (id, name, bounds, flag) => readSceneButton({ ...readButton(flag), id, name, x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height, locked: true });
-/** The point a button's chest sits on (its centre). */
-export const buttonCentre = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-/** Whether a scene point is on the button. */
-export const onButton = (b, p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+/** A button zone made before buttons left the Zones panel → a scene button in its middle, with its settings. */
+export const buttonFromZone = (id, name, bounds, flag) => readSceneButton({ ...flag, id, name, x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height });
+/** Where a button stands (its chest sits there too). */
+export const buttonPoint = (b) => ({ x: b.x, y: b.y });
+/** Scene pixels from a point to the grid space the button stands on (0 on it). */
+export const buttonGap = (b, p, size = 100) => Math.hypot(Math.max(0, Math.abs(p.x - b.x) - size / 2), Math.max(0, Math.abs(p.y - b.y) - size / 2));
+/** Whether a ground record is a button's hidden chest: the button stands for it, so the map draws only the button. */
+export const isButtonChest = (list, record) => record.invisible === true && list.some((b) => b.does === "storage" && b.storage.record === record.id);
+/** The Storage button players may use that opens this ground record, or null. list: readSceneButtons(flag). */
+export const storageButtonOf = (list, recordId) => list.find((b) => b.does === "storage" && b.use !== "gm" && b.storage.record === recordId) ?? null;

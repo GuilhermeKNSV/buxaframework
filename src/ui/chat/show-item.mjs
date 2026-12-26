@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { esc } from "../../core/html.mjs";
 
 /*
  * "Show item" (owner 2026-12-05): right-click an item → its sheet card goes to chat for everyone.
@@ -26,7 +27,6 @@ export function showItemContext(ctx) {
   };
 }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
  * Posts the card. item: the Item document, actor: who shows it (the speaker), card: the card as a player sees it

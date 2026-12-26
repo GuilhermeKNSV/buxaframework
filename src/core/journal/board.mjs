@@ -94,6 +94,15 @@ export function boardView(b, isGM) {
   return { ...b, things, links: b.links.filter((l) => ids.has(l.a) && ids.has(l.b)) };
 }
 
+/** Where a new thing goes: the place nearest the middle with nothing on it, else the emptiest one. */
+export function freeSpot(things, size = { w: 320, h: 235 }) {
+  const spots = [];
+  for (let x = 150; x <= BOARD_W - 150; x += 75) for (let y = 130; y <= BOARD_H - 110; y += 60) spots.push({ x, y });
+  spots.sort((a, b) => Math.hypot(a.x - BOARD_W / 2, a.y - BOARD_H / 2) - Math.hypot(b.x - BOARD_W / 2, b.y - BOARD_H / 2));
+  const room = (p) => Math.min(...things.map((t) => Math.max(Math.abs(t.x - p.x) / size.w, Math.abs(t.y - p.y) / size.h)), Infinity);
+  return spots.find((p) => room(p) >= 1) ?? spots.reduce((best, p) => (room(p) > room(best) ? p : best));
+}
+
 /** The angle (degrees) of the pointer around a thing's centre, for turning it by its corner. */
 export const angleAt = (cx, cy, px, py) => Math.round((Math.atan2(py - cy, px - cx) * 180) / Math.PI);
 

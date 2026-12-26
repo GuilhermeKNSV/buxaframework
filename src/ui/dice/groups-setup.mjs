@@ -1,24 +1,27 @@
 import { readItemRules } from "../../core/items/rules.mjs";
 import { groupsOf, starterGroups } from "../../core/items/groups.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-import { openModeStrip } from "../hotbar/attack-ring.mjs";
+import { readPick } from "../base/item-menu.mjs";
+import { rollRows } from "../hotbar/use-rows.mjs";
 import { createFollowBar } from "./follow-bar.mjs";
 import { installIniPrompt } from "../combat/ini-prompt.mjs";
+import { createIniRoll } from "../combat/roll-ini.mjs";
 
 /**
  * Dice groups at play (board 119 A; replaces Combat mode):
  * - the follow-up pills above the hotbar (ui/dice/follow-bar),
- * - the hotbar half circle and the inventory right-click list an item's groups when it has two or more that start a
- *   turn (each can be dragged to its own hotbar slot),
+ * - the inventory's right-click menu lists an item's groups when it has two or more that start a turn, each with
+ *   Adv, Dis and + (the hotbar's own menu does the same: ui/hotbar/hotbar-ui),
  * - a follow-up rolls with the roll it came after ({l:total} in its equation).
- * deps: { env, itemUse, explain(res) } → { attacksOf(item), start(item, groupId, o), invMenu, follow }
+ * deps: { env, authority, itemUse, explain(res), rollsOf(item) (ui/hotbar/slot-state) } → { attacksOf(item), start(item, groupId, o), invMenu, follow }
  */
-export function setupDiceGroups({ env, itemUse, explain = () => {} }) {
+export function setupDiceGroups({ env, authority = null, itemUse, explain = () => {}, rollsOf = () => [] }) {
   const { game, Hooks } = env;
   const L = (k) => game.i18n.localize(k);
   const rulesOf = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item);
   // Owner 2026-12-05 (kept from the old combat dice): a character joining a fight without initiative gets "Roll initiative".
-  installIniPrompt({ env });
+  const rollIni = createIniRoll({ env, authority });
+  installIniPrompt({ env, roll: rollIni, moved: () => follow.redraw() });
 
   async function start(item, groupId, o = {}) {
     const rules = rulesOf(item);
@@ -41,27 +44,23 @@ export function setupDiceGroups({ env, itemUse, explain = () => {} }) {
   Hooks.on("deleteCombat", () => follow.onTurn());
   Hooks.on("canvasReady", () => follow.redraw());
 
-  /** Groups to choose from on the hotbar ring and the inventory menu: only when there are two or more starters. */
+  /** The attacks to choose from: only when there are two or more groups that start a turn. */
   const attacksOf = (item) => {
     const rules = rulesOf(item);
-    if (!rules) return [];
-    const list = starterGroups(groupsOf(rules));
+    const list = rules ? starterGroups(groupsOf(rules)) : [];
     return list.length > 1 ? list.map((g) => ({ id: g.id, name: g.name, test: g.against?.kind !== "none" ? { rollMode: g.rollMode ?? "normal" } : null })) : [];
   };
 
   const invMenu = {
     entries: (sheet, doc) => {
-      const list = sheet.actor?.isOwner ? attacksOf(doc) : [];
-      return list.map((a) => ({ key: `grp:${a.id}`, label: `${a.name} ▸`, detail: L("BUXA.Grp.MenuDetail"), top: true }));
+      const list = sheet.actor?.isOwner ? rollsOf(doc) : [];
+      return rollRows(list, { L, prefix: "grp:" }).map((e) => ({ ...e, label: e.label || L("BUXA.Inv.Menu.Use"), icon: e.mods ? "roll" : "use", top: true }));
     },
-    run: async (sheet, key, doc) => {
-      if (!key.startsWith("grp:")) return undefined;
-      const g = attacksOf(doc).find((a) => a.id === key.slice(4));
-      if (!g) return undefined;
-      const anchor = sheet.element?.querySelector?.(`[data-item-id="${doc.id}"]`) ?? sheet.element;
-      const pick = await openModeStrip({ doc: env.document, anchor, lit: g.test?.rollMode ?? "normal", L });
-      return pick ? start(doc, g.id, { rollMode: pick.mode, bonus: pick.bonus }) : undefined;
+    run: async (_sheet, picked, doc) => {
+      if (!picked.startsWith("grp:")) return undefined;
+      const { key, rollMode, bonus } = readPick(picked);
+      return start(doc, key.slice(4), { rollMode, bonus });
     }
   };
-  return { attacksOf, start, invMenu, follow };
+  return { attacksOf, start, invMenu, follow, rollIni };
 }

@@ -1,5 +1,5 @@
 import { rulesFor } from "../core/effects/rules.mjs";
-import { payloadScale } from "../core/effects/stacks.mjs";
+import { actionSteps } from "../core/effects/turn-cue.mjs";
 
 /**
  * Runs a stack's rules (board 68 A; core/effects/rules): when something happened to a stack, do what the GM set up.
@@ -11,11 +11,6 @@ import { payloadScale } from "../core/effects/stacks.mjs";
  */
 export function createRuleRunner({ moduleId, docs, runSteps, give, takeOff, take, removeByTemplate, cleanse = async () => {}, now = () => Date.now(), announce = () => {}, logger }) {
   /** The steps of one "resource" or "roll" action, grown with the count like the stack's own amounts. */
-  function stepsOf(a, stacks) {
-    if (a.kind === "roll") return [{ kind: "roll", formula: a.formula, label: "" }];
-    const sc = payloadScale(a, stacks, false);
-    return [{ kind: "resource", resource: a.resource, sign: a.op === "fill" ? 1 : -1, mode: a.amount.mode, value: sc.formula ?? a.amount.value, times: sc.factor, label: "" }];
-  }
 
   /**
    * One change of a stack. found: { id, ae, instance } (the stack after the change; ae may be gone at zero).
@@ -33,7 +28,7 @@ export function createRuleRunner({ moduleId, docs, runSteps, give, takeOff, take
         try {
           for (const a of rule.do ?? []) {
             if (undo) { if (a.kind === "give" && a.uuid) await takeOff(actor, a.uuid, a.count ?? 1); continue; }
-            if (a.kind === "resource" || a.kind === "roll") lines.push(...(await runSteps(actor, stepsOf(a, found.instance.stacks))).lines);
+            if (a.kind === "resource" || a.kind === "roll") lines.push(...(await runSteps(actor, actionSteps(a, found.instance.stacks))).lines);
             else if (a.kind === "give" && a.uuid) await give(actor, a.uuid, a.count ?? 1, depth + 1);
             else if (a.kind === "remove" && a.uuid) await removeByTemplate(actor, a.uuid);
             else if (a.kind === "cleanse" && a.tag) await cleanse(actor, a.tag);

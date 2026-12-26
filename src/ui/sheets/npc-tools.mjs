@@ -1,7 +1,6 @@
 import { openPopover } from "../base/popover.mjs";
 import { notices } from "../base/notices.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * GM tools on NPC sheets (M7, board 30): right-click an attribute for its override form (owner 2026-12-02: the number set there is final until set again; no reset mark)

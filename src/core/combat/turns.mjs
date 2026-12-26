@@ -12,9 +12,10 @@ const pos = (s) => ({ round: Number(s?.round) || 0, turn: Number.isInteger(s?.tu
 
 /**
  * What changed between two combat states. order: combatant ids in turn order (Combat#turns).
+ * dead: ids that take no turn (defeated): jumping over them passes nobody's time.
  * → null (not a turn) | { end: id | null, start: id | null, passed: { [combatantId]: n }, passedAll: n }
  */
-export function turnSteps(previous, current, order) {
+export function turnSteps(previous, current, order, dead = new Set()) {
   const a = pos(previous);
   const b = pos(current);
   if (b.round < 1 || !current?.combatantId) return null;
@@ -24,7 +25,7 @@ export function turnSteps(previous, current, order) {
   let passedAll = 0;
   const count = (i) => {
     const id = order[i];
-    if (!id) return;
+    if (!id || dead.has(id)) return;
     passed[id] = (passed[id] ?? 0) + 1;
     passedAll += 1;
   };
@@ -39,6 +40,20 @@ export function turnSteps(previous, current, order) {
     }
   }
   return { end: started ? null : previous?.combatantId ?? null, start: current.combatantId, passed, passedAll };
+}
+
+/**
+ * One turn back over the defeated. at: { round, turn } · dead: [boolean] in turn order
+ * → { round, turn } | null (nobody dead on the way, or nobody to go back to: Foundry's own step does)
+ */
+export function stepBack(at, dead) {
+  const from = Number.isInteger(at.turn) ? at.turn : dead.length;
+  if (at.round < 1 || !dead.includes(false)) return null;
+  for (let i = from - 1; i >= 0; i--) if (!dead[i]) return i === from - 1 ? null : { round: at.round, turn: i };
+  const last = dead.lastIndexOf(false);
+  // Before the first living one of round 1 there is only the start of the fight.
+  if (at.round === 1) return null;
+  return from === 0 && last === dead.length - 1 ? null : { round: at.round - 1, turn: last };
 }
 
 const after = (a, b) => pos(a).round > pos(b).round || (pos(a).round === pos(b).round && pos(a).turn > pos(b).turn);

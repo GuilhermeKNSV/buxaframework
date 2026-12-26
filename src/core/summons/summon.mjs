@@ -1,4 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
+import { BODIES, readPose } from "./pose.mjs";
 
 /**
  * Summons (board 100, owner 2026-11-29). Pure.
@@ -8,22 +9,27 @@ import { isPlainObject } from "../deep.mjs";
  *   categories: [catId] — what the summon itself counts as (an Undead spirit: "against Undead" bonuses hit it).
  *   grow: { hp?: formula, [attrId]: formula } (board 101) — numbers worked out from the SUMMONER when it is called
  *   ({lv} = the summoner's level, {a:str} = their Strength…); a summon already on the field keeps its numbers.
+ *   body: "physical" (its own token) | "image" (a picture on its summoner's token, core/summons/pose) · picture: the
+ *   image file it shows then ("" = its token's) · pose: how it stands until its summoner moves it (owner 2026-12-23)
  *   aura = { id, name, range (squares), who: "allies" | "enemies" | "everyone" | "summoner" | "actor" | "category", cat, actor (uuid),
  *            effect (effect or stack uuid), how: "inside" | "enter" | "turn", linger (turns kept after leaving, "inside") }
  *   Allies / enemies follow token disposition relative to the summon (friendly / hostile), not D&D rules.
  * The item or skill that calls it, rules.summon:
  *   { uuid (the Summon actor), count: "one" | "several" | "replace", max, lasts: "dismissed" | "turns", turns,
- *     upkeep: { resource, amount } | null, need: { uuid, how: "owned" | "equipped" | "used" | "each" } | null,
- *     ends: { cantPay, itemGone, summonerDown } }
+ *     body: "physical" | "image" | null (as the summon is set), place: "pick" (its summoner picks the square) | "beside",
+ *     range (squares, "pick"), upkeep: { resource, amount } | null, need: { uuid, how: "owned" | "equipped" | "used" | "each" } | null,
+ *     ends: { cantPay, itemGone, summonerDown, selfDown (it drops to 0 HP) } }
  * A summoned token carries flag `summoned`: { schemaVersion, by: summoner actor uuid, byToken, from: item uuid,
- *   left (turns, null = until dismissed), upkeep, need, ends, lingers: [{ actor, aura, effectId, left }] }
+ *   left (turns, null = until dismissed), upkeep, need, ends, lingers: [{ actor, aura, effectId, left }],
+ *   image: its pose | null (its own token), bound: true for a summon kept in its summoner's inventory }
  */
 export const SUMMON_VERSION = 1;
 export const AURA_WHO = Object.freeze(["allies", "enemies", "everyone", "summoner", "actor", "category"]);
 export const AURA_HOW = Object.freeze(["inside", "enter", "turn"]);
 export const SUMMON_COUNT = Object.freeze(["one", "several", "replace"]);
+export const SUMMON_PLACE = Object.freeze(["pick", "beside"]);
 export const NEED_HOW = Object.freeze(["owned", "equipped", "used", "each"]);
-export const SUMMON_LIMITS = Object.freeze({ auras: 8, range: 30, max: 10, turns: 99, linger: 20 });
+export const SUMMON_LIMITS = Object.freeze({ auras: 8, range: 30, max: 10, turns: 99, linger: 20, reach: 30 });
 const ID = /^[A-Za-z0-9]{1,24}$/;
 const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))].slice(0, 40) : []);
 const int = (v, lo, hi, d) => (Number.isInteger(v) ? Math.min(hi, Math.max(lo, v)) : d);
@@ -70,7 +76,7 @@ export function readSummon(flag) {
     schemaVersion: SUMMON_VERSION, attributes: ids(f.attributes), resources: ids(f.resources), categories: ids(f.categories),
     skills: f.skills === true, effects: f.effects === true, inventory: f.inventory === true, equipment: f.equipment === true,
     auras: (Array.isArray(f.auras) ? f.auras : []).map(readAura).filter(Boolean).slice(0, SUMMON_LIMITS.auras),
-    grow: readGrow(f.grow)
+    grow: readGrow(f.grow), body: BODIES.includes(f.body) ? f.body : "physical", picture: str(f.picture, 500), pose: readPose(f.pose)
   };
 }
 
@@ -87,6 +93,9 @@ export function summonEdit(s, op) {
     case "aura": return { ...s, auras: s.auras.map((a) => (a.id === op.id ? readAura({ ...a, ...op.patch }) ?? a : a)) };
     case "removeAura": return { ...s, auras: s.auras.filter((a) => a.id !== op.id) };
     case "grow": return { ...s, grow: readGrow({ ...s.grow, [op.key]: op.formula }) };
+    case "body": return BODIES.includes(op.body) ? { ...s, body: op.body } : s;
+    case "picture": return { ...s, picture: str(op.picture, 500) };
+    case "pose": return { ...s, pose: readPose({ ...s.pose, ...op.patch }) };
     default: return s;
   }
 }
@@ -100,10 +109,11 @@ export function readSummonRule(r) {
   return {
     uuid: r.uuid, count: SUMMON_COUNT.includes(r.count) ? r.count : "one", max: int(r.max, 1, SUMMON_LIMITS.max, 3),
     lasts: r.lasts === "turns" ? "turns" : "dismissed", turns: int(r.turns, 1, SUMMON_LIMITS.turns, 3), upkeep: up, need,
-    ends: { cantPay: e.cantPay !== false, itemGone: e.itemGone !== false, summonerDown: e.summonerDown === true }
+    body: BODIES.includes(r.body) ? r.body : null, place: SUMMON_PLACE.includes(r.place) ? r.place : "pick", range: int(r.range, 1, SUMMON_LIMITS.reach, 6),
+    ends: { cantPay: e.cantPay !== false, itemGone: e.itemGone !== false, summonerDown: e.summonerDown === true, selfDown: e.selfDown === true }
   };
 }
-export const newSummonRule = (uuid = "") => ({ uuid, count: "one", max: 3, lasts: "dismissed", turns: 3, upkeep: null, need: null, ends: { cantPay: true, itemGone: true, summonerDown: false } });
+export const newSummonRule = (uuid = "") => ({ uuid, count: "one", max: 3, lasts: "dismissed", turns: 3, body: null, place: "pick", range: 6, upkeep: null, need: null, ends: { cantPay: true, itemGone: true, summonerDown: false, selfDown: true } });
 
 /**
  * Before calling: is it allowed, and which summons go first? active: this summoner's summons from this item (token ids).
@@ -120,10 +130,18 @@ export function callPlan(rule, active, hasItem = { owned: true, equipped: true }
   return { ok: true, replace: [] };
 }
 
+/** How a call shows its summon: the item's own choice, else the summon's. setup: readSummon */
+export const bodyOf = (rule, setup) => rule?.body ?? setup?.body ?? "physical";
+
 /** The flag a new summoned token carries. */
-export const summonedFlag = (rule, { by, byToken, from }) => ({
+export const summonedFlag = (rule, { by, byToken, from, image = null }) => ({
   schemaVersion: SUMMON_VERSION, by, byToken: byToken ?? null, from, left: rule.lasts === "turns" ? rule.turns : null,
-  upkeep: rule.upkeep, need: rule.need, ends: rule.ends, lingers: []
+  upkeep: rule.upkeep, need: rule.need, ends: rule.ends, lingers: [], image
+});
+/** A summon kept in its summoner's inventory (core/summons/companions): nothing ends it but sending it back. */
+export const boundFlag = ({ by, byToken, image = null }) => ({
+  schemaVersion: SUMMON_VERSION, by, byToken: byToken ?? null, from: "", left: null, upkeep: null, need: null,
+  ends: { cantPay: false, itemGone: false, summonerDown: false, selfDown: false }, lingers: [], image, bound: true
 });
 
 export function readSummoned(flag) {
@@ -131,10 +149,14 @@ export function readSummoned(flag) {
   const r = readSummonRule({ uuid: "x", upkeep: flag.upkeep, need: flag.need, ends: flag.ends }) ?? {};
   return {
     by: flag.by, byToken: typeof flag.byToken === "string" ? flag.byToken : null, from: str(flag.from, 300),
+    image: isPlainObject(flag.image) ? readPose(flag.image) : null, bound: flag.bound === true,
     left: Number.isInteger(flag.left) && flag.left > 0 ? flag.left : null, upkeep: r.upkeep ?? null, need: r.need ?? null, ends: r.ends,
     lingers: (Array.isArray(flag.lingers) ? flag.lingers : []).filter((l) => isPlainObject(l) && typeof l.actor === "string" && typeof l.effectId === "string").map((l) => ({ actor: l.actor, aura: str(l.aura, 24), effectId: l.effectId, left: int(l.left, 0, 99, 0) }))
   };
 }
+
+/** Whether a token (document or its data) is a picture on its summoner's token: map zones and movement leave it alone. */
+export const isPicture = (token) => { const s = (token?._source ?? token)?.flags?.buxaframework?.summoned; return isPlainObject(s) && isPlainObject(s.image); };
 
 /**
  * The start of the summoner's turn: what keeps the summon. resource → { value } | null; item: { owned, equipped, count }.

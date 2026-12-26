@@ -1,4 +1,4 @@
-import { defaultItemRules, readItemRules } from "./rules.mjs";
+import { readItemRules } from "./rules.mjs";
 import { rollableDice } from "./template.mjs";
 import { resolveDice } from "./dice.mjs";
 
@@ -18,11 +18,6 @@ export function readAction(flags) {
 
 /** An action made on the NPC (hidden from the inventory). */
 export const isOwnAction = (flags) => readAction(flags)?.own === true;
-
-/** The data of a new action: a dnd5e feature (no weight, no quantity) with empty Buxa rules under the module flags. */
-export function newActionData(name, moduleId, img = "icons/svg/sword.svg") {
-  return { name, type: "feat", img, system: {}, flags: { [moduleId]: { action: { schemaVersion: ACTION_VERSION, own: true }, item: defaultItemRules() } } };
-}
 
 /** The action mark for "Show in actions" (a real item listed with the actions); null takes it off. */
 export const shownMark = (on) => (on ? { schemaVersion: ACTION_VERSION, own: false } : null);

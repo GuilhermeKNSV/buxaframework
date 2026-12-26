@@ -3,7 +3,7 @@ import { isPlainObject } from "../deep.mjs";
 /**
  * The Journal codex (board 96 A, owner 2026-11-29). Pure.
  * Every journal is a Foundry JournalEntry (its ownership decides who sees it). Buxa adds a type in the flag
- * `journal`: { schemaVersion, type: "writing" | "image" | "map" | "tournament", images?: [image] }.
+ * `journal`: { schemaVersion, type (JOURNAL_TYPES), images?: [image], cover?: the picture on its page and in the list }.
  * A JournalEntry with no flag reads as a Writing journal (Foundry's own journals keep working).
  * - Writing: the entry's first text page (Foundry's editor, secret blocks, @UUID links). [[Name]] becomes a link.
  * - Image: images = [{ id, src, caption, hidden }] (hidden: GM only until revealed).
@@ -15,9 +15,10 @@ export const IMAGE_LIMIT = 200;
 const ID = /^[A-Za-z0-9]{1,24}$/;
 
 export function readJournal(flag) {
-  const out = { schemaVersion: JOURNAL_VERSION, type: "writing", images: [] };
+  const out = { schemaVersion: JOURNAL_VERSION, type: "writing", images: [], cover: "" };
   if (!isPlainObject(flag) || flag.schemaVersion !== JOURNAL_VERSION) return out;
   out.type = JOURNAL_TYPES.includes(flag.type) ? flag.type : "writing";
+  if (typeof flag.cover === "string") out.cover = flag.cover.slice(0, 500);
   if (Array.isArray(flag.images)) {
     out.images = flag.images.filter((i) => isPlainObject(i) && ID.test(i.id ?? "") && typeof i.src === "string" && i.src).slice(0, IMAGE_LIMIT)
       .map((i) => ({ id: i.id, src: i.src, caption: typeof i.caption === "string" ? i.caption.slice(0, 120) : "", hidden: i.hidden === true }));

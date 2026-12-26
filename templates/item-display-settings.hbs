@@ -24,7 +24,7 @@
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="line">
-      <div><h2>{{localize "BUXA.IDS.Section.line"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.LineHint"}}</p></div>
+      <div><h2>{{localize "BUXA.IDS.Section.line"}}</h2></div>
       <div class="bxf-card2">
         {{#each lineRows}}
         <div class="bxf-trow">
@@ -48,10 +48,10 @@
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="newItem">
-      <div><h2>{{localize "BUXA.IDS.Section.newItem"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.NewItemHint"}}</p></div>
+      <div><h2>{{localize "BUXA.IDS.Section.newItem"}}</h2></div>
       <div class="bxf-card2">
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewRarity"}}</div></div>
-          <select data-path="newItem.rarity" aria-label="{{localize "BUXA.IDS.NewRarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+          <select data-path="newItem.rarity" aria-label="{{localize "BUXA.IDS.NewRarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each animated}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup></select></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewDescription"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.NewDescriptionHint"}}</div></div>
           <div class="bxf-seg bxf-seg--sm">{{#each descriptionModes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewStack"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.NewStackHint"}}</div></div>
@@ -60,7 +60,7 @@
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="look">
-      <div><h2>{{localize "BUXA.IDS.Section.look"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.LookHint"}}</p></div>
+      <div><h2>{{localize "BUXA.IDS.Section.look"}}</h2></div>
       <div class="bxf-card2">
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.Animated"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.AnimatedHint"}}</div></div>
           <label class="bxf-switch"><input type="checkbox" data-path="look.animated" data-type="bool" {{#if look.animated}}checked{{/if}} aria-label="{{localize "BUXA.IDS.Animated"}}"><span></span></label></div>

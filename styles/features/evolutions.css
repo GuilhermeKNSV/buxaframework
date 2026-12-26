@@ -65,17 +65,17 @@
   .bxf .bxf-q { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px 9px 12px; overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--q) 40%, var(--bxf-line)); background: linear-gradient(100deg, color-mix(in srgb, var(--q) 12%, var(--bxf-surface-0)), var(--bxf-surface-0) 70%); }
   .bxf .bxf-q::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--q); }
-  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk)::before { background: var(--bxf-line-strong); }
-  .bxf .bxf-q:is(.bxf-q--legendary, .bxf-q--relic, .bxf-q--masterwork) { box-shadow: inset 0 0 14px -4px color-mix(in srgb, var(--q) 60%, transparent); }
-  .bxf .bxf-q:is(.bxf-q--legendary, .bxf-q--relic, .bxf-q--masterwork, .bxf-q--divine, .bxf-q--mythical, .bxf-q--special)::after { content: ""; position: absolute; inset: 3px; pointer-events: none;
+  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk, .bxf-q--polished, .bxf-q--rusted)::before { background: var(--bxf-line-strong); }
+  .bxf .bxf-q:is(.bxf-q--exotic, .bxf-q--legendary, .bxf-q--royal, .bxf-q--ancient, .bxf-q--relic, .bxf-q--masterwork, .bxf-q--gilded, .bxf-q--hallowed, .bxf-q--molten, .bxf-q--cursed, .bxf-q--spectral, .bxf-q--chaotic) { box-shadow: inset 0 0 14px -4px color-mix(in srgb, var(--q) 60%, transparent); }
+  .bxf .bxf-q:is(.bxf-q--exotic, .bxf-q--legendary, .bxf-q--royal, .bxf-q--ancient, .bxf-q--relic, .bxf-q--masterwork, .bxf-q--gilded, .bxf-q--hallowed, .bxf-q--molten, .bxf-q--cursed, .bxf-q--spectral, .bxf-q--chaotic, .bxf-q--mythical, .bxf-q--void, .bxf-q--astral, .bxf-q--divine, .bxf-q--special, .bxf-q--opaline, .bxf-q--celestial, .bxf-q--bloodbound, .bxf-q--eternal)::after { content: ""; position: absolute; inset: 3px; pointer-events: none;
     background: linear-gradient(var(--q), var(--q)) left top / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) left top / 1px 10px no-repeat,
       linear-gradient(var(--q), var(--q)) right top / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) right top / 1px 10px no-repeat,
       linear-gradient(var(--q), var(--q)) left bottom / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) left bottom / 1px 10px no-repeat,
       linear-gradient(var(--q), var(--q)) right bottom / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) right bottom / 1px 10px no-repeat; }
-  .bxf .bxf-q:is(.bxf-q--divine, .bxf-q--mythical, .bxf-q--special) { margin: 2px; border-color: var(--q);
+  .bxf .bxf-q:is(.bxf-q--mythical, .bxf-q--void, .bxf-q--astral, .bxf-q--divine, .bxf-q--special, .bxf-q--opaline, .bxf-q--celestial, .bxf-q--bloodbound, .bxf-q--eternal) { margin: 2px; border-color: var(--q);
     background: radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--q) 26%, transparent), transparent 60%), linear-gradient(100deg, color-mix(in srgb, var(--q) 14%, var(--bxf-surface-0)), var(--bxf-surface-0) 75%);
     box-shadow: 0 0 0 1px var(--bxf-surface-0), 0 0 0 2px color-mix(in srgb, var(--q) 55%, transparent), 0 0 20px -6px var(--q); }
-  .bxf .bxf-q:is(.bxf-q--divine, .bxf-q--mythical, .bxf-q--special) .bxf-q__name b { text-shadow: 0 0 10px color-mix(in srgb, var(--q) 60%, transparent); }
+  .bxf .bxf-q:is(.bxf-q--mythical, .bxf-q--void, .bxf-q--astral, .bxf-q--divine, .bxf-q--special, .bxf-q--opaline, .bxf-q--celestial, .bxf-q--bloodbound, .bxf-q--eternal) .bxf-q__name b { text-shadow: 0 0 10px color-mix(in srgb, var(--q) 60%, transparent); }
   .bxf .bxf-q.is-custom { border-color: color-mix(in srgb, var(--q) 70%, transparent); background: linear-gradient(100deg, color-mix(in srgb, var(--q) 22%, var(--bxf-surface-0)), var(--bxf-surface-0) 75%); }
   .bxf .bxf-q__banner { position: absolute; right: -10px; top: -10px; width: 90px; height: 90px; background-size: contain; background-repeat: no-repeat; opacity: 0.14; pointer-events: none; }
   .bxf .bxf-q__head { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 9px; align-items: center; }
@@ -85,7 +85,7 @@
   .bxf .bxf-q__name { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
   .bxf .bxf-q__name b { font: 600 14.5px var(--bxf-font-sans); color: var(--bxf-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bxf .bxf-q__name small { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--q); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk, .is-compact) .bxf-q__name small { color: var(--bxf-ink-faint); font-weight: 500; }
+  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk, .bxf-q--polished, .bxf-q--rusted, .is-compact) .bxf-q__name small { color: var(--bxf-ink-faint); font-weight: 500; }
   .bxf .bxf-q__text { position: relative; margin: 0; font-size: 13.5px; line-height: 19px; color: var(--bxf-text-body); }
   .bxf .bxf-q__prog { position: relative; display: flex; align-items: center; gap: 8px; min-height: 26px; }
   .bxf .bxf-q__bar { flex: 1; min-width: 30px; height: 6px; background: color-mix(in srgb, var(--q) 16%, var(--bxf-surface-0)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q) 35%, transparent); }
@@ -196,12 +196,6 @@
   .bxf .bxf-evc__qt, .bxf .bxf-evc__qo { flex: none; font-size: 12.5px; color: var(--bxf-ink-muted); }
   .bxf .bxf-evc__qo { padding: 1px 6px; border: 1px solid var(--bxf-line); }
   .bxf .bxf-evc__adds { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px 10px; border-top: 1px solid var(--bxf-line); }
-  .bxf .bxf-evc__reward { display: flex; flex-direction: column; gap: 10px; }
-  .bxf .bxf-evc__looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-  .bxf .bxf-evc__looks select { width: 100%; }
-  .bxf .bxf-evc__words { margin: 0; font-size: 14px; font-weight: 600; color: var(--bxf-valid); }
-  .bxf .bxf-evc__words i { margin-right: 7px; }
-  .bxf .bxf-evc__words.is-empty { font-weight: 500; color: var(--bxf-ink-faint); font-style: italic; }
   .bxf .bxf-config input.bxf-evc__color { flex: none; width: 36px; height: 30px; padding: 2px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); }
   .bxf .bxf-evc__gmrows { display: flex; flex-direction: column; gap: 6px; }
   .bxf .bxf-evc__gmq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; padding-bottom: 6px; border-bottom: 1px solid var(--bxf-line); }

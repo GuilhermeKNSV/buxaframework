@@ -1,22 +1,29 @@
+import { flowSays, flowRoll } from "./flow-says.mjs";
 import { cardBlocks } from "./card-blocks.mjs";
 import { skillBlocks } from "./skill-card.mjs";
-import { chargesBlock, effectRows, grantRows } from "./item-sheet-extras.mjs";
+import { chargesBlock, grantRows } from "./item-sheet-extras.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
-import { rarityColorVar } from "../../core/rarity.mjs";
+import { rarityColorVar, isAnimated } from "../../core/rarity.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { buildItemView } from "../../core/items/view.mjs";
 import { tokenize } from "../../core/formula/formula.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
+import { lockedOut } from "../../core/items/charge-rules.mjs";
+import { chargeSays } from "./charge-says.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { damageColorOf } from "../../core/items/damage-types.mjs";
-import { costText as useCostText, paysSomething } from "../../core/items/roll-plan.mjs";
+import { costText as useCostText } from "../../core/items/roll-plan.mjs";
 import { discoveryOf } from "../../core/items/template.mjs";
 import { upgradeGroups, groupsOf, starterGroups, rowsOf } from "../../core/items/groups.mjs";
-import { sheetGroups, triggerWords, triggerWhen } from "../../core/items/group-view.mjs";
+import { sheetGroups, triggerWords } from "../../core/items/group-view.mjs";
 import { actionChances } from "../../core/items/groups.mjs";
+import { effectEntries } from "./effect-uses.mjs";
 import { richText, isRich } from "../../core/items/rich-text.mjs";
 import { descriptionLook } from "../../core/items/writing.mjs";
+import { scaleRules } from "../../core/options/plus.mjs";
+import { tagChips, groupFacts, followWords, sheetSections, useStrip } from "./item-sheet-facts.mjs";
+import { formOf } from "../../core/forms/forms.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -25,14 +32,15 @@ import { descriptionLook } from "../../core/items/writing.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, category = () => null, fxWords = {}, userName = null, formulaWords = null, special = null }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
   if (read.ok) {
     const errors = validateItemRules(read.value);
     if (errors.length) warning = isGM ? format("BUXA.Item.Damaged", { count: errors.length }) : "";
-    else rules = upgradeGroups(read.value);
+    // Owner 2026-12-22: what this copy is raised by now (upgrade, level, mastery) shows in its numbers.
+    else rules = scaleRules(upgradeGroups(read.value), special?.raise);
   }
 
   const stats = item.actor ? { attributes: item.actor.abilities ?? {}, proficiencies: {}, formula: item.actor.formula ?? null } : null;
@@ -87,7 +95,10 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   }
 
   // Charges and actions (spec R19–R26, R54): only actions that apply are offered.
-  const charges = chargeState(rules, item.usageFlag);
+  // The max can follow who holds it: liveUses are the charges as this copy plays (services/item-live).
+  const charged = item.liveUses ? { ...rules, uses: item.liveUses } : rules;
+  const charges = chargeState(charged, item.usageFlag);
+  const noCharge = lockedOut(charged, item.usageFlag, starterGroups(groupsOf(rules)));
   const usable = Boolean(item.actor) && item.owned !== false && rules.kind !== "passive" && rules.kind !== "branch";
   // Use section (items R77): one line per recharge method with what it restores, the on-empty outcome, "When used".
   const rc = rules.uses?.recharge ?? {};
@@ -97,44 +108,39 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const methods = [];
   if (rc.button) methods.push(`${localize("BUXA.Item.MethodButton")}: ${amount(rc.buttonRestore)}${costText ? ` · ${costText}` : ""}`);
   if (rc.turns) methods.push(`${format(rc.turns.rule === "any" ? "BUXA.Item.RechargeEveryAny" : "BUXA.Item.RechargeEvery", { n: rc.turns.every })}: ${amount(rc.turns.restore)}`);
-  if (rc.rest === "short" || rc.rest === "long") methods.push(`${localize(rc.rest === "short" ? "BUXA.Item.RechargeShort" : "BUXA.Item.RechargeLong")}: ${amount(rc.restRestore)}`);
+  if (["short", "long", "day"].includes(rc.rest)) methods.push(`${localize({ short: "BUXA.Item.RechargeShort", long: "BUXA.Item.RechargeLong", day: "BUXA.Item.RechargeDay" }[rc.rest])}: ${amount(rc.restRestore)}`);
   if (rc.material?.origin) methods.push(`${materialName(rc.material.origin) ?? localize("BUXA.Item.MethodMaterial")}: ${amount(rc.material.restore)}`);
   const exhaust = rules.uses ? localize(`BUXA.Item.WhenEmpty.${rules.uses.onExhaust}`) : "";
   // Owner pick board 19: a bar, "N of M charges" and one plain sentence (any number of charges).
-  const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
+  const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, says: chargeSays(rules, { localize, format, resourceLabel, words: (t) => { try { return formulaWords?.(t) || t; } catch { return t; } } }), stillWorks: rules.uses?.empty?.kind === "pay" || !lockedOut(charged, { schemaVersion: 1, used: charges.max }, starterGroups(groupsOf(rules))), exhaustChance: rules.uses?.exhaustChance, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
   if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
-  // Effects attached to the item (board 19), as this viewer may see them.
-  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch", "form", "dna"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   // Board 69: "when used" changes read like every other line: value first, then what, then when.
   for (const [i, u] of whenUsed.entries()) {
     lines.push({ kind: "use", value: u.amount, text: u.resource, condition: localize("BUXA.Item.WhenUsedLine"), tone: u.down ? "down" : "up",
       give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
   }
-  // Owner 2026-11-29: what a use costs (the item's own cost; a roll's cost added or paid instead), like a when-used line.
+  // A form's keep-up cost, like a when-used line.
   const costLine = (c, cond) => lines.push({ kind: "use", value: `−${useCostText(c, localize)}`, text: resourceLabel(c.resource), condition: cond, tone: "down", give: giveIcon({ kind: "resource", key: c.resource, field: "value" }), iconSvg: "", style: "" });
   // Board 95: a form says how long it lasts and what it costs to keep up.
   if (rules.kind === "form") {
     const fm = rules.form ?? {};
-    lines.push({ kind: "use", value: fm.lasts === "turns" ? String(fm.turns ?? 1) : "∞", text: localize(fm.lasts === "turns" ? "BUXA.Form.Sheet.turns" : "BUXA.Form.Sheet.untilEnded"), condition: localize("BUXA.Form.Sheet.lasts"), tone: "up", give: null, iconSvg: "", style: "" });
+    lines.push({ kind: "use", value: fm.lasts === "turns" ? format(fm.turns === 1 ? "BUXA.Fx.Turn" : "BUXA.Fx.Turns", { n: fm.turns ?? 1 }) : localize("BUXA.Form.Sheet.untilEnded"), text: localize("BUXA.Form.Sheet.stays"), condition: "", tone: "", give: null, iconSvg: "", style: "" });
     if (fm.upkeep?.resource) costLine(fm.upkeep, localize("BUXA.Form.Sheet.eachTurn"));
   }
-  // Owner 2026-12-13: one dice group with no follow-ups reads like before the groups: its cost is a "to use" line.
+  // Owner 2026-12-13: one dice group with no follow-ups reads like before the groups: its cost goes on the "to use" strip.
   const soloGroup = groupsOf(rules).length === 1 && !groupsOf(rules)[0].then.length ? groupsOf(rules)[0] : null;
-  for (const c of (soloGroup?.costs ?? []).filter(paysSomething)) costLine(c, localize("BUXA.Item.CostToUse"));
   // Board 80 (ledger): the name always takes the colour of what it gives; the icon only when it is switched on.
   for (const l of lines) if (l.give) { l.nameColor = l.give.color; if (display.giveIcons === false) { l.give = null; l.bare = true; } }
   const actions = {
     // Board 69 (F1): Use only when using the item does something.
     show: usable && (usedElsewhere || doesSomethingOnUse(rules)),
-    canUse: usable && !charges.exhausted,
+    canUse: usable && !noCharge,
     showRecharge: usable && charges.limited && rc.button === true && charges.used > 0,
     rechargeLabel: costText ? format("BUXA.Item.RechargeFor", { cost: costText }) : localize("BUXA.Item.RechargeAction"),
-    why: usable && charges.exhausted ? localize("BUXA.Item.NoCharges") : ""
+    why: usable && noCharge ? localize(noCharge.reason === "few-charges" ? "BUXA.Item.Why.few-charges" : "BUXA.Item.NoCharges") : ""
   };
 
-  const grants = grantRows(rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel });
-  const ledger = ledgerOf(lines, grants);
   const rollWord = (m) => (display.rollNote === "hide" ? "" : m === "advantage" ? localize("BUXA.Item.RollAdv") : m === "disadvantage" ? localize("BUXA.Item.RollDis") : "");
   const chipOf = (u) => {
     if (!u) return null;
@@ -182,41 +188,31 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   // Board 119 A: a small card per dice group (name and cost on a line, its dice big, triggers in a short line, follow-ups
   // indented with a gold edge). One plain group with nothing but dice keeps the dice on their own.
   const all = groupsOf(rules);
-  const plain = all.length === 1 && !all[0].apply && !all[0].triggers.length && !all[0].then.length && !all[0].post && all[0].against.kind === "none" && !all[0].upTo && !all[0].useItem && !(all[0].perTurn > 0);
+  // Owner 2026-12-22: how the dice are read, the item a group needs, ties and "no charge" are said under its dice.
+  const factsOf = (g) => groupFacts(g, rules, { localize, format, itemName: materialName, note: display.rollNote !== "hide" });
+  const plain = all.length === 1 && !all[0].flows?.length && !all[0].more?.length && all[0].combine !== "keep" && !factsOf(all[0]).length && !all[0].apply && !all[0].triggers.length && !all[0].then.length && !all[0].post && all[0].against.kind === "none" && !all[0].upTo && !all[0].useItem && !(all[0].perTurn > 0);
   const starters = starterGroups(all).filter((g) => !g.dice.length || rowsOf(rules, g).some((e) => discoveryOf(e) === "revealed"));
   const words = (t) => { try { return formulaWords?.(t) || t; } catch { return t; } };
-  const groups = plain ? [] : sheetGroups(rules, { numbers: stats, L: localize, resourceLabel, postWords: words, gm: isGM }).map((g) => {
+  const drawn = plain ? [] : sheetGroups(rules, { numbers: stats, L: localize, resourceLabel, postWords: words, gm: isGM });
+  // Owner 2026-12-22: an effect several parts of the item use is described once, with every way it lands (effect-uses.mjs).
+  const isSkill = ["magic", "passive", "branch", "form", "dna"].includes(rules.kind);
+  const fx = effectEntries(rules, effectInfo, { ...fxWords, form: rules.kind === "form", isGM, localize, format, skill: isSkill, resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) },
+    { shown: drawn.map((g) => g.id), after: rules.kind === "form" ? formOf(rules).after ?? [] : [] });
+  const groups = drawn.map((g) => {
     const src = all.find((x) => x.id === g.id);
     const idx = starters.findIndex((x) => x.id === g.id);
-    // Owner 2026-12-13: an effect a group applies shows in that group, not with the item's other effects.
-    const n = src.apply?.count ?? 1;
-    const fx = (src.apply?.effects ?? []).map((id) => effects.find((e) => e.id === id)).filter(Boolean)
-      .map((e) => ({ ...e, applies: true, also: [], when: localize("BUXA.Grp.Applies"), who: [format(`BUXA.Grp.ApplyWho.${n > 1 ? "several" : "one"}`, { n }), e.timed].filter(Boolean).join(" · ") }));
-    // Owner 2026-12-13: an effect a "When the dice…" trigger applies shows there too, with when it fires and its chance;
-    // the trigger's line keeps only what is not shown that way.
-    const triggers = [];
-    for (const t of src.triggers ?? []) {
+    // A trigger's line keeps only what is not already shown as an effect.
+    const triggers = (src.triggers ?? []).map((t) => {
       const pct = actionChances(t);
-      const shown = new Set();
-      (t.do ?? []).forEach((a, k) => {
-        const e = a.kind === "effect" ? effects.find((x) => x.id === a.attachment) : null;
-        if (!e) return;
-        shown.add(k);
-        // The same effect the group already applies: one row, the trigger's extra on its own line ("+1 more …").
-        const same = fx.find((x) => x.id === e.id && x.applies);
-        const odds = pct[k] < 100 ? `${pct[k]}%` : "";
-        if (same) same.also.push(format("BUXA.Grp.OneMore", { when: [triggerWhen(t, localize), odds].filter(Boolean).join(" · ") }));
-        else fx.push({ ...e, also: [], when: triggerWhen(t, localize), who: [odds, e.timed].filter(Boolean).join(" · ") });
-      });
-      const rest = { ...t, pick: "all", do: (t.do ?? []).map((a, k) => ({ ...a, chance: pct[k] })).filter((_, k) => !shown.has(k)) };
-      if (!shown.size) triggers.push(triggerWords(t, rules, localize, resourceLabel));
-      else if (rest.do.length) triggers.push(triggerWords(rest, rules, localize, resourceLabel));
-    }
-    return { ...g, fx, triggers, rolls: rolls.filter((r) => r.id && src.dice.includes(r.id)), pick: actions.canUse && starters.length > 1 && idx >= 0 ? String(idx) : "",
+      const as = fx.fired(g.id, t);
+      const left = (t.do ?? []).map((a, k) => ({ ...a, chance: pct[k] })).filter((_, k) => !as.has(k));
+      return !as.size ? triggerWords(t, rules, localize, resourceLabel) : left.length ? triggerWords({ ...t, pick: "all", do: left }, rules, localize, resourceLabel) : "";
+    }).filter(Boolean);
+    return { ...g, fx: fx.of(g.id), triggers: [...flowSays(src, { localize, format, resourceLabel, words, effectName: (id) => effectInfo?.((rules.attached ?? []).find((a) => a.id === id)?.uuid)?.name ?? "" }), ...triggers], facts: factsOf(src), cond: g.follow ? followWords(all, g.id, localize) : "", rolls: rolls.filter((r) => r.id && src.dice.includes(r.id)).map((r) => flowRoll(r, src, g, localize)), pick: actions.canUse && starters.length > 1 && idx >= 0 ? String(idx) : "",
       perTurn: src.perTurn > 0 ? format("BUXA.Grp.PerTurnShort", { n: src.perTurn }) : "", ...(soloGroup ? { solo: true, name: "", cost: "" } : {}) };
   });
-  const inGroups = new Set(groups.flatMap((g) => g.fx.map((e) => e.id)));
-  const shownFx = effects.filter((e) => !inGroups.has(e.id));
+  const grants = grantRows(fx.rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel, userName });
+  const ledger = ledgerOf(lines, grants);
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;
 
   const ctx = {
@@ -232,9 +228,13 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     headFacts: grants.filter((g) => g.head).map((g) => g.head),
     grants,
     skill: skillBlocks(rules, skillInfo, { localize, format }),
+    tags: tagChips(rules, category),
+    sections: sheetSections(rules, { localize, format, resource: resourceLabel, info: skillInfo, category, give: targetLabel, state: special?.state, hidden: isGM ? [] : ["unidentified", ...(special?.worn ? [] : ["cursed"])] }),
     charges: chargesView,
-    effects: shownFx,
-    effectsCap: shownFx.length > 1,
+    // What using it takes (cost, cooldown, only in combat): one strip above everything else.
+    use: useStrip(rules, soloGroup?.costs ?? [], { localize, format, resourceLabel }),
+    effects: fx.rest,
+    effectsCap: fx.rest.length > 1,
     whenUsed,
     actions,
     name: item.name,
@@ -245,10 +245,15 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindBadge: ["magic", "passive", "branch", "form", "dna"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
+    kindBadge: ["magic", "passive", "branch", "form", "dna"].includes(view.kind) ? [localize(`BUXA.Disc.ItemKind.${view.kind}`), isGM && rules.mobOnly ? localize("BUXA.Disc.SkillType.mob") : ""].filter(Boolean).join(" · ") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     granted: item.grantedBy ? format("BUXA.Item.GrantedBy", { source: item.grantedBy }) : "",
     tintClass: `bxf-card--tint-${display.tint}`,
+    // The painted material (src/ui/rarity) goes cold at 0 and sends a wave when this number drops.
+    tint: display.tint,
+    // A solid rarity keeps its first look: the drawn layers instead of the material.
+    solid: isAnimated(view.rarity) ? null : { [view.rarity]: true },
+    chargesLeft: charges ? charges.remaining : "",
     mainNote: noteParts.join(" · "),
     rollTag,
     lines,
@@ -266,10 +271,9 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
       tagText: d.tag ? localize(tagKeys[d.tag]) : "" })),
     mainTag: view.main?.tag ?? "",
     mainTagText: view.main?.tag ? localize(tagKeys[view.main.tag]) : "",
-    meta: metaParts.join(" · "),
+    meta: metaParts.filter(Boolean).join(" · "),
     requirementText,
-    warning,
-    fx: Object.fromEntries(["mythical", "special", "masterwork", "relic"].map((t) => [t, view.rarity === t]))
+    warning
   };
   // Board 118 A: the parts in the item's order, a line above each but the first, unboxed ones placed freely.
   return { ...ctx, blk: cardBlocks(ctx, rules) };

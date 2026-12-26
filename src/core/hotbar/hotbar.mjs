@@ -4,7 +4,6 @@
  * User flag `hotbar` = {
  *   schemaVersion, enabled, locked, rows, cols, accent, tabs: [{ id, name }], active,
  *   orbs: [{ resource, show }] × 4 (the bars by the portrait; owner 2026-12-05: up to four, so a new resource shows),
- *   gm: { actor, token, scene },
  *   bindings: { [actorUuid]: { [tabId]: { "row,col": itemId } } }
  * }
  * Slots are keyed by tab, row and column, never a linear index (R6): resizing hides slots, never moves them.
@@ -20,10 +19,12 @@ const COLOR = /^#[0-9a-f]{6}$/i;
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
 
 export const defaultHotbar = () => ({
-  schemaVersion: HOTBAR_VERSION, enabled: false, locked: false, rows: 1, cols: 10, accent: "#bc965b",
+  schemaVersion: HOTBAR_VERSION, enabled: false, locked: false, rows: 1, cols: 10, accent: "#d9b25a",
   tabs: [{ id: "t1", name: "" }, { id: "t2", name: "" }, { id: "t3", name: "" }], active: "t1",
-  orbs: Array.from({ length: HOTBAR_BARS }, () => ({ resource: "auto", show: true })), gm: { actor: null, token: null, scene: null }, bindings: {}
+  orbs: Array.from({ length: HOTBAR_BARS }, () => ({ resource: "auto", show: true })), bindings: {}
 });
+/** The bar's first colour, before it matched the rest of Buxa's gold: whoever still has it never picked it. */
+const OLD_ACCENT = "#bc965b";
 
 // Actor uuids and tab ids are data: only own entries count, and "__proto__" is never a key (it would set a prototype).
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
@@ -49,10 +50,9 @@ export function readHotbar(flag) {
     enabled: flag.enabled === true, locked: flag.locked === true,
     rows: intIn(flag.rows, HOTBAR_LIMITS.rows) ? flag.rows : d.rows,
     cols: intIn(flag.cols, HOTBAR_LIMITS.cols) ? flag.cols : d.cols,
-    accent: COLOR.test(flag.accent ?? "") ? flag.accent : d.accent,
+    accent: COLOR.test(flag.accent ?? "") && flag.accent.toLowerCase() !== OLD_ACCENT ? flag.accent : d.accent,
     tabs: tabs.length ? tabs : d.tabs,
     orbs: d.orbs.map((_, i) => ({ resource: orbResource(flag.orbs?.[i]?.resource), show: flag.orbs?.[i]?.show !== false })),
-    gm: isPlainObject(flag.gm) ? { actor: flag.gm.actor ?? null, token: flag.gm.token ?? null, scene: flag.gm.scene ?? null } : d.gm,
     bindings: {}
   };
   out.active = out.tabs.some((t) => t.id === flag.active) ? flag.active : out.tabs[0].id;
@@ -93,6 +93,21 @@ export function placesOf(h, actor, itemId, { exact = false } = {}) {
   return out;
 }
 
+/** Is this place on screen? A smaller grid hides slots without clearing them (R6). */
+const shows = (h, p) => { const [r, c] = p.key.split(",").map(Number); return r < h.rows && c < h.cols && h.tabs.some((t) => t.id === p.tab); };
+/** How many shortcuts the grid's size hides, over every character. */
+export const hiddenCount = (h) => Object.values(h.bindings).reduce((n, b) => n + Object.entries(b).reduce((m, [tab, map]) => m + Object.keys(map).filter((k) => !shows(h, { tab, key: k })).length, 0), 0);
+/** The first empty slot: the open page first, then the others. */
+function firstFree(h, actor) {
+  for (const tab of [h.active, ...h.tabs.map((t) => t.id).filter((id) => id !== h.active)]) {
+    const free = slotsOf(h, actor, tab).find((s) => !s.itemId);
+    if (free) return { tab, key: free.key };
+  }
+  return null;
+}
+/** Where this very shortcut can be seen (one hidden by a smaller grid does not count as "on the bar"). */
+export const shownPlaces = (h, actor, itemId) => placesOf(h, actor, itemId, { exact: true }).filter((p) => shows(h, p));
+
 const clone = (h) => structuredClone(h);
 const setSlot = (h, actor, tab, k, itemId) => {
   if (!safeKey(actor) || !safeKey(tab) || !safeKey(k)) return;
@@ -110,13 +125,25 @@ const nextTabId = (h) => { let n = h.tabs.length + 1; while (h.tabs.some((t) => 
  */
 export function applyAction(flag, a) {
   const h = clone(readHotbar(flag));
-  const locked = h.locked && ["assign", "remove", "move", "add"].includes(a.type);
+  const locked = h.locked && ["assign", "put", "remove", "move", "add"].includes(a.type);
   if (locked) return { ok: false, reason: "locked" };
   switch (a.type) {
     case "toggle": h.enabled = a.on ?? !h.enabled; break;
     case "lock": h.locked = a.on ?? !h.locked; break;
     case "tab": if (!h.tabs.some((t) => t.id === a.tab)) return { ok: false, reason: "no-tab" }; h.active = a.tab; break;
     case "assign": setSlot(h, a.actor, a.tab, a.key, a.itemId); break;
+    case "put": {
+      // Dropped on a slot (R13: one place each). Whatever stood there takes the place the new one left, else the first
+      // free slot; only a completely full bar loses it.
+      const there = own(own(own(h.bindings, a.actor), a.tab), a.key) ?? null;
+      if (there === a.itemId) break;
+      const left = shownPlaces(h, a.actor, a.itemId)[0] ?? null;
+      for (const p of placesOf(h, a.actor, a.itemId, { exact: true })) setSlot(h, a.actor, p.tab, p.key, null);
+      setSlot(h, a.actor, a.tab, a.key, a.itemId);
+      const to = there ? left ?? firstFree(h, a.actor) : null;
+      if (to) setSlot(h, a.actor, to.tab, to.key, there);
+      break;
+    }
     case "remove":
       if (a.itemId) for (const p of placesOf(h, a.actor, a.itemId)) setSlot(h, a.actor, p.tab, p.key, null);
       else setSlot(h, a.actor, a.tab, a.key, null);
@@ -132,13 +159,13 @@ export function applyAction(flag, a) {
     }
     case "add": {
       // R13, R41: no duplicates; active tab first, then the others.
-      if (placesOf(h, a.actor, a.itemId, { exact: true }).length) return { ok: false, reason: "already" };
-      const order = [h.active, ...h.tabs.map((t) => t.id).filter((id) => id !== h.active)];
-      for (const tab of order) {
-        const free = slotsOf(h, a.actor, tab).find((s) => !s.itemId);
-        if (free) { setSlot(h, a.actor, tab, free.key, a.itemId); h.enabled = true; return { ok: true, value: h, placed: { tab, key: free.key } }; }
-      }
-      return { ok: false, reason: "full" };
+      if (shownPlaces(h, a.actor, a.itemId).length) return { ok: false, reason: "already" };
+      const free = firstFree(h, a.actor);
+      if (!free) return { ok: false, reason: "full" };
+      for (const p of placesOf(h, a.actor, a.itemId, { exact: true })) setSlot(h, a.actor, p.tab, p.key, null);
+      setSlot(h, a.actor, free.tab, free.key, a.itemId);
+      h.enabled = true;
+      return { ok: true, value: h, placed: free };
     }
     case "grid":
       // I6: blank, boolean and non-numeric input is refused, not coerced.
@@ -165,7 +192,6 @@ export function applyAction(flag, a) {
       break;
     }
     case "forgetActor": delete h.bindings[a.actor]; break;
-    case "gm": h.gm = { actor: a.actor ?? null, token: a.token ?? null, scene: a.scene ?? null }; break;
     default: return { ok: false, reason: "unknown" };
   }
   return { ok: true, value: h };

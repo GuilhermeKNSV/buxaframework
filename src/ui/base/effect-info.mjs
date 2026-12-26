@@ -3,6 +3,7 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { effectOf } from "../../core/effects/template.mjs";
 import { makeInstance } from "../../core/effects/instances.mjs";
 import { buildChipTip } from "../sheets/effects-strip-context.mjs";
+import { effectWords } from "./effect-words.mjs";
 import { wireItemTooltip } from "./item-tooltip.mjs";
 
 /**
@@ -30,7 +31,7 @@ export function createEffectInfo(env, { resourceLabel = (id) => id } = {}) {
         const t = info(el.dataset.itemFx);
         if (!t) return null;
         const view = buildChipTip("info", makeInstance(t, { via: "info" }), {
-          localize: L, format: F, resource: resourceLabel, attribute, field: (f) => L(`BUXA.Fx.Field.${f}`),
+          ...effectWords(env), localize: L, format: F, resource: resourceLabel, attribute, field: (f) => L(`BUXA.Fx.Field.${f}`),
           userName: () => "", isGM: env.game.user.isGM === true, canRemove: false, info: true
         });
         return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/chip-tip.hbs`, view);
@@ -38,5 +39,5 @@ export function createEffectInfo(env, { resourceLabel = (id) => id } = {}) {
     });
   }
 
-  return { info, wire, attribute };
+  return { info, wire, attribute, words: effectWords(env) };
 }

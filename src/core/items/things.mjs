@@ -2,7 +2,8 @@
  * Things an item gives (board 65 A "Things", owner 2026-11-21): another item, a skill or an effect, made on the
  * character while the item is worn (or simply carried, "passive"), and taken back when it no longer is. Pure.
  *
- * rules.things = [{ id, kind: "item" | "skill" | "effect", uuid, activation: "equipped" | "passive" }]
+ * rules.things = [{ id, kind: "item" | "skill" | "effect", uuid, activation: "equipped" | "passive", ready?: bool }]
+ *   ready (skills): works at once, with no slot in the Skills panel
  *   or { id, kind: "resource", resource: <resource id>, activation } (owner 2026-11-23: "enables resource": the
  *   character has that resource while it is worn; nothing is made, see core/progression/holders.mjs)
  * What was given is marked on the made document: flags.<module>.granted = { schemaVersion: 1, item: <source item id>,
@@ -55,12 +56,14 @@ export function wantedThings(items) {
  * → { add: [wanted entry], remove: [have entry] }. One key can own several documents (a skill comes with its moves).
  */
 export function thingsDiff(wanted, have) {
-  const want = new Set(wanted.map((w) => w.key));
-  const seen = new Set(have.map((h) => h.key));
+  const want = new Map(wanted.map((w) => [w.key, w]));
+  // "Ready at once" was switched on the giving item: the given skill is made again with it.
+  const stale = (h) => h.ready !== undefined && !h.move && want.has(h.key) && h.ready !== (want.get(h.key).thing.ready === true);
+  const seen = new Set(have.filter((h) => !have.some((x) => x.key === h.key && stale(x))).map((h) => h.key));
   // One copy per gift: a second copy (two clients synced the same character at the same moment) goes again.
   const kept = new Set();
   const remove = have.filter((h) => {
-    if (!want.has(h.key)) return true;
+    if (!want.has(h.key) || stale(h)) return true;
     if (h.move) return false; // a given branch's moves share its key; they go with their branch
     if (kept.has(h.key)) return true;
     kept.add(h.key);

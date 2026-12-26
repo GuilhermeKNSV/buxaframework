@@ -4,7 +4,7 @@
  * ticked fields are written; in single mode only the fields the user touched (both arrive here as `checked`).
  * Item rules (rarity, stacking, equip) are changed on a copy of the item's Buxa rules and validated by the caller.
  */
-import { RARITIES } from "../rarity.mjs";
+import { ALL_RARITIES, cleanRarity } from "../rarity.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { NPC_KINDS } from "../npc/npc.mjs";
 
@@ -56,7 +56,7 @@ export const FIELDS = Object.freeze({
   Item: [
     { id: "name", section: "item", kind: "text", path: "name", parse: text(120), single: true },
     { id: "img", section: "item", kind: "image", path: "img", parse: safeImagePath },
-    { id: "rarity", section: "item", kind: "choice", rule: "rarity", choices: RARITIES, parse: choice(RARITIES) },
+    { id: "rarity", section: "item", kind: "choice", rule: "rarity", choices: ALL_RARITIES, parse: (v) => cleanRarity(v, undefined) },
     { id: "stackable", section: "item", kind: "bool", rule: "stackable", parse: bool },
     { id: "stackMax", section: "item", kind: "number", rule: "stackMax", parse: num(1, 999999), step: 1 },
     { id: "canEquip", section: "item", kind: "bool", rule: "canEquip", parse: bool },

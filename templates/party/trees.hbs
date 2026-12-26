@@ -5,7 +5,7 @@
     <button type="button" class="bxf-pt__back" data-pt="back"><i class="fa-solid fa-arrow-left" inert></i> {{localize "BUXA.PartyTrees.Back"}}</button>
     <span class="bxf-pt__pic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span>
     <span class="bxf-pt__nm"><b>{{name}}</b><small>{{line}}</small></span>
-    <span class="bxf-pt__pts"><b>{{left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if next}} · {{next}}{{/if}}</small></span>
+    <span class="bxf-pt__pts"><b>{{left}}</b><small>{{#if (eq left 1)}}{{localize "BUXA.TreeSheet.ToSpendOne"}}{{else}}{{localize "BUXA.TreeSheet.ToSpend"}}{{/if}}{{#if next}} · {{next}}{{/if}}</small></span>
     {{#each currencies}}<span class="bxf-tt__cur" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-gem" inert></i>{{/if}}<b>{{left}}</b><small>{{name}}</small></span>{{/each}}
   </header>
   {{#if many}}
@@ -18,17 +18,7 @@
   <p class="bxf-pt__empty">{{localize "BUXA.PartyTrees.NoLearner"}}</p>
   {{else}}
   <div class="bxf-tt bxf-pt__tt">
-    <div class="bxf-tt__stage" data-tt-stage>
-      <div class="bxf-tt__tools">
-        <input type="search" class="bxf-tt__search" data-tt-search placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}">
-        <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="{{localize "BUXA.TreeSheet.ZoomOut"}}"><i class="fa-solid fa-minus" inert></i></button>
-        <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="{{localize "BUXA.TreeSheet.ZoomIn"}}"><i class="fa-solid fa-plus" inert></i></button>
-        <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
-        <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="{{localize "BUXA.TreeSheet.Start"}}"><i class="fa-solid fa-location-crosshairs" inert></i></button>
-      </div>
-      <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
-      <div class="bxf-tt__plan" data-tt-planbar hidden></div>
-    </div>
+    {{> bxf-tree-play}}
   </div>
   {{/if}}
 </div>

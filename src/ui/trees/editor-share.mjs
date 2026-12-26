@@ -1,8 +1,7 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { exportTree, importTree, readTemplates, templateOf, clipOf, pasteClip, TEMPLATES_MAX } from "../../core/trees/share.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The editor's sharing tools (board 60 E): node templates (world setting `treeTemplates`, usable in every tree), one

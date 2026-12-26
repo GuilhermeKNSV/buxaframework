@@ -1,6 +1,7 @@
 import { parseAmount } from "../../core/hud/amounts.mjs";
 import { readAdjust, changeAdjust, writeAdjust, adjustedTotal, isAdjusted } from "../../core/chat/roll-adjust.mjs";
 import { notices } from "../base/notices.mjs";
+import { esc } from "../../core/html.mjs";
 
 const STEPS = [-5, -1, 1, 5];
 
@@ -15,7 +16,6 @@ export function createRollAdjust({ env, drOf = () => 0, players = null }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (s) => env.foundry.utils.escapeHTML(String(s ?? ""));
   const box = doc.createElement("div");
   box.className = "bxf bxf-radj";
   box.hidden = true;

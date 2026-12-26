@@ -24,6 +24,6 @@ export function registerSheets({ sheetConfig, Actor, Item, JournalEntry = null, 
     makeDefault: true,
     label: label("BUXA.Sheet.ItemLabel")
   });
-  // Board 96 A: journals open in the Buxa codex (each journal can still pick Foundry's sheet).
+  // Board 96 A: journals open on Buxa's own page (each journal can still pick Foundry's sheet).
   if (JournalEntry && sheets.JournalSheet) sheetConfig.registerSheet(JournalEntry, scope, sheets.JournalSheet, { makeDefault: true, label: label("BUXA.Jr.SheetLabel") });
 }

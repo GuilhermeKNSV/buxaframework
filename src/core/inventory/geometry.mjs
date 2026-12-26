@@ -115,6 +115,4 @@ export function shapeClip(cells, c) {
   return `path('${cells.map(([x, y]) => `M${x * c} ${y * c}h${c}v${c}h${-c}Z`).join("")}')`;
 }
 
-export const originFor = (cell, grab) => ({ x: cell[0] - grab[0], y: cell[1] - grab[1] });
-
 export { key as cellKey };

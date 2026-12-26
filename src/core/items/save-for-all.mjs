@@ -45,7 +45,13 @@ export function updateCopyData(data, next, oldRules, force) {
   const rules = !own || force ? followTemplate(copyRules, next.rules) : pushTemplate(copyRules, oldRules, next.rules).rules;
   const out = deepClone(data);
   out.flags[M].item = rules;
-  if (!own || force) { if (next.name) out.name = next.name; if (next.img) out.img = next.img; }
+  if (!own || force) {
+    // A copy nobody has identified yet keeps a made-up name; the real one waits in `masked`.
+    const fake = typeof out.flags[M].masked === "string" ? rules.plus?.unidentified?.name : null;
+    if (next.name && fake) { out.flags[M].masked = next.name; out.name = fake; }
+    else if (next.name) { out.name = next.name; if (out.flags[M].masked) out.flags[M].masked = null; }
+    if (next.img) out.img = next.img;
+  }
   return JSON.stringify(out) === JSON.stringify(data) ? null : out;
 }
 

@@ -1,0 +1,10 @@
+{{!-- Special rules (owner 2026-12-22): one row per setting, its controls open under it. Context: plusView. --}}
+<div class="bxf-plus">
+  {{#each rows}}
+  <section class="bxf-plus__row{{#if on}} is-on{{/if}}" data-plus-id="{{id}}">
+    <label class="bxf-plus__head"><span class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="{{path}}" {{#if on}}checked{{/if}}><span></span></span><span class="bxf-plus__name">{{name}}</span></label>
+    {{#if has}}<div class="bxf-plus__fields">{{#each fields}}{{> bxf-plus-field}}{{/each}}</div>{{/if}}
+    {{#if err}}<p class="bxf-field-error">{{err}}</p>{{/if}}
+  </section>
+  {{/each}}
+</div>

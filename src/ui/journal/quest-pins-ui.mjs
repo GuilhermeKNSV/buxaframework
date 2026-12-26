@@ -1,16 +1,16 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { readQuest, questView, objectiveDone } from "../../core/journal/quest.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Pinned quest journals (board 99): each player's own small list on screen, apart from the item-quest tracker.
  * User flag `journalQuestPins`: [JournalEntry id]. Shows each quest's name in its rarity colour and the first
- * objective not done yet (with its counter). Click a quest: the codex opens at it. Drag the header to move the list.
+ * objective not done yet (with its counter). Click a quest: its page opens. Drag the header to move the list.
  * deps: { env, open(entryId) }
  */
 export function createQuestPins({ env, open }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const list = () => { const v = env.game.user?.getFlag?.(MODULE_ID, "journalQuestPins"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; };
   let el = null;
   let pos = null;

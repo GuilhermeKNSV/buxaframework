@@ -1,16 +1,15 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { tabView } from "./tab-context.mjs";
 import { historyLine } from "./tree-history.mjs";
-import { starterTree } from "../../core/trees/starters.mjs";
 import { openMenu } from "./editor-menu.mjs";
 
 /**
- * Skill Trees sidebar tab (board 59; reworked on board 63, owner pick A): with no trees, a short welcome and four
- * starts (blank, class tree, passive web, import); with trees, one card each (colour, picture, how it earns, who has
+ * Skill Trees sidebar tab (board 59; reworked on board 63, owner pick A): with no trees, the shapes
+ * a new one can start from; with trees, one card each (colour, picture, how it earns, who has
  * it with points to spend) with Edit · Assign · Overview · ⋯, a search, and the last few learns and gifts.
  * Right-click a card: the full menu. A new Sidebar.TABS entry + CONFIG.ui class (foundry-api-notes, "Sidebar tabs").
  * GM only.
- * deps: { env, trees (services/trees), open: { settings, assign, editor, overview, giveTable, exportFile, importNew } }
+ * deps: { env, trees (services/trees), open: { settings, assign, editor, overview, giveTable, exportFile, importNew, newTree(shape) } }
  */
 export function createTreesTabClass({ env, trees, open }) {
   const { HandlebarsApplicationMixin } = env.foundry.applications.api;
@@ -57,8 +56,8 @@ export function createTreesTabClass({ env, trees, open }) {
       classes: ["bxf", "bxf-trees-tab"],
       window: { title: "BUXA.Tree.Title" },
       actions: {
-        bxfTreeNew: () => SkillTreesTab.create("blank"),
-        bxfTreeStart: (_e, el) => SkillTreesTab.create(el.dataset.kind),
+        bxfTreeNew: () => open.newTree(),
+        bxfTreeStart: (_e, el) => open.newTree(el.dataset.kind),
         bxfTreeImport: () => open.importNew(),
         bxfTreeOpen: (_e, el) => open.editor(idOf(el)),
         bxfTreeAssign: (_e, el) => open.assign(idOf(el)),
@@ -97,21 +96,6 @@ export function createTreesTabClass({ env, trees, open }) {
         clearTimeout(typing);
         typing = setTimeout(() => this.render().then(() => { const f = this.element.querySelector("[data-trees-find]"); f?.focus(); f?.setSelectionRange(f.value.length, f.value.length); }), 200);
       });
-    }
-
-    /** A new tree: blank, or a starter shape (class tree, passive web); import reads a file. Opens the editor. */
-    static async create(kind) {
-      if (kind === "import") return open.importNew();
-      const name = await env.foundry.applications.api.DialogV2.prompt({
-        window: { title: L("BUXA.Tree.New") }, classes: ["bxf", "bxf-dialog"],
-        content: `<label class="bxf-field"><span>${L("BUXA.Tree.Name")}</span><input type="text" name="name" value="${kind === "blank" ? "" : L(`BUXA.TreeTab.Start.${kind}`)}" autofocus></label>`,
-        ok: { label: L("BUXA.Tree.Create"), callback: (_e, b) => b.form.elements.name.value.trim() }
-      }).catch(() => null);
-      if (!name) return;
-      const r = await trees.create(name);
-      if (!r.ok) return;
-      if (kind === "class" || kind === "web") await trees.edit(r.id, () => starterTree(kind, name, () => env.foundry.utils.randomID(12)), "tree-starter");
-      open.editor(r.id);
     }
 
     static async remove(id) {

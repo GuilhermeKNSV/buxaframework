@@ -1,5 +1,6 @@
 import { placementSpot } from "../core/combat/encounter.mjs";
 import { unplaced } from "../services/encounter.mjs";
+import { esc } from "../core/html.mjs";
 
 /**
  * "Place NPCs" (M10-4, board 36; combat-death R4, R30): each NPC that joined without a token follows the pointer as
@@ -8,7 +9,6 @@ import { unplaced } from "../services/encounter.mjs";
  *
  * deps: { env, encounter: { place(combat, combatant, point, grid, rect, taken) }, notify: { warn }, why(code) }
  */
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
   const doc = env.document;

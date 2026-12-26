@@ -11,8 +11,9 @@ export function cardOf(d, L, F) {
   if (d.card) return { id: d.id, uuid: d.uuid, name: d.name, ...d.card };
   return {
     id: d.id, uuid: d.uuid, name: d.name, img: d.img, thumbStyle: d.thumb ?? "", color: rarityColorVar(d.rarity), nameColor: `var(--bxf-rarity-${d.rarity}-name)`,
-    sub: d.line ?? [L(`BUXA.Rarity.${d.rarity}`), d.typeLabel, d.level ? F("BUXA.Dir.Level", { n: d.level }) : ""].filter(Boolean).join(" · "),
-    badge: ["magic", "passive", "branch", "form", "dna"].includes(d.kind) ? L(`BUXA.Disc.ItemKind.${d.kind}`) : d.harmful ? L("BUXA.Fx.NatureIs.harmful") : "",
+    // The name already carries the rarity: the row says what it is, or the rarity when it has no type.
+    sub: [d.what || d.typeLabel || L(`BUXA.Rarity.${d.rarity}`), d.level ? F("BUXA.Dir.Level", { n: d.level }) : ""].filter(Boolean).join(" · "),
+    badge: "",
     quantity: d.quantity > 1 ? `×${d.quantity}` : ""
   };
 }

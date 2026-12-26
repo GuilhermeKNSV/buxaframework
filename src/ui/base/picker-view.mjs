@@ -1,4 +1,5 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The picker window (board 117 A, owner 2026-12-12: "an item/everything picker with tabs like our image picker, for any
@@ -11,7 +12,6 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 export const PICK_TABS = Object.freeze(["items", "skills", "effects", "dna", "journals"]);
 const TAB_KINDS = { items: ["item", "form"], skills: ["magic", "passive", "branch"], effects: ["effect"], dna: ["dna"], journals: ["journal"] };
 const ROWS = 200;
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The tab a thing shows on. */
 export const pickTabOf = (thing) => PICK_TABS.find((t) => TAB_KINDS[t].includes(thing.kind)) ?? "items";

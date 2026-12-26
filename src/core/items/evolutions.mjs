@@ -22,7 +22,7 @@
  *              quests: { [id]: { value, state: "open" | "asked" | "approved" } } } } }
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 
 /** Board 101: how a checkbox quest is done ("" = by hand). doneBy(q) also reads quests saved before. */
 export const DONE_BY = Object.freeze(["", "read", "quest"]);
@@ -42,7 +42,7 @@ function validateLook(look, f, err) {
   if (look === undefined) return;
   if (!isPlainObject(look)) return err(f, "an object");
   if (look.accent !== undefined && look.accent !== "" && !HEX.test(look.accent)) err(`${f}.accent`, "a colour like #c9a227");
-  if (look.frame !== undefined && look.frame !== "" && !RARITIES.includes(look.frame)) err(`${f}.frame`, "a rarity");
+  if (look.frame !== undefined && look.frame !== "" && !isRarity(look.frame)) err(`${f}.frame`, "a rarity");
   if (look.banner !== undefined && !isText(look.banner, EVO_LIMITS.path)) err(`${f}.banner`, "a picture path");
 }
 
@@ -60,7 +60,7 @@ export function evolutionErrors(list) {
     if (!isText(e.name, EVO_LIMITS.name) || !e.name.trim()) err(`${f}.name`, "a name");
     if (!isText(e.text ?? "", EVO_LIMITS.text)) err(`${f}.text`, `up to ${EVO_LIMITS.text} characters`);
     if (!isText(e.img ?? "", EVO_LIMITS.path)) err(`${f}.img`, "a picture path");
-    if (!RARITIES.includes(e.rarity)) err(`${f}.rarity`, "a rarity");
+    if (!isRarity(e.rarity)) err(`${f}.rarity`, "a rarity");
     validateLook(e.look, `${f}.look`, err);
     if (!SHOW.includes(e.show)) err(`${f}.show`, SHOW.join(", "));
     if (!["all", "count"].includes(e.needs?.mode)) err(`${f}.needs`, "all or a number");
@@ -77,7 +77,7 @@ export function evolutionErrors(list) {
       if (!isText(q.name, EVO_LIMITS.name) || !q.name.trim()) err(`${qf}.name`, "a name");
       if (!isText(q.text ?? "", EVO_LIMITS.text)) err(`${qf}.text`, `up to ${EVO_LIMITS.text} characters`);
       if (!isText(q.img ?? "", EVO_LIMITS.path)) err(`${qf}.img`, "a picture path");
-      if (!RARITIES.includes(q.rarity)) err(`${qf}.rarity`, "a rarity");
+      if (!isRarity(q.rarity)) err(`${qf}.rarity`, "a rarity");
       validateLook(q.look, `${qf}.look`, err);
       if (!QUEST_TYPES.includes(q.type)) err(`${qf}.type`, "checkbox or counter");
       if (q.type === "counter") {

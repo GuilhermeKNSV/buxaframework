@@ -70,6 +70,7 @@ export function createDnaSettingsClass({ api }, BuxaAppMixin, { env, registry, d
       const rulesFor = (id) => rulesOf(this.actor.items.get(id));
       if (t.dataset.dsActive !== undefined) {
         const field = t.dataset.dsActive;
+        if (dnaTab.rejected(this.actor, field, t.value || null)) return this.render();
         return this.#save((d) => setActive(d, field, t.value || null, { rulesOf: rulesFor }).dna ?? d, "dna-gm-set");
       }
       if (t.dataset.dsRight !== undefined) {

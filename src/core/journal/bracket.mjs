@@ -2,7 +2,8 @@ import { isPlainObject } from "../deep.mjs";
 
 /**
  * Tournament journals (board 97, owner 2026-11-29). Pure. A single-elimination bracket.
- * flag journal.bracket = { slots: [actorUuid | null], winners: { "r:m": 0 | 1 }, hiddenSlots: [i], hiddenMatches: ["r:m"] }
+ * flag journal.bracket = { slots: [actorUuid | null], winners: { "r:m": 0 | 1 }, hiddenSlots: [i], hiddenMatches: ["r:m"],
+ *   draft: [actorUuid] (the participants picked before it starts) }
  *   slots: the first round, two per match, length a power of two (empty slots are byes: the other one goes through).
  *   winners["r:m"]: which side of match m in round r won (0 top, 1 bottom).
  * A hidden participant or match reads "???" for players until the GM reveals it.
@@ -22,7 +23,8 @@ export function readBracket(raw) {
   return {
     slots, winners,
     hiddenSlots: Array.isArray(b.hiddenSlots) ? b.hiddenSlots.filter((i) => Number.isInteger(i) && i >= 0 && i < slots.length) : [],
-    hiddenMatches: Array.isArray(b.hiddenMatches) ? b.hiddenMatches.filter((k) => typeof k === "string" && /^\d+:\d+$/.test(k)) : []
+    hiddenMatches: Array.isArray(b.hiddenMatches) ? b.hiddenMatches.filter((k) => typeof k === "string" && /^\d+:\d+$/.test(k)) : [],
+    draft: Array.isArray(b.draft) ? [...new Set(b.draft.filter(okUuid))].slice(0, BRACKET_MAX) : []
   };
 }
 

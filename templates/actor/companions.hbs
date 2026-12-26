@@ -2,7 +2,7 @@
 <section class="bxf-cmp" data-bxf-cmp aria-label="{{localize "BUXA.Cmp.Title"}}">
   <span class="bxf-eq__title">{{localize "BUXA.Cmp.Title"}}</span>
   {{#each cmp.rows}}
-  <div class="bxf-cmp__row{{#if out}} is-out{{/if}}" data-cmp="{{uuid}}" role="button" tabindex="0" aria-label="{{name}}">
+  <div class="bxf-cmp__row{{#if out}} is-out{{/if}}" data-cmp="{{uuid}}"{{#if called}} data-called="{{called}}"{{/if}} role="button" tabindex="0" aria-label="{{name}}">
     <img src="{{img}}" alt="" draggable="false">
     <div class="bxf-cmp__body">
       <div class="bxf-cmp__top"><b>{{name}}</b>{{#if out}}<span class="bxf-cmp__tag">{{localize "BUXA.Cmp.Out"}}</span>{{/if}}</div>

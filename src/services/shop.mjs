@@ -66,22 +66,42 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     return got.undo;
   }
 
-  /** Pays a price. → undo() (gives everything back). */
-  async function pay(actor, price) {
-    if (price.mode === "item") {
-      if (count(copiesOf(actor, price.uuid)) < price.amount) reject("cannot-afford");
-      return takeN(actor, price.uuid, price.amount);
-    }
+  /**
+   * How this actor would pay (nothing is written). price: { amount, mode, coin | uuid }, or a button shop's cost with
+   * `base` (the coin group's smallest unit). exact: no coin is broken and no change is given.
+   * → { ok, list, plan, balances, useNumbers } (an item price: { ok }) | { ok: false, reason }
+   */
+  function payable(actor, price, { exact = false } = {}) {
+    if (price.mode === "item") return count(copiesOf(actor, price.uuid)) < price.amount ? { ok: false, reason: "cannot-afford" } : { ok: true };
     const econ = readEconomy(getEconomy());
-    const cur = priceCurrency(econ, price) ?? reject("no-currency");
+    const cur = priceCurrency(econ, price);
+    if (!cur) return { ok: false, reason: "no-currency" };
     const { list, values } = groupOf(econ, cur.id);
     const useNumbers = econ.mode !== "items";
     const useItems = econ.mode !== "numbers";
     const balances = { ...readWallet(actor._source?.flags?.buxaframework?.wallet) };
     const items = list.map((c) => (useItems && c.item ? count(copiesOf(actor, c.item)) : 0));
     // Coin items count at their worth (quantity × rate), the same as Convert.
-    const plan = coinPayment({ list, values, balances, items, price: price.amount * values[list.indexOf(cur)], useNumbers, useItems });
-    if (!plan.ok) reject(plan.reason);
+    const plan = coinPayment({ list, values, balances, items, price: price.base ?? price.amount * values[list.indexOf(cur)], useNumbers, useItems });
+    if (!plan.ok) return { ok: false, reason: plan.reason };
+    if (exact && [...plan.giveBalance, ...plan.giveItems].some((n) => n > 0)) return { ok: false, reason: "exact-only" };
+    return { ok: true, list, plan, balances, useNumbers };
+  }
+
+  /** What leaves and what comes back, to show before buying. → { ok, pays: [{ id, name, n }], back: [...] } | { ok: false, reason } */
+  function quote(actor, price, opts) {
+    const p = payable(actor, price, opts);
+    if (!p.ok || !p.plan) return p.ok ? { ok: true, pays: [], back: [] } : p;
+    const coins = (nums, more) => p.list.map((c, i) => ({ id: c.id, name: c.name, n: nums[i] + more[i] * Math.max(1, c.rate ?? 1) })).filter((c) => c.n > 0).reverse();
+    return { ok: true, pays: coins(p.plan.fromBalance, p.plan.takeItems), back: coins(p.plan.giveBalance, p.plan.giveItems) };
+  }
+
+  /** Pays a price. → undo() (gives everything back). */
+  async function pay(actor, price, opts) {
+    const how = payable(actor, price, opts);
+    if (!how.ok) reject(how.reason);
+    if (price.mode === "item") return takeN(actor, price.uuid, price.amount);
+    const { list, plan, balances, useNumbers } = how;
     const undos = [];
     const before = { ...balances };
     try {
@@ -104,7 +124,8 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
       for (const u of undos.reverse()) await u().catch((e) => logger.error("shop payment rollback failed", e));
       throw err;
     }
-    return async () => { for (const u of undos.reverse()) await u(); };
+    // One refund that fails is logged; the other coins still go back.
+    return async () => { for (const u of undos.reverse()) { try { await u(); } catch (e) { logger.error("shop refund step failed", e); } } };
   }
 
   // The gateway reports a failed write as { ok: false } (it never throws): turn that into a throw so pay() rolls back.
@@ -119,9 +140,9 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
   /** payload: { sceneId, recordId, actorUuid, price } (price: the record's price as the buyer saw it). */
   async function handleBuy({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
-    const { actor } = await requester(payload, senderId, scene);
+    const { user, actor } = await requester(payload, senderId, scene);
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
-    if (!inShop(scene, record)) reject("not-for-sale");
+    if (!inShop(scene, record) || (record.invisible && !user.isGM)) reject("not-for-sale");
     const price = readPrice(record.price) ?? reject("no-price");
     // The buyer pays only the price they saw: a GM change since then (any stock) refuses the sale.
     if (!samePrice(readPrice(payload.price), price)) reject("price-changed");
@@ -164,11 +185,12 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
   // One sale at a time: the wallet is read, then written whole, so two buys at once (a double click) would both read
   // the same balance: paid once, delivered twice.
   let sales = Promise.resolve();
-  const oneAtATime = (req) => {
-    const run = sales.then(() => handleBuy(req));
+  const inLine = (task) => {
+    const run = sales.then(task);
     sales = run.catch(() => {});
     return run;
   };
+  const oneAtATime = (req) => inLine(() => handleBuy(req));
 
   function register() {
     loot.setSaleCheck?.((scene, rec) => inShop(scene, rec));
@@ -182,5 +204,5 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     return { ok: false, reason: res.error === "rejected" ? res.message : res.error };
   }
 
-  return { register, inShop, buy: (p) => ask("shop.buy", p), setPrice: (p) => ask("shop.price", p), handlers: { handleBuy, handlePrice } };
+  return { register, inShop, buy: (p) => ask("shop.buy", p), setPrice: (p) => ask("shop.price", p), quote, pay, inLine, ask, holds: (actor, uuid) => count(copiesOf(actor, uuid)), handlers: { handleBuy, handlePrice } };
 }

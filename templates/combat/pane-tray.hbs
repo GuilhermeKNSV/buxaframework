@@ -1,0 +1,5 @@
+{{!-- A mob's attributes to roll and its own things to use (board 36; 2026-12-24: on the acting card and on an open row). --}}
+<div class="bxf-cp__tray">
+  {{#if tray.attrs.length}}<div class="bxf-cp__attrs">{{#each tray.attrs}}<button type="button" class="bxf-cp__attr" data-cp="roll" data-id="{{../id}}" data-attr="{{id}}"><b>{{mod}}</b>{{label}}</button>{{/each}}</div>{{/if}}
+  {{#if tray.items.length}}<div class="bxf-cp__items">{{#each tray.items}}<button type="button" class="bxf-cp__item" data-cp="use" data-id="{{../id}}" data-item="{{id}}" style="--c: {{color}}"><img src="{{img}}" alt="" draggable="false"><span>{{name}}</span></button>{{/each}}</div>{{/if}}
+</div>

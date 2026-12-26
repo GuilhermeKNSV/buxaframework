@@ -8,8 +8,9 @@
  *   then:     what happens to the key: "stays" | "charge" | "break" | "turn" | "consume"
  *   turnInto: null | { uuid, name } (then "turn")
  *   once:     true → the key is needed the first time only; after that the container stays unlocked
- * Players other than the GM always need to be in reach (the loot pickup distance). The holder of a carried bag
- * and the GM always open it. Missing opening = anyone in reach, no key (bags made before board 27 keep working).
+ * Players other than the GM always need to be in reach (the loot pickup distance). The GM always opens it. Whoever
+ * carries it opens it without the "who" rule, but a key is still needed (owner 2026-12-22, services/carried-lock).
+ * Missing opening = anyone in reach, no key (bags made before board 27 keep working).
  */
 import { isPlainObject } from "../deep.mjs";
 
@@ -36,6 +37,12 @@ export function validateOpening(opening, err, f = "storage.opening") {
   if (!KEY_THEN.includes(opening.then)) err(`${f}.then`, "stays, loses a charge, breaks, turns into an item or is used up");
   if (opening.then === "turn" && !ref(opening.turnInto)) err(`${f}.turnInto`, "the item the key turns into");
   if (typeof opening.once !== "boolean") err(`${f}.once`, "true or false");
+}
+
+/** Does this container still ask for its key? (needed every time, or not unlocked yet) */
+export function keyedShut(storage, unlocked) {
+  const o = openingOf(storage);
+  return Boolean(o.key) && !(o.once && unlocked === true);
 }
 
 /**

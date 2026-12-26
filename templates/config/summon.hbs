@@ -1,0 +1,38 @@
+{{!-- Configure → Summon on an item or skill (owner pick 2026-12-24, board 130 A). Context: ui/summons/summon-rule. --}}
+<header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Summon.Page"}}</h2></div></header>
+{{#if none}}<p class="bxf-config__desc">{{localize "BUXA.Summon.NoSummons"}}</p>{{/if}}
+{{#if called}}
+<details class="bxf-sumpick">
+  <summary class="bxf-sumpick__card">{{#if called.img}}<img src="{{called.img}}" alt="">{{/if}}<span><b>{{called.name}}</b>{{#if called.sub}}<em>{{called.sub}}</em>{{/if}}</span>
+    <span class="bxf-btn">{{localize "BUXA.Summon.Cfg.change"}}</span>{{#unless called.gone}}<button type="button" class="bxf-btn" data-sum-open="{{called.uuid}}">{{localize "BUXA.Config.Configure"}}</button>{{/unless}}</summary>
+  <div class="bxf-sumpick__list">{{#each summons}}<button type="button" class="bxf-sumpick__one{{#if on}} is-on{{/if}}" data-seg-path="summon.uuid" data-seg-value="{{value}}"><img src="{{img}}" alt=""><span><b>{{name}}</b>{{#if sub}}<em>{{sub}}</em>{{/if}}</span></button>{{/each}}<button type="button" class="bxf-sumpick__one is-none" data-seg-path="summon.uuid" data-seg-value=""><span><b>{{localize "BUXA.Summon.PickSummon"}}</b></span></button></div>
+</details>
+<div class="bxf-sumrule">
+  <section class="bxf-sumbox">
+    <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Cfg.whenCalled"}}</div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.ShowsAs"}}</span><div><div class="bxf-seg bxf-seg--sm">{{#each body}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div></div>
+        {{#if physical}}
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.lands"}}</span><div><div class="bxf-seg bxf-seg--sm">{{#each place}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div></div>
+        {{#if picks}}
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.within"}}</span><div><input type="text" class="bxf-num" inputmode="numeric" data-path="summon.range" data-type="int" value="{{range}}" aria-label="{{localize "BUXA.Summon.Within"}}"><i>{{localize "BUXA.Summon.Squares"}}</i></div></div>
+        {{/if}}{{/if}}
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.atATime"}}</span><div><div class="bxf-seg bxf-seg--sm">{{#each count}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div></div>
+        {{#if several}}
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Max"}}</span><div><input type="text" class="bxf-num" inputmode="numeric" data-path="summon.max" data-type="int" value="{{max}}" aria-label="{{localize "BUXA.Summon.Max"}}"></div></div>
+        {{/if}}
+  </section>
+  <section class="bxf-sumbox">
+    <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Cfg.whileOut"}}</div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.LastsLabel"}}</span><div><div class="bxf-seg bxf-seg--sm">{{#each lasts}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{#if timed}}<input type="text" class="bxf-num" inputmode="numeric" data-path="summon.turns" data-type="int" value="{{turns}}" aria-label="{{localize "BUXA.Summon.Turns"}}"><i>{{localize "BUXA.Summon.Cfg.turns"}}</i>{{/if}}</div></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.costs"}}</span><div>{{#if upkeepOn}}<input type="text" class="bxf-num" inputmode="numeric" data-path="summon.upkeep.amount" data-type="int" value="{{upkeepAmount}}" aria-label="{{localize "BUXA.Summon.KeepUp"}}">{{/if}}<select data-path="summon.upkeep.resource" aria-label="{{localize "BUXA.Summon.KeepUp"}}">{{#each upkeepRes}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if upkeepOn}}<i>{{localize "BUXA.Summon.EachTurn"}}</i>{{/if}}</div></div>
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.needs"}}</span><div><select data-path="summon.need.uuid" aria-label="{{localize "BUXA.Summon.NeedsItem"}}">{{#each needItems}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div></div>
+        {{#if needOn}}
+        <div class="bxf-sumrow"><span>{{localize "BUXA.Summon.Cfg.needHow"}}</span><div><div class="bxf-seg bxf-seg--sm">{{#each needHow}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div></div>
+        {{/if}}
+    <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Cfg.leavesWhen"}}</div>
+    <div class="bxf-sumcfg__chips">{{#each ends}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-seg-path="summon.ends" data-seg-value="{{key}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+  </section>
+</div>
+{{else}}
+<div class="bxf-sumpick__list">{{#each summons}}<button type="button" class="bxf-sumpick__one" data-seg-path="summon.uuid" data-seg-value="{{value}}"><img src="{{img}}" alt=""><span><b>{{name}}</b>{{#if sub}}<em>{{sub}}</em>{{/if}}</span></button>{{/each}}</div>
+{{/if}}

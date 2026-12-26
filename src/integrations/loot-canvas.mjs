@@ -3,6 +3,8 @@ import { fillBanner } from "./loot-banner.mjs";
 import { NOTHING, afterRightClick, afterLeftClick } from "../core/loot/reveal.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
+import { readSceneButtons, isButtonChest } from "../core/scene/buttons.mjs";
+import { itemPoints } from "../core/loot/sight.mjs";
 import { resolveRarity } from "../core/rarity.mjs";
 import { createLootBeams } from "./loot-beams.mjs";
 import { createLootDrag } from "./loot-drag.mjs";
@@ -65,7 +67,21 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   function records(scene) {
     const { loot: l, problem } = readLoot(scene?._source?.flags?.[MODULE_ID]?.loot);
     if (problem === "malformed" && env.game.user.isGM) notify("error", L("BUXA.Loot.Damaged"));
-    return Object.values(l.items).map(publicView);
+    const buttons = readSceneButtons(scene?._source?.flags?.[MODULE_ID]?.buttons);
+    return Object.values(l.items).filter((r) => !isButtonChest(buttons, r)).map(publicView);
+  }
+
+  /**
+   * Owner 2026-12-22: a player sees a ground item only where their token sees it (fog of war, walls, darkness), like a
+   * token. `renderable`, not `visible`: drags and other players' drags use `visible` themselves.
+   */
+  function canSee(rec) {
+    const v = env.canvas?.visibility;
+    if (env.game.user.isGM || !v?.tokenVision) return true;
+    return v.testVisibility(itemPoints(rec), { tolerance: 0 });
+  }
+  function refreshSeen(list = sprites.values()) {
+    for (const s of list) { s.unseen = !canSee(s.rec); if (!s.box.destroyed) s.box.renderable = !s.unseen; }
   }
 
   function ensureLayer() {
@@ -155,9 +171,11 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (env.game.user.isGM) { const CM = P.ColorMatrixFilter ?? P.filters?.ColorMatrixFilter; if (CM) { const f = new CM(); f.greyscale(0.55, false); art.filters = [f]; } box.alpha = 0.45; } else box.alpha = 0;
     }
     ensureLayer().addChild(box);
-    sprites.set(rec.id, { box, art, shadow, beam, rec, fit, ay });
+    const made = { box, art, shadow, beam, rec, fit, ay };
+    sprites.set(rec.id, made);
+    refreshSeen([made]);
     // Optional Sequencer effect where it lands (R30), never on a hidden one (board 35).
-    if (animate && !rec.quiet) fx?.play("placed", { x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 }, rec.size);
+    if (animate && !rec.quiet && !made.unseen) fx?.play("placed", { x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 }, rec.size);
     if (animate) {
       // Falls in from above, squashes on landing, settles.
       await tween(520, (t) => {
@@ -176,7 +194,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const s = sprites.get(id);
     if (!s) return;
     sprites.delete(id);
-    if (collected && !s.rec.quiet) fx?.play("looted", { x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size / 2 }, s.rec.size);
+    if (collected && !s.rec.quiet && !s.unseen) fx?.play("looted", { x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size / 2 }, s.rec.size);
     if (collected && !s.silent) {
       await tween(420, (t) => {
         s.art.y = (s.ay ?? s.rec.size / 2) - t * s.rec.size * 0.5;
@@ -194,11 +212,11 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const scene = env.canvas?.scene;
     if (!scene || !ensureLayer()) return;
     const list = records(scene);
-    const ids = new Set(list.map((r) => r.id));
+    const ids = new Set(list.map((r) => r.id)), added = [];
     for (const id of [...sprites.keys()]) if (!ids.has(id)) removeSprite(id, animate);
     for (const rec of list) {
       const s = sprites.get(rec.id);
-      if (!s) { addSprite(rec, animate); continue; }
+      if (!s) { added.push(addSprite(rec, animate)); continue; }
       // Its look changed (GM tools: hidden, map size): redraw it in place.
       if (s.rec.quiet !== rec.quiet || s.rec.invisible !== rec.invisible || s.rec.locked !== rec.locked || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
       if (s.rec.x !== rec.x || s.rec.y !== rec.y) {
@@ -207,9 +225,11 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         tween(260, (t) => s.box.position.set(from.x + (rec.x - from.x) * t, from.y + (rec.y - from.y) * t), () => !s.box.destroyed);
       } else s.rec = rec;
     }
-    if (overlay && overlayAll) drawOverlay();
-    else if (!overlay && getRules().names === "always" && sprites.size) drawOverlay();
-    else refreshBeams();
+    refreshSeen();
+    const names = () => { if (sprites.size && (overlay ? overlayAll : getRules().names === "always")) drawOverlay(); else refreshBeams(); };
+    names();
+    // An item exists only once its picture is loaded: its name comes then.
+    if (added.length) Promise.allSettled(added).then(() => { if (env.canvas?.scene === scene) names(); });
   }
 
   /** Rebuild every ground item (beam settings changed). */
@@ -230,10 +250,10 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     overlay = env.document.createElement("div");
     overlay.className = "bxf bxf-loot-overlay";
     // World switch (owner 2026-11-14): name tags off means no banner at all; right-click still shows the beams.
-    for (const { rec } of show().names === false ? [] : sprites.values()) {
+    for (const { rec, unseen } of show().names === false ? [] : sprites.values()) {
       if (only && rec.id !== only) continue;
       // An invisible item has no name tag for players.
-      if (rec.invisible && !env.game.user.isGM) continue;
+      if ((rec.invisible && !env.game.user.isGM) || (unseen && rec.id === only)) continue;
       const tag = env.document.createElement("button");
       tag.type = "button";
       tag.className = "bxf-loot-tag";
@@ -286,7 +306,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       // and sits a little above it (owner 2026-11-12).
       const live = s.box && !s.box.destroyed;
       const at = live ? s.box.position : s.rec;
-      tag.hidden = live && s.box.visible === false;
+      tag.hidden = live && (s.box.visible === false || s.unseen === true);
       const p = c.clientCoordinatesFromCanvas({ x: at.x + s.rec.size / 2 + (nl.x / 100) * s.rec.size, y: at.y - s.rec.size * 0.08 + (nl.y / 100) * s.rec.size });
       tag.style.left = `${p.x}px`;
       tag.style.top = `${p.y}px`;
@@ -339,7 +359,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   function hit(clientX, clientY, padding = 0.1) {
     const p = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
     let best = null;
-    for (const { rec } of sprites.values()) {
+    for (const { rec, unseen } of sprites.values()) {
+      if (unseen) continue;
       const pad = rec.size * padding;
       if (p.x >= rec.x + pad && p.x <= rec.x + rec.size - pad && p.y >= rec.y + pad && p.y <= rec.y + rec.size - pad) {
         const d = Math.hypot(centerOf(rec).x - p.x, centerOf(rec).y - p.y);
@@ -355,8 +376,12 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const H = env.Hooks;
     H.on("canvasReady", () => { sprites.clear(); layer = null; sync(false); });
     H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); hideDropRange(); layer = null; });
+    H.on("sightRefresh", () => { if (sprites.size && !env.game.user.isGM) refreshSeen(); });
     H.on("updateScene", (scene, changes) => {
-      if (scene.id === env.canvas?.scene?.id && changes.flags?.[MODULE_ID]?.loot !== undefined) sync(true);
+      if (scene.id !== env.canvas?.scene?.id) return;
+      const flags = changes.flags?.[MODULE_ID];
+      if (flags?.loot !== undefined) sync(true);
+      else if (flags?.buttons !== undefined) sync(false); // a chest became, or stopped being, a button's
     });
     // Items from the sidebar dropped on the map: a copy is placed (D1). Returning false stops Foundry's own handling.
     H.on("dropCanvasData", (_canvas, data) => {

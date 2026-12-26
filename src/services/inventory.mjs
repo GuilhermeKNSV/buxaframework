@@ -1,3 +1,5 @@
+import { cleanRarity } from "../core/rarity.mjs";
+import { hasLive } from "../core/items/live.mjs";
 import { isEquippedSource, notWorn } from "../core/equipment/equip-mark.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { isSkillKind } from "../core/skills/skills.mjs";
@@ -6,6 +8,7 @@ import { isDnaKind } from "../core/dna/dna.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { compartmentsOf, readBags, modeOf, compartmentBoard, planIntoCompartment, planFirstFit, contentsOf, canHold } from "../core/storage/storage.mjs";
+import { keyedShut } from "../core/storage/opening.mjs";
 import { planMove, planMerge, planReceive, planSplit, planJoin, planAutoPack, findSpot } from "../core/inventory/plans.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { equipModelOf } from "../core/equipment/item-rules.mjs";
@@ -33,7 +36,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       id: item.id, name: item.name, img: item.img,
       quantity: Number.isInteger(sys.quantity) ? sys.quantity : 1,
       weight: Number(weight) || 0,
-      rarity: rules?.rarity ?? "common",
+      rarity: cleanRarity(rules?.rarity, "common"),
       shape: rules?.shape ?? null,
       art: rules?.art ?? null,
       plainIcon: rules?.display?.plainIcon,
@@ -43,6 +46,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       weaponLike: item.type === "weapon" || ["rod", "wand"].includes(sys.type?.value),
       stackKey: rules?.stack?.key ?? null,
       given: Boolean(item._source?.flags?.[MODULE_ID]?.granted),
+      // Worn out, upgraded, with gems…: this copy is its own, it never joins a stack.
+      own: hasLive(item._source?.flags?.[MODULE_ID]),
       evolving: Object.keys(item._source?.flags?.[MODULE_ID]?.evolution?.evolutions ?? {}).length > 0,
       maxStack: rules?.stack?.max ?? null,
       equipped: isEquippedSource(item._source),
@@ -50,6 +55,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       // A bag (M6): it never stacks (R20).
       storage: compartmentsOf(rules).length > 0,
       compartments: compartmentsOf(rules),
+      keyed: compartmentsOf(rules).length > 0 && keyedShut(rules.storage, item._source?.flags?.[MODULE_ID]?.unlocked),
+      keyName: rules?.storage?.opening?.key?.name ?? "",
       uuid: item.uuid,
       // Broken (board 27, Q3): greyed on the grid, can't be used or open anything until repaired.
       broken: item._source?.flags?.[MODULE_ID]?.broken === true,
@@ -138,6 +145,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    */
   const sharedOps = new Map();
   const placeKey = (actor) => `place:${actor.uuid ?? actor.id}`;
+  // A locked bag keeps its contents (carried-lock): nothing goes in, comes out or moves inside until it is unlocked.
+  let bagLock = null;
+  const lockedIn = (actor, ...ids) => ids.some((id) => id && bagLock?.inside(actor, id));
+  const LOCKED = Object.freeze({ ok: false, reason: "bag-locked" });
   function routed(op, actor, payload, local) {
     return sharedViaGm(actor) ? askGm(op, { actorUuid: actor.uuid, ...payload }) : local();
   }
@@ -152,7 +163,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   sharedOps.set("inventory.receivePlace", placeNew);
 
   /** Move (or swap) within the board, then join partial stacks (R10, R38). */
-  function move(actor, itemId, target) {
+  async function move(actor, itemId, target) {
+    if (lockedIn(actor, itemId)) return LOCKED;
     return routed("inventory.move", actor, { itemId, target }, () => moveNow(actor, itemId, target));
   }
   async function moveNow(actor, itemId, target) {
@@ -186,7 +198,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * Nothing run in it waits for the same actor's queue (receive and join run outside it), so it cannot stall.
    */
   const stackKey = (actor) => `stack:${actor.uuid ?? actor.id}`;
-  function merge(actor, sourceId, targetId) {
+  async function merge(actor, sourceId, targetId) {
+    if (lockedIn(actor, sourceId, targetId)) return LOCKED;
     if (sharedViaGm(actor)) return askGm("inventory.merge", { actorUuid: actor.uuid, sourceId, targetId });
     return serial(stackKey(actor), () => mergeNow(actor, sourceId, targetId));
   }
@@ -256,7 +269,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Split a stack (R15): the new stack is created first, then the original reduced; failure removes the new one. */
-  function split(actor, itemId, amount) {
+  async function split(actor, itemId, amount) {
+    if (lockedIn(actor, itemId)) return LOCKED;
     if (sharedViaGm(actor)) return askGm("inventory.split", { actorUuid: actor.uuid, itemId, amount });
     return serial(stackKey(actor), () => splitNow(actor, itemId, amount));
   }
@@ -314,11 +328,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     return { ok: true, id: created.id, overflow: res.overflow === true, undo, join: () => join(actor, created.id) };
   }
 
+  let hold = null; // fn(item document) → why it may not leave its owner | null
   /** Take `quantity` out of an item (drop, give): reduce the stack or delete it. Returns the item data that left. */
   // One at a time per actor, each reading the stack fresh: two quick drops of the same stack must not both shrink
   // it from the same old quantity (the second would be a free copy).
-  function takeOut(actor, itemId, quantity) {
-    return serial(stackKey(actor), () => takeOutNow(actor, itemId, quantity));
+  function takeOut(actor, itemId, quantity, { use = false } = {}) {
+    return serial(stackKey(actor), () => takeOutNow(actor, itemId, quantity, use));
   }
 
   /**
@@ -330,17 +345,20 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     return consumeNow(actor, itemId, quantity);
   }
   const consumeNow = async (actor, itemId, quantity) => {
-    const out = await takeOut(actor, itemId, quantity);
+    const out = await takeOut(actor, itemId, quantity, { use: true });
     return out.ok ? { ok: true } : { ok: false, reason: out.reason };
   };
 
-  async function takeOutNow(actor, itemId, quantity) {
+  async function takeOutNow(actor, itemId, quantity, use = false) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
     // Board 59: what a skill tree gave stays (only the GM or a refund removes it).
     if (docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.granted) return { ok: false, reason: "granted" };
     // DNA (ADR 0017) is never dropped, given or looted: it is managed in the DNA tab.
     if (isDnaKind(docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.item?.kind)) return { ok: false, reason: "dna" };
+    // Bound to its owner, or cursed and put on (services/item-live). Using it up is still fine.
+    const held = use ? null : hold?.(docOf(actor, itemId));
+    if (held) return { ok: false, reason: held };
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
     if (item.evolving && quantity < item.quantity) return { ok: false, reason: "evolving" };
     const data = notWorn(docOf(actor, itemId).toObject(), { quantity });
@@ -446,7 +464,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Put an item in a compartment at a target ({ x, y, rot } or { slot }), or the first one it fits (R23, R24). */
-  function moveToBag(actor, itemId, bagId, compId = null, target = null) {
+  async function moveToBag(actor, itemId, bagId, compId = null, target = null) {
+    if (lockedIn(actor, itemId, bagId) || bagLock?.shut(actor, bagId)) return LOCKED;
     return routed("inventory.bag", actor, { itemId, bagId, compId, target }, () => moveToBagNow(actor, itemId, bagId, compId, target));
   }
   async function moveToBagNow(actor, itemId, bagId, compId = null, target = null) {
@@ -487,5 +506,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { register, routed, onShared, isShared: (a) => Boolean(a && isShared(a)), setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, consume, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { setHold: (fn) => { hold = fn; }, setBagLock: (l) => { bagLock = l; }, get bagLock() { return bagLock; }, register, routed, onShared, isShared: (a) => Boolean(a && isShared(a)), setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, consume, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

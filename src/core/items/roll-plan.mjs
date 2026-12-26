@@ -74,20 +74,6 @@ export function rollText(entry, r) {
   return `${r.count}d${r.faces}${label}${flatText(r)}`;
 }
 
-/**
- * Which rolls a use makes and how. entries: the item's rollable dice. choice: a roll's index, "all", or null.
- * → { mode, chosen: [entry], ask } — ask: true when the player must pick first ("pick" with several and no choice).
- */
-export function planRolls(rules, entries, choice = null) {
-  const list = entries ?? [];
-  const mode = ROLL_USES.includes(rules?.rollUse) ? rules.rollUse : "pick";
-  if (list.length <= 1) return { mode: "each", chosen: list.slice(0, 1), ask: false };
-  if (Number.isInteger(choice) && list[choice]) return { mode: "each", chosen: [list[choice]], ask: false };
-  if (choice === "all") return { mode: mode === "pick" ? "each" : mode, chosen: list, ask: false };
-  if (mode === "pick") return { mode, chosen: [], ask: true };
-  return { mode, chosen: list, ask: false };
-}
-
 /** A roll's name as the sheet shows it: its own label ("Bolt"), else its name, else its type ("Damage"). */
 export const rollName = (d, i = 0) => String(d?.style?.label ?? "").trim() || d?.name || d?.label || `#${i + 1}`;
 
@@ -97,16 +83,6 @@ export function paysSomething(c) {
   if (kind === "half") return Boolean(c.resource);
   if (kind === "roll") return Boolean(c.resource) && COST_ROLL.test(String(c.roll ?? "").trim());
   return Boolean(c.resource) && c.amount > 0;
-}
-
-/**
- * The costs of a use before they are worked out (owner 2026-12-05): the item's own cost unless a chosen roll replaces
- * it, then each chosen roll's. → [{ resource, kind, amount, roll }]
- */
-export function costParts(rules, chosen) {
-  const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
-  const list = [...(!replacing && paysSomething(rules?.useCost) ? [rules.useCost] : []), ...chosen.map((e) => e.cost).filter(paysSomething)];
-  return partsOfCosts(list);
 }
 
 /** Costs as parts to price (board 119: a dice group's own list). */
@@ -135,11 +111,6 @@ export function costAmount(c, have = {}) {
   if (kind === "max") return Math.ceil(((have?.max ?? 0) * amount) / 100);
   if (kind === "half") return Math.ceil(value / 2);
   return amount;
-}
-
-/** Can the user not pay this cost now (less than it takes, or less than its "needs at least")? A roll never blocks. */
-export function costShort(c, have = {}) {
-  return costsShort([c], () => have);
 }
 
 /**

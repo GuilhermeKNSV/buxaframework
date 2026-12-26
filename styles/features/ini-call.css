@@ -1,0 +1,26 @@
+/* "Roll initiative" on top of the player's hotbar (owner 2026-12-23): it stays until they roll, over any open window. One per character or summon. */
+@layer bxf.features {
+  .bxf.bxf-inicall { position: fixed; z-index: 10005; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: min(900px, 80vw); pointer-events: none; }
+  .bxf.bxf-inicall .bxf-inicall__one {
+    pointer-events: auto; position: relative; display: flex; align-items: stretch; width: auto; height: 52px; min-height: 0; margin: 0; padding: 0; border-radius: 0; cursor: pointer; text-align: left;
+    border: 1px solid var(--bxf-accent); color: var(--bxf-text-strong);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-accent) 14%, var(--bxf-surface-1)), var(--bxf-surface-0));
+    box-shadow: var(--bxf-shadow-window), 0 0 0 1px color-mix(in srgb, var(--bxf-surface-0) 80%, transparent);
+    animation: bxf-inicall-in 220ms var(--bxf-ease-out, ease-out) both; transition: transform 120ms ease-out;
+  }
+  /* A slow glow: the turn order waits on this. */
+  .bxf.bxf-inicall .bxf-inicall__one::after { content: ""; position: absolute; inset: -1px; pointer-events: none; box-shadow: 0 0 18px 2px color-mix(in srgb, var(--bxf-accent) 70%, transparent); animation: bxf-inicall-glow 1.8s ease-in-out infinite alternate; }
+  .bxf.bxf-inicall .bxf-inicall__one:active { transform: scale(0.98); }
+  .bxf.bxf-inicall .bxf-inicall__one:disabled { opacity: 0.55; cursor: default; }
+  .bxf.bxf-inicall .bxf-inicall__one:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
+  .bxf.bxf-inicall img { width: 50px; height: 50px; flex: none; object-fit: cover; border: 0; border-right: 1px solid color-mix(in srgb, var(--bxf-accent) 45%, transparent); border-radius: 0; }
+  .bxf.bxf-inicall .bxf-inicall__who { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; max-width: 190px; padding: 0 14px 0 12px; }
+  .bxf.bxf-inicall .bxf-inicall__who b { font: 700 15px/1.1 var(--bxf-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bxf.bxf-inicall .bxf-inicall__who small { font: 600 12px/1 var(--bxf-font-sans); font-variant-numeric: tabular-nums; color: var(--bxf-ink-muted); }
+  .bxf.bxf-inicall .bxf-inicall__go { display: flex; align-items: center; gap: 9px; padding: 0 18px; background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 700 16px var(--bxf-font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; transition: filter 120ms ease-out; }
+  .bxf.bxf-inicall .bxf-inicall__go i { font-size: 18px; }
+  @media (hover: hover) { .bxf.bxf-inicall .bxf-inicall__one:hover:not(:disabled) .bxf-inicall__go { filter: brightness(1.1); } }
+  @keyframes bxf-inicall-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes bxf-inicall-glow { from { opacity: 0.15; } to { opacity: 0.9; } }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-inicall .bxf-inicall__one, .bxf.bxf-inicall .bxf-inicall__one::after { animation: none; } }
+}

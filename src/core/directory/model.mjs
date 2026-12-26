@@ -9,7 +9,7 @@
  * folder = { id, name, parent: id | null, type, sort, color, flag }   doc = { id, folder: id | null, name, sort, rarity? }
  */
 import { isPlainObject } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { rarityRank } from "../rarity.mjs";
 
 export const DIRECTORY_VERSION = 1;
 export const ROLES = Object.freeze(["main", "tab"]);
@@ -58,7 +58,7 @@ export function tabOfFolder(ix, folderId) {
   return top && ix.tabs.some((t) => t.id === top.id) ? top.id : MAIN_TAB;
 }
 
-const rank = (r) => { const i = RARITIES.indexOf(r); return i < 0 ? -1 : i; };
+const rank = (r) => { const i = rarityRank(r); return i < 0 ? -1 : i; };
 /** Entries in display order. manual = Foundry's own sort values (R10), never a parallel order. */
 export function sortEntries(list, mode = "manual") {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: "base" });
@@ -144,36 +144,6 @@ export function canMoveFolder(ix, folderId, into, { maxDepth = 4 } = {}) {
   };
   if (depthOf(into) + height(folderId) > maxDepth) return { ok: false, reason: "depth" };
   return { ok: true };
-}
-
-/**
- * Deleting a folder (R5): by default its documents go to Main and its sub-folders come along with them, flattened
- * into Main; only "all" deletes documents. Main itself cannot be deleted (I4).
- * → { ok: false, reason } | { ok: true, moveDocs: [{ id, folder }], deleteFolders: [ids], deleteDocs: [ids] }
- */
-export function planDeleteFolder(ix, docs, folderId, mode = "toMain") {
-  const f = ix.byId.get(folderId);
-  if (!f) return { ok: false, reason: "missing" };
-  if (f === ix.main) return { ok: false, reason: "main" };
-  const inside = descendants(ix, docs, folderId);
-  const deleteFolders = [folderId, ...inside.folders.map((x) => x.id)];
-  if (mode === "all") return { ok: true, moveDocs: [], deleteFolders, deleteDocs: inside.entries.map((d) => d.id) };
-  const home = ix.main?.id ?? null;
-  return { ok: true, moveDocs: inside.entries.map((d) => ({ id: d.id, folder: home })), deleteFolders, deleteDocs: [] };
-}
-
-/**
- * After a move, delete or bulk change (R4, I1): every expected document exists exactly once and sits in a folder
- * that exists (or at root). → { ok: true } | { ok: false, missing: [ids], misfiled: [ids], duplicated: [ids] }
- */
-export function verifyDocuments(expectedIds, docs, folderIds) {
-  const count = new Map();
-  for (const d of docs) count.set(d.id, (count.get(d.id) ?? 0) + 1);
-  const missing = expectedIds.filter((id) => !count.has(id));
-  const duplicated = [...count].filter(([, n]) => n > 1).map(([id]) => id);
-  const folders = new Set(folderIds);
-  const misfiled = docs.filter((d) => d.folder && !folders.has(d.folder)).map((d) => d.id);
-  return missing.length || duplicated.length || misfiled.length ? { ok: false, missing, misfiled, duplicated } : { ok: true };
 }
 
 /** The next free tab number (R45: a new tab is created at once with the next free number, no form). */

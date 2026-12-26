@@ -1,11 +1,11 @@
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../core/html.mjs";
 /**
- * GM map tools for ground items (owner board 35): pick items (click, drag a box, Ctrl+click to unpick) then confirm,
- * and resize / rotate one item with handles. The GM drawer starts them; nothing here is shown to players.
+ * GM map tools for ground items (boards 35, 122): the frames of the items picked in the GM drawer, and resize / rotate
+ * one item with handles. The GM drawer starts them; nothing here is shown to players.
  *
- * deps: { env, loot, sprites() → [{ box, art, rec }], hit(clientX, clientY) → rec | null, notify(kind, text), L, F }
+ * deps: { env, loot, sprites() → [{ box, art, rec }], hit(clientX, clientY) → rec | null, notify(kind, text), L }
  */
-export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
+export function createLootTools({ env, loot, sprites, hit, notify, L }) {
   // A missing translation comes back as its key: fall back to the reason itself.
   const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const doc = env.document;
@@ -38,113 +38,36 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
     doc.body.classList.remove("bxf-gm-tool");
   }
 
-  // ---- Pick mode: hide / show shadow and beam, clear ------------------------------------------------------
-  function startPick(kind) {
-    stop();
-    if (!scene()) return notify("warn", L("BUXA.Gm.Why.no-scene"));
-    const picked = new Set();
+  // ---- The picked items' frames on the map (GM drawer, Items) ---------------------------------------------
+  let marks = null;
+  /** ids() → the picked record ids; the frames follow the map until hidePicked(). */
+  function showPicked(ids) {
+    hidePicked();
     const layer = doc.createElement("div");
     layer.className = "bxf bxf-gmpick";
     doc.body.append(layer);
-    const b = bar("");
-    const title = L(`BUXA.Gm.Tool.${kind}`);
-    const draw = () => {
-      b.innerHTML = `<span class="bxf-gmbar__t">${title} · <b>${F("BUXA.Gm.Count", { n: picked.size })}</b></span><span class="bxf-gmbar__k">${L("BUXA.Gm.PickHint")}</span><button type="button" data-gm="cancel">${L("BUXA.Gm.Cancel")}</button><button type="button" class="is-primary" data-gm="ok" ${picked.size ? "" : "disabled"}>${L("BUXA.Gm.Confirm")}</button>`;
-    };
-    draw();
-    let raf = 0;
-    const marks = () => {
-      layer.replaceChildren(...[...picked].map((id) => find(id)).filter(Boolean).map((s) => {
+    const frame = () => {
+      const now = ids().map((id) => find(id)).filter(Boolean);
+      while (layer.children.length > now.length) layer.lastChild.remove();
+      while (layer.children.length < now.length) layer.append(Object.assign(doc.createElement("i"), { className: "bxf-gmpick__mark" }));
+      now.forEach((s, i) => {
         const r = rectOf(s);
-        const m = doc.createElement("i");
-        m.className = "bxf-gmpick__mark";
-        Object.assign(m.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-        return m;
-      }));
-      if (box) layer.append(box);
-      raf = requestAnimationFrame(marks);
+        Object.assign(layer.children[i].style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      });
+      marks.raf = requestAnimationFrame(frame);
     };
-    let press = null;
-    let box = null;
-    const down = (e) => {
-      if (e.button !== 0 || !onBoard(e)) return;
-      e.stopPropagation();
-      e.preventDefault();
-      press = { x: e.clientX, y: e.clientY, ctrl: e.ctrlKey || e.metaKey };
-    };
-    const move = (e) => {
-      if (!press) return;
-      if (!box && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
-      box ??= Object.assign(doc.createElement("i"), { className: "bxf-gmpick__box" });
-      Object.assign(box.style, { left: `${Math.min(press.x, e.clientX)}px`, top: `${Math.min(press.y, e.clientY)}px`, width: `${Math.abs(e.clientX - press.x)}px`, height: `${Math.abs(e.clientY - press.y)}px` });
-    };
-    const up = (e) => {
-      if (!press) return;
-      e.stopPropagation();
-      const p = press;
-      press = null;
-      if (box) {
-        const r = box.getBoundingClientRect();
-        box.remove();
-        box = null;
-        for (const s of sprites()) {
-          const q = rectOf(s);
-          const cx = q.left + q.width / 2;
-          const cy = q.top + q.height / 2;
-          if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) { if (p.ctrl) picked.delete(s.rec.id); else picked.add(s.rec.id); }
-        }
-      } else {
-        const rec = hit(e.clientX, e.clientY);
-        if (rec) { if (p.ctrl || picked.has(rec.id)) picked.delete(rec.id); else picked.add(rec.id); }
-      }
-      draw();
-    };
-    const keys = (e) => { if (e.key === "Escape") { e.stopPropagation(); stop(); } };
-    const click = async (e) => {
-      const btn = e.target.closest("[data-gm]");
-      if (!btn) return;
-      if (btn.dataset.gm === "cancel") return stop();
-      // One request per Confirm: a double click must not send it twice.
-      if (btn.disabled) return;
-      btn.disabled = true;
-      const recordIds = [...picked];
-      // Owner 2026-11-29: invisible / visible and lock / unlock too.
-      const mark = { invisible: ["invisible", true], visible: ["invisible", false], lock: ["locked", true], unlock: ["locked", false] }[kind];
-      let res;
-      try {
-        res = kind === "clear"
-          ? await loot.clear({ sceneId: scene().id, recordIds })
-          : mark ? await loot.mark({ sceneId: scene().id, recordIds, field: mark[0], value: mark[1] })
-            : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
-      } catch (error) { console.error("Buxa | GM loot tool failed", error); res = { ok: false, reason: "write-failed" }; }
-      // A failed Confirm can be tried again.
-      if (!res?.ok) { btn.disabled = false; return notify("warn", tr(`BUXA.Gm.Why.${res?.reason}`, res?.reason)); }
-      notify("info", F(`BUXA.Gm.Done.${kind}`, { n: recordIds.length }));
-      stop();
-    };
-    b.addEventListener("click", click);
-    doc.addEventListener("pointerdown", down, true);
-    doc.addEventListener("pointermove", move, true);
-    doc.addEventListener("pointerup", up, true);
-    doc.addEventListener("keydown", keys, true);
-    raf = requestAnimationFrame(marks);
-    doc.body.classList.add("bxf-gm-tool");
-    mode = {
-      kind,
-      end() {
-        cancelAnimationFrame(raf);
-        layer.remove();
-        b.remove();
-        doc.removeEventListener("pointerdown", down, true);
-        doc.removeEventListener("pointermove", move, true);
-        doc.removeEventListener("pointerup", up, true);
-        doc.removeEventListener("keydown", keys, true);
-      }
-    };
+    marks = { layer, raf: requestAnimationFrame(frame) };
+  }
+  function hidePicked() {
+    if (!marks) return;
+    cancelAnimationFrame(marks.raf);
+    marks.layer.remove();
+    marks = null;
   }
 
   // ---- Resize and rotate --------------------------------------------------------------------------------
-  function startResize() {
+  /** id: open that item's handles at once (else right-click one). */
+  function startResize(id = null) {
     stop();
     if (!scene()) return notify("warn", L("BUXA.Gm.Why.no-scene"));
     const b = bar(`<span class="bxf-gmbar__t">${L("BUXA.Gm.Tool.resize")}</span><span class="bxf-gmbar__k">${L("BUXA.Gm.ResizeHint")}</span><button type="button" data-gm="done">${L("BUXA.Gm.Done.close")}</button>`);
@@ -257,6 +180,8 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
     doc.addEventListener("pointerup", up, true);
     doc.addEventListener("keydown", keys, true);
     doc.body.classList.add("bxf-gm-tool");
+    const first = id && find(id);
+    if (first) open(first);
     mode = {
       kind: "resize",
       end() {
@@ -273,5 +198,5 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
   }
 
   env.Hooks?.on("canvasTearDown", stop);
-  return { startPick, startResize, stop, active: () => mode?.kind ?? null };
+  return { startResize, stop, showPicked, hidePicked, active: () => mode?.kind ?? null };
 }

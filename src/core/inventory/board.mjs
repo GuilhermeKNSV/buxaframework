@@ -13,8 +13,7 @@ export const MODES = Object.freeze(["simple", "complex"]);
 export const defaultInventoryConfig = () => ({
   schemaVersion: INVENTORY_CONFIG_VERSION,
   mode: "simple", slots: 50, columns: 10, rows: 5,
-  weight: { enabled: false, capacity: 100 },
-  playersAutoPack: false
+  weight: { enabled: false, capacity: 100 }
 });
 
 const inRange = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;

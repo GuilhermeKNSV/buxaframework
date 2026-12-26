@@ -1,8 +1,7 @@
 import { notices } from "../base/notices.mjs";
-import { rarityColorVar, RARITIES } from "../../core/rarity.mjs";
+import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 import { makeEntry, withRange, presetWeights, quantityOdds, entryProblem, PRESETS, DROP_LIMITS } from "../../core/combat/drops.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /**
  * The drop table on an NPC sheet (M10-3, board 37; combat-death R23–R25, R35, R40). GM only, Inventory tab.
@@ -16,7 +15,7 @@ export function createDropTable({ env, kill, capacity = () => DROP_LIMITS.defaul
   const F = (k, d) => env.game.i18n.format(k, d);
   const rarityOf = (item) => {
     const r = item?.flags?.buxaframework?.item?.rarity;
-    return RARITIES.includes(r) ? r : "common";
+    return cleanRarity(r, "common");
   };
   const shows = (actor) => env.game.user.isGM === true && actor?.type === "npc";
 

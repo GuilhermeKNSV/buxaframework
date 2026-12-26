@@ -3,6 +3,7 @@ import { notices } from "../base/notices.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { getPath, setPath } from "../../core/forms.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
+import { usedOf } from "../../core/items/uses.mjs";
 import { setAllDiscovery } from "../../core/items/template.mjs";
 
 /**
@@ -81,7 +82,7 @@ export function wireLiveEdits(root, { scope, item, gateway, env, getDraft, setDr
     if (all && root.contains(all)) { setAll(all.dataset.discAll); return; }
     const u = e.target.closest?.("[data-usage]");
     if (u && root.contains(u) && env.game.user.isGM) {
-      const used = item._source?.flags?.[MODULE_ID]?.usage?.used ?? 0;
+      const used = usedOf(readItemRules(item._source?.flags?.[MODULE_ID]?.item), item._source?.flags?.[MODULE_ID]?.usage);
       setUsed(u.dataset.usage === "reset" ? 0 : used + Number(u.dataset.usage));
     }
   });

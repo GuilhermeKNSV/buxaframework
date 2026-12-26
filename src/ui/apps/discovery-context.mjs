@@ -34,7 +34,8 @@ export function buildDiscoveryView({ draft, attributes = [], copy = null, isGM =
       selected: k === "skill" ? SKILL_TYPES.includes(kind) : k === (kind ?? "item")
     })),
     skillTypes: SKILL_TYPES.includes(kind) ? [...SKILL_TYPES, "mob"].map((k) => ({ value: k, label: L(`BUXA.Disc.SkillType.${k}`), selected: draft.mobOnly === true ? k === "mob" : k === kind })) : null,
-    kindHint: L(`BUXA.Disc.KindHint.${kind}`),
+    // Only the kinds whose name does not say how they work.
+    kindHint: ["passive", "branch", "dna", "form"].includes(kind) ? L(`BUXA.Disc.KindHint.${kind}`) : "",
     copy: copy ? {
       text: copy.templateRules
         ? (own.length ? F(own.length === 1 ? "BUXA.Disc.CopyOwnOne" : "BUXA.Disc.CopyOwn", { actor: copy.actorName, n: own.length }) : F("BUXA.Disc.CopyFollows", { actor: copy.actorName }))

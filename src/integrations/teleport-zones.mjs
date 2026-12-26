@@ -1,5 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readZone, enteredZones, leftZones, relativeOffset, zoneRef, parseRegionUuid, usersToPull, crossScene } from "../core/scene/zones.mjs";
+import { esc } from "../core/html.mjs";
+import { isPicture } from "../core/summons/summon.mjs";
 
 export const ZONE_OP = "zone.teleport";
 
@@ -20,7 +22,6 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
   const doc = env.document;
   const inside = new Map(); // tokenId → Set of zone region ids the token stands in
   let ui = null; // { el, tokenId, zoneId }
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   const scene = () => env.canvas?.scene ?? null;
   function zonesOf(sc = scene()) {
@@ -200,7 +201,7 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
   }
 
   async function onMove(token, movement, _op, user) {
-    if (!user?.isSelf || token.parent !== scene()) return;
+    if (!user?.isSelf || token.parent !== scene() || isPicture(token)) return;
     // Teleports and other displacements only record where the token is.
     const displaced = movement?.passed?.waypoints?.at?.(-1)?.action === "displace";
     const anim = token.object?.movementAnimationPromise;

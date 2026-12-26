@@ -1,0 +1,16 @@
+/* The quick panel beside an effect on the map (owner 2026-12-24): the effect sheet's card, smaller, nothing to press. */
+@layer bxf.features {
+  .bxf.bxf-fxtip {
+    position: fixed; z-index: 70; width: 270px; pointer-events: none;
+    box-shadow: 0 0 0 1px var(--bxf-line-strong), 0 14px 30px -8px black;
+    transition: opacity 0.14s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+    @starting-style { opacity: 0; transform: translateY(4px); }
+  }
+  .bxf.bxf-fxtip .bxf-fxs { gap: 10px; padding: 12px 14px 14px; font-size: 13px; }
+  .bxf.bxf-fxtip .bxf-fxs__name { font-size: 20px; }
+  .bxf.bxf-fxtip .bxf-fxs__art { width: 42px; height: 42px; font-size: 22px; }
+  .bxf.bxf-fxtip .bxf-fxs__row { font-size: 13.5px; }
+  .bxf.bxf-fxtip .bxf-fxs__row b { font-size: 19px; }
+  .bxf.bxf-fxtip .bxf-fxs__row.is-big b { font-size: 36px; }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-fxtip { transition: opacity 0.14s linear; @starting-style { transform: none; } } }
+}

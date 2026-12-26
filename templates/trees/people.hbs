@@ -1,0 +1,13 @@
+{{!-- The Characters list (board 134). Context: ui/trees/editor-people `listView`. --}}
+<div class="bxf-tp__top"><span class="bxf-seg bxf-seg--sm">{{#each progress}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tp="progress" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span><button type="button" class="bxf-ti__link" data-tp="table" aria-pressed="{{table}}">{{localize (ifThen table "BUXA.TreeEd.Who.tree" "BUXA.TreeEd.Who.table")}}</button></div>
+{{#each rows}}
+<div class="bxf-tp__one{{#if on}} is-on{{/if}}">
+  <button type="button" class="bxf-tp__row" data-tp="pick" data-value="{{id}}" aria-pressed="{{on}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span><b>{{name}}</b><small>{{n}} / {{of}}{{#if unlocked}} · {{localize "BUXA.Tree.Unlocked"}}{{/if}}</small></span></button>
+  {{#each points}}<div class="bxf-tp__pts"><span><b>{{left}}</b> {{name}}</span><button type="button" data-tp="give" data-value="{{../id}}" data-cur="{{cur}}" data-n="-1" aria-label="{{localize "BUXA.TreeEd.Who.take"}}">−</button><button type="button" data-tp="give" data-value="{{../id}}" data-cur="{{cur}}" data-n="1" aria-label="{{localize "BUXA.TreeEd.Who.give"}}">+</button></div>{{/each}}
+  {{#if on}}<div class="bxf-tp__acts">{{#if canReset}}<button type="button" class="bxf-ti__link" data-tp="reset" data-value="{{id}}">{{localize "BUXA.TreeEd.Who.reset"}}</button>{{/if}}{{#if canRemove}}<button type="button" class="bxf-ti__link is-danger" data-tp="remove" data-value="{{id}}">{{localize "BUXA.TreeEd.Who.remove"}}</button>{{/if}}</div><p class="bxf-tp__how">{{localize "BUXA.TreeEd.Who.how"}}</p>{{/if}}
+</div>
+{{/each}}
+{{#if many}}<button type="button" class="bxf-tp__all" data-tp="all">{{localize "BUXA.TreeEd.Who.all"}}</button>{{/if}}
+{{#if party}}<h4>{{localize "BUXA.TreeOverview.Party"}}</h4>{{#each party}}<div class="bxf-tp__other"><img src="{{img}}" alt=""><b>{{name}}</b>{{#if canRemove}}<button type="button" class="bxf-ti__x" data-tp="remove" data-value="{{id}}" aria-label="{{localize "BUXA.TreeEd.Who.remove"}}">×</button>{{/if}}</div>{{/each}}{{/if}}
+{{#if others}}<h4>{{localize "BUXA.TreeEd.Who.others"}}</h4>{{#each others}}<div class="bxf-tp__other"><img src="{{img}}" alt=""><b>{{name}}</b><button type="button" class="bxf-ti__link" data-tp="add" data-value="{{id}}">{{localize "BUXA.TreeEd.Add"}}</button></div>{{/each}}{{/if}}
+{{#if none}}<p class="bxf-tp__how">{{localize "BUXA.Tree.NoCharacters"}}</p>{{/if}}

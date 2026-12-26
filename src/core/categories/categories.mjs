@@ -101,17 +101,6 @@ export const isRollModeTarget = (t) => t?.kind === "against" && ROLL_MODE_FIELDS
 export const isCategoryTarget = (t) => (t?.kind === "category" && CAT_FIELDS.includes(t.field)) || (t?.kind === "against" && t.field === "damage") || isRollModeTarget(t);
 
 /**
- * Roll modes the actor's gives set against the target's categories (combat dice step 9). incs: the actor's category
- * increases (each may carry `from`, the name of what gives it) · against: the categories every target shares ·
- * catName(id) → name. → [{ mode, why }] for combineRollMode ("Ring of Webs · vs Spiders").
- */
-export function rollModeSources(incs, against, catName = (id) => id) {
-  const hit = new Set(against ?? []);
-  return (incs ?? []).filter((inc) => isRollModeTarget(inc.target) && hit.has(inc.target.key))
-    .map((inc) => ({ mode: inc.target.field, why: [inc.from, `vs ${catName(inc.target.key)}`].filter(Boolean).join(" · ") }));
-}
-
-/**
  * The bonus on one part of an item from category increases. incs: the actor's increases (any targets). tags: the
  * item's categories. field: damage | healing | roll | cost. against: the target's categories (damage only).
  * → { flat, percent }

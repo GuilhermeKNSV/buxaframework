@@ -4,6 +4,7 @@
  *   {a:id} attribute value · {a:id.mod} its modifier · {r:id} resource current · {r:id.max} resource max
  *   {c:id} calculated value · {p:id} proficiency modifier · {lv} the level / custom progression
  *   {l:total} · {l:raw} the roll a follow-up dice group came after (board 119)
+ *   {l:charges} · {l:spent} the item's charges left before this use, and the ones it takes (2026-12-24)
  *   = ends a step (owner 2026-12-13): what follows starts from its result ("{a:cha.mod} + {p:debuff} = / 2"), or
  *   uses it as {res} ("… = max({res}, 1)"). Steps are folded into one tree, so nothing else needs to know about them.
  * References are ids, so renaming an attribute never breaks a formula; the UI shows names.
@@ -114,6 +115,8 @@ export function parseFormula(text) {
 
 const refKey = (r) => (r.kind === "lv" ? "lv" : `${r.kind}:${r.id}${r.field ? `.${r.field}` : ""}`);
 export { refKey };
+/** What an {l:…} reference is called. */
+export const lastName = (id) => ({ raw: "last dice", margin: "won by", charges: "charges left", spent: "charges spent" })[id] ?? "last total";
 
 /** Every reference a tree uses. → [{ kind, id, field }] */
 export function refsOf(ast, out = []) {

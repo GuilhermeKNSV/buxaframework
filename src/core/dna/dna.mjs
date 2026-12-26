@@ -6,7 +6,8 @@ import { isPlainObject } from "../deep.mjs";
  * kept out of the inventory (like a learned skill). Header fields of type "dna" each hold one active DNA; a DNA's
  * bonuses, effects and skills count only while it is active in a field.
  *
- * Item rules: dna: { fields: [fieldId] } — the Equippable fields it fits.
+ * Item rules: dna: { fields: [fieldId], level?: 1..999, locked?: bool } — the Equippable fields it fits; the level a
+ *   player needs to make it active; locked: once active, only the GM (or an item, skill or effect) takes it out.
  * Actor flag (flags.buxaframework.dna): { schemaVersion, active: { [fieldId]: itemId }, sources: { [itemId]: [source] } }
  *   source = { id, kind: "permanent" | "gm" | "item" | "skill" | "effect", from?, until?, fallback? } (phase 2 fills
  *   the timed ones; an item with no sources entry counts as permanently owned).
@@ -28,6 +29,9 @@ export function validateDnaRules(rules, err) {
   const f = rules.dna.fields;
   if (!Array.isArray(f) || f.length > 24 || f.some((x) => typeof x !== "string" || !ID.test(x))) err("dna.fields", "pick the fields it fits");
   else if (new Set(f).size !== f.length) err("dna.fields", "a field is picked twice");
+  const { level, locked } = rules.dna;
+  if (level !== undefined && !(Number.isInteger(level) && level >= 0 && level <= 999)) err("dna.level", "a level, 0 to 999");
+  if (locked !== undefined && typeof locked !== "boolean") err("dna.locked", "on or off");
 }
 
 /** The fields a DNA fits (its rules). */
@@ -78,6 +82,19 @@ export function setActive(dna, field, itemId, { rulesOf = () => null } = {}) {
   for (const [f, id] of Object.entries(active)) if (id === itemId) delete active[f];
   if (itemId === null) delete active[field]; else active[field] = itemId;
   return { ok: true, dna: { ...dna, active } };
+}
+
+/**
+ * Why a player can't make this change on the sheet (the GM, items and effects always can).
+ * level: the character's level · → { reason: "stuck" | "asleep", level? } | null
+ */
+export function switchBlock(dna, field, itemId, { rulesOf, level }) {
+  const now = dna.active[field];
+  if (now === itemId) return null;
+  if (now && rulesOf(now)?.dna?.locked === true) return { reason: "stuck" };
+  if (itemId && rulesOf(itemId)?.dna?.locked === true && Object.values(dna.active).includes(itemId)) return { reason: "stuck" };
+  const need = itemId ? rulesOf(itemId)?.dna?.level ?? 0 : 0;
+  return need > 0 && !(level >= need) ? { reason: "asleep", level: need } : null;
 }
 
 /** The DNA is no longer owned: out of every field and its sources gone. */

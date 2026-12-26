@@ -1,7 +1,8 @@
 import { richText, LIST_MARKS, markColor } from "../../core/items/rich-text.mjs";
 import { paintRange, insertStyled, wordRange, styleModel, alignLines } from "../../core/items/rich-paint.mjs";
-import { RARITIES } from "../../core/rarity.mjs";
+import { ANIMATED_RARITIES, isAnimated, RARITIES } from "../../core/rarity.mjs";
 import { usedColors } from "./used-colors.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Writing tools for every text box marked `data-rich` in a Buxa window (board 88 A; owner 2026-11-28):
@@ -14,7 +15,6 @@ import { usedColors } from "./used-colors.mjs";
 const SWATCHES = ["#e05a5a", "#e0a94a", "#e8d46a", "#58b368", "#4ec9c0", "#5aa0e0", "#b07ae0", "#e07ab8", "#ffffff", "#9aa3b5"];
 const SYMBOLS = ["★", "☆", "✦", "❖", "◆", "♦", "♥", "⚔", "🛡", "☠", "⚡", "🔥", "❄", "☀", "☾", "✓", "✗", "→", "∞", "⚜"];
 const BASE_FONTS = ["Barlow", "Barlow Condensed"];
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const L = (k, fallback) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Text.${k}`); return v && v !== `BUXA.Text.${k}` ? v : fallback; };
 
 /** Fonts the GM can pick: Foundry's own font list plus Buxa's. */
@@ -95,12 +95,14 @@ const loadHistory = () => readHistory(storage()?.getItem(HISTORY_KEY));
 const saveHistory = (list) => { try { storage()?.setItem(HISTORY_KEY, JSON.stringify(list)); } catch { /* private mode */ } };
 const swatch = (c, now, pin = false, label = c) => `<button type="button" class="bxf-wt__c${pin ? " is-pinned" : ""}${c === now ? " is-on" : ""}" data-wt="color" data-v="${c}" style="--sw:${swCss(c)}" aria-label="${esc(label)}"></button>`;
 const rarityName = (id) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Rarity.${id}`); return v && v !== `BUXA.Rarity.${id}` ? v : id; };
+const rarityPick = (id, now) => `<button type="button" class="bxf-wt__rar${now === `r:${id}` ? " is-on" : ""}" data-wt="color" data-v="r:${id}"><span class="bxf-rich__r is-${id}"${isAnimated(id) ? "" : ` style="color:var(--bxf-rarity-${id}-name)"`}>${esc(rarityName(id))}</span></button>`;
 const popHtml = (now, used = []) => {
   const list = loadHistory();
   const pinned = list.some((h) => h.c === now && h.pin);
   return `<label class="bxf-wt__any"><input type="color" data-wt-own value="${/^#[0-9a-f]{6}$/.test(now ?? "") ? now : "#e05a5a"}"><span>${esc(L("AnyColor", "Any colour…"))}</span></label>
     <span class="bxf-wt__cap">${esc(L("Rarities", "Rarities"))}</span>
-    <span class="bxf-wt__recent is-rar">${RARITIES.map((id) => swatch(`r:${id}`, now, false, rarityName(id))).join("")}</span>
+    <span class="bxf-wt__recent is-rar">${RARITIES.map((id) => rarityPick(id, now)).join("")}</span>
+    <details class="bxf-wt__anim"${isAnimated(now?.slice(2)) ? " open" : ""}><summary>${esc(L("Animated", "Animated"))}</summary><span class="bxf-wt__recent is-rar">${ANIMATED_RARITIES.map((id) => rarityPick(id, now)).join("")}</span></details>
     <span class="bxf-wt__cap">${esc(L("Recent", "Recent"))}</span>
     <span class="bxf-wt__recent">${list.length ? list.map((h) => swatch(h.c, now, h.pin)).join("") : `<em>${esc(L("NoRecent", "Colours you use show here."))}</em>`}</span>
     ${used.length ? `<span class="bxf-wt__cap">${esc(L("Used", "Used here"))}</span><span class="bxf-wt__recent is-used">${used.map((c) => swatch(c, now)).join("")}</span>` : ""}

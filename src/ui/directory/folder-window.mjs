@@ -1,10 +1,9 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { createFolderViewClass } from "./folder-view.mjs";
 import { notices } from "../base/notices.mjs";
+import { RARITIES } from "../../core/rarity.mjs";
 import { indexFolders, folderChoices, descendants, roleOf, canMoveFolder } from "../../core/directory/model.mjs";
 import { readFolderKind, folderKindFlag, RARITY_TYPES } from "../../core/directory/folder-kind.mjs";
-
-/** Quick colours for a folder (the rarity colours, read from the theme when the window draws). */
-const SWATCHES = ["common", "uncommon", "rare", "epic", "legendary", "mythical", "relic", "divine"];
 
 /**
  * Buxa's folder window (owner 2026-12-12): replaces Foundry's Create / Edit Folder. Name, colour, kind (plain or
@@ -57,7 +56,8 @@ export function createFolderWindowClass({ api }, BuxaAppMixin, { env, gateway })
       const rarityOk = RARITY_TYPES.includes(d.type);
       return { w: {
         name: d.name, placeholder: L("BUXA.Fw.NamePlaceholder"), color: d.color || "#000000", hasColor: Boolean(d.color),
-        swatches: SWATCHES.map((r) => ({ value: swatch(r), label: L(`BUXA.Rarity.${r}`) })).filter((s) => s.value).map((s) => ({ ...s, on: s.value === d.color })),
+        // Quick colours: the rarity colours, read from the theme when the window draws.
+        swatches: RARITIES.map((r) => ({ value: swatch(r === "secret" ? "secret-edge" : r), label: L(`BUXA.Rarity.${r}`) })).filter((s) => s.value).map((s) => ({ ...s, on: s.value === d.color })),
         kinds: rarityOk ? ["plain", "rarity"].map((id) => ({ id, label: L(`BUXA.Fw.Kind.${id}`), on: d.kind === id })) : null,
         kindSay: rarityOk ? L(`BUXA.Fw.KindSay.${d.kind}.${d.type}`) : "",
         rarity: rarityOk && d.kind === "rarity" ? {
@@ -125,5 +125,7 @@ export function createFolderWindowClass({ api }, BuxaAppMixin, { env, gateway })
 
     static open(o = {}) { return new FolderWindow(o).render({ force: true }); }
   }
+  // The same folders as movable windows (owner 2026-12-26).
+  FolderWindow.View = createFolderViewClass({ api }, BuxaAppMixin, { env });
   return FolderWindow;
 }

@@ -15,6 +15,8 @@
   .bxf .bxf-new__lbl { display: block; margin-bottom: 6px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
   .bxf .bxf-new__fields .bxf-new__lbl { margin: 4px 0 0; }
   .bxf .window-content input.bxf-new__name { width: 100%; height: 38px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--bxf-accent); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); color: var(--n); font: 700 18px var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf .bxf-new__rarhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bxf .bxf-new__rar.is-animated { grid-template-columns: repeat(11, minmax(0, 1fr)); }
   .bxf .bxf-new__rar { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
   .bxf .window-content button.bxf-new__sw { position: relative; height: 26px; min-height: 0; margin: 0; padding: 0; border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 0; background: var(--s); box-shadow: none; transition: none; cursor: pointer; }
   .bxf .window-content button.bxf-new__sw.is-on, .bxf .window-content button.bxf-new__sw:focus-visible { outline: 2px solid var(--bxf-text-strong); outline-offset: 1px; }
@@ -25,7 +27,8 @@
   }
   .bxf .window-content button.bxf-new__chip i { color: var(--bxf-ink-muted); }
   .bxf .window-content button.bxf-new__chip em { color: var(--bxf-ink-muted); font-style: normal; font-weight: 500; }
-  .bxf .window-content button.bxf-new__chip.is-on { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 12%, var(--bxf-surface-1)); color: var(--bxf-text-strong); }
+  .bxf .window-content button.bxf-new__chip.is-on { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf .window-content button.bxf-new__chip.is-on :is(i, em) { color: inherit; }
   .bxf .bxf-new__say { margin: 0; padding: 10px 12px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-text-body); font: 400 13px/1.45 var(--bxf-font-sans); }
   .bxf .bxf-new__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .bxf .window-content button.bxf-new__tile {

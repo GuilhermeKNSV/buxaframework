@@ -1,5 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
-import { formulaProblem, usesItself, parseFormula, describe, refKey } from "../formula/formula.mjs";
+import { formulaProblem, usesItself, parseFormula, refKey } from "../formula/formula.mjs";
 
 /**
  * Calculated values (ADR 0018, board 89): named formulas ("Ki Efetivo", "Movimentação") the sheet can show and other
@@ -32,12 +32,6 @@ export function formulaNames(cfg, { exclude = null } = {}) {
 export function namesFor(cfg) {
   const map = new Map(formulaNames(cfg).map((n) => [n.ref, n]));
   return { known: (r) => map.has(refKey(r)), nameOf: (r) => map.get(refKey(r))?.label ?? "?" };
-}
-
-/** A formula written for people ("FOR + Ki Efetivo ÷ 2"); empty when broken. */
-export function formulaLabel(cfg, text) {
-  const p = parseFormula(text);
-  return p.ok && p.ast ? describe(p.ast, namesFor(cfg).nameOf) : "";
 }
 
 /** Checks the calculated list. err(path, message). */

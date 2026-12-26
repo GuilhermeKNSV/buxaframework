@@ -3,6 +3,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { notices } from "../base/notices.mjs";
 import { ORIGINAL_LOOK } from "../../core/looks/looks.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The token card's options (board 72 A): chips under the bars, each opening a small panel beside the card.
@@ -15,7 +16,6 @@ export function createTokenPanels({ companions = null, env, moduleId, effectRunt
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const isGM = () => env.game.user?.isGM === true;
-  const esc = (s) => env.foundry.utils.escapeHTML(String(s ?? ""));
   const effectsOf = (actor) => (actor ? effectRuntime.list(actor) : []);
   const pinsOf = (actor) => (actor ? gms.pinsOf(actor).map((id) => actor.items.get(id)).filter(Boolean) : []);
 
@@ -41,6 +41,9 @@ export function createTokenPanels({ companions = null, env, moduleId, effectRunt
     // Owner 2026-12-13: a bound summon's owner sends it back to the inventory from its token card.
     const one = tokens.length === 1 ? tokens[0].actor : null;
     const home = one && companions?.isCompanion(one) && one.isOwner ? [{ id: "cmphome", icon: "arrow-rotate-left", label: L("BUXA.Cmp.Home") }] : [];
+    // Owner 2026-12-23: a called summon is sent away from its card (before, a button that followed the mouse).
+    const called = tokens.length === 1 && !home.length ? tokens[0].document : null;
+    if (called && companions?.summons?.mayDismiss(called)) home.push({ id: "sumdismiss", icon: "arrow-rotate-left", label: L("BUXA.Summon.Dismiss") });
     if (!isGM() || !tokens.length) return home;
     const inCombat = tokens.every((t) => t.document?.inCombat);
     // Owner 2026-12-14: Roll initiative and Open sheet moved into the GM panel.
@@ -166,6 +169,7 @@ export function createTokenPanels({ companions = null, env, moduleId, effectRunt
     const controlled = () => { const c = (env.canvas?.tokens?.controlled ?? []).map((t) => t.document); return c.includes(doc) ? c : [...c, doc]; };
     try {
       switch (b.dataset.tmp) {
+        case "sumdismiss": if (tokens[0]) await companions.summons.askDismiss(tokens[0].document); return true;
         case "cmphome": if (actor && companions) await companions.home(actor); return false;
         case "off": { const r = await effectRuntime.remove(actor, b.dataset.fx, { reason: "removed" }); if (r?.ok === false) notices.warn(L(`BUXA.FxChip.Why.${r.reason}`)); return true; }
         case "less": await effectRuntime.takeStacks(actor, b.dataset.fx, 1, { force: true, reason: "removed" }); return true;

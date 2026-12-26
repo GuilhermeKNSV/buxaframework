@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { createParty } from "../../services/party.mjs";
 import { createPartySheetClass } from "./party-sheet.mjs";
 import { installMyButton } from "../hud/my-button.mjs";
+import { installPlayerStrip } from "../hud/player-strip.mjs";
 import { notices } from "../base/notices.mjs";
 import { createPartyPeople } from "./party-people.mjs";
 import { createPartyTrees } from "./party-trees.mjs";
@@ -11,9 +12,9 @@ import { setupPartyClaims } from "./party-claims.mjs";
  * The shared Party Sheet (board 64): the party service, the party storage's own size, "Pick up" in the party storage's
  * item menu, the Party button above My settings, and the sheet's tabs.
  * deps: { env, gateway, authority, BuxaAppMixin, registry, inventory, sheets ({ invTab, floating }), transfers,
- *         askQuantity(item), trees (services/trees, optional), treeSheet (ui/trees/sheet-trees, optional), itemUse (optional) }
+ *         askQuantity(item), progression (optional: the player strip over the Party button), trees (services/trees, optional), treeSheet (ui/trees/sheet-trees, optional), itemUse (optional) }
  */
-export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, treeSheet = null, itemUse = null }) {
+export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, treeSheet = null, itemUse = null, progression = null, events = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const party = createParty({
@@ -60,6 +61,11 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
     // Only the active GM makes the party actor: two GMs logged in at once must not make two.
     if (env.game.user?.isActiveGM === true) await party.ensure();
     installMyButton({ env, open, label: L("BUXA.Party.Button"), icon: "fa-flag", above: 1, cls: "bxf-party-btn" });
+    // Owner 2026-12-24: the players' characters over it, to follow them.
+    if (progression) {
+      const strip = installPlayerStrip({ env, registry, progression, above: 2 });
+      events?.on("setting.changed", (p) => { if (["playerStrip", "progression"].includes(p?.key)) strip.draw(); });
+    }
   });
   return { party, open, PartySheet };
 }

@@ -4,7 +4,7 @@
  * An override that is missing means "use the level above". Weight unit is world-only; GM tags are a client choice.
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { baseRarity, isRarity } from "../rarity.mjs";
 import { DAMAGE_COLORS } from "./damage-types.mjs";
 import { POWER_FORMS, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "./writing.mjs";
 
@@ -79,7 +79,7 @@ export function normalizeItemDisplay(stored) {
   }
   if (typeof v.line.placeholder !== "string" || v.line.placeholder.length > 80) errors.push("line.placeholder: text up to 80 characters");
   if (typeof v.line.condition !== "string" || v.line.condition.length > 120) errors.push("line.condition: auto, hide or a text up to 120 characters");
-  if (!RARITIES.includes(v.newItem.rarity)) errors.push("newItem.rarity: a rarity");
+  if (!isRarity(v.newItem.rarity)) errors.push("newItem.rarity: a rarity");
   if (!DESCRIPTION_MODES.includes(v.newItem.descriptionMode)) errors.push("newItem.descriptionMode: off, standard or modular");
   if (!(Number.isInteger(v.newItem.stackSize) && v.newItem.stackSize >= 1 && v.newItem.stackSize <= 999999)) errors.push("newItem.stackSize: 1 to 999999");
   if (!WEIGHT_UNITS.includes(v.weightUnit)) errors.push("weightUnit: lb or kg");
@@ -100,7 +100,7 @@ export function normalizeItemDisplay(stored) {
     else if (!(typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c))) errors.push(`look.damageColors.${k}: a colour`);
   }
   for (const [k, n] of Object.entries(v.look.beamOpacity)) {
-    if (!RARITIES.includes(k)) errors.push(`look.beamOpacity.${k}: unknown rarity`);
+    if (!isRarity(k)) errors.push(`look.beamOpacity.${k}: unknown rarity`);
     else if (!(Number.isInteger(n) && n >= 0 && n <= 100)) errors.push(`look.beamOpacity.${k}: 0 to 100 %`);
   }
   return { value: v, errors };
@@ -164,4 +164,4 @@ export function lookStyle(look = BUILTIN_LOOK) {
 }
 
 /** Beam strength for one rarity, 0-1 (world setting; 100% when not set). */
-export const beamOpacityOf = (look, rarity) => ((look?.beamOpacity?.[rarity] ?? 100) / 100);
+export const beamOpacityOf = (look, rarity) => ((look?.beamOpacity?.[baseRarity(rarity)] ?? 100) / 100);

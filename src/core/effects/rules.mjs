@@ -35,6 +35,12 @@ export function newAction(kind, resource = "hp") {
   return { kind: "burst" };
 }
 
+/** A ready-made rule: at the max, deal the stacks as damage and use them all up (Bleed → burst). */
+export const detonateRule = (id, resource = "hp") => ({
+  id, when: { kind: "atMax" },
+  do: [{ kind: "resource", op: "drain", resource, amount: { mode: "dice", value: "1d6" }, scale: "times" }, { kind: "take", n: 0 }, { kind: "burst" }]
+});
+
 /** Problems through err (the effect validator). Missing list = no rules. */
 export function validateRules(rules, err, f) {
   if (rules === undefined) return;

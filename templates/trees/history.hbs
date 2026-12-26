@@ -1,0 +1,6 @@
+{{!-- What happened in the tree, by day (board 134). Context: ui/trees/editor-people `historyView`. --}}
+<div class="bxf-to">
+  <div class="bxf-to__acts">{{#if canTable}}<button type="button" class="bxf-ti__chip" data-tp="chat">{{localize "BUXA.Tree.Menu.GiveTable"}}</button>{{/if}}<button type="button" class="bxf-ti__chip" data-tp="reset">{{localize "BUXA.TreeEd.Who.resetAll"}}</button></div>
+  {{#each days}}<h4>{{day}}</h4><ol class="bxf-to__log">{{#each lines}}<li class="is-{{kind}}"><time>{{time}}</time><span>{{text}}</span></li>{{/each}}</ol>
+  {{else}}<p class="bxf-to__empty">{{localize "BUXA.TreeOverview.NoHistory"}}</p>{{/each}}
+</div>

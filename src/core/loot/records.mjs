@@ -5,7 +5,7 @@
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { readVersioned } from "../versioned.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity, cleanRarity } from "../rarity.mjs";
 import { notWorn } from "../equipment/equip-mark.mjs";
 import { normalizeShape, validateShape } from "../inventory/geometry.mjs";
 import { sceneLookOf, stackArtFor } from "../items/looks.mjs";
@@ -23,8 +23,7 @@ export const defaultLootRules = () => ({
   look: "pillar",
   beamFrom: "none",
   beamHeight: 6,
-  names: "held",
-  gmSeesAll: true
+  names: "held"
 });
 
 export const BEAM_LOOKS = Object.freeze(["pillar", "off"]);
@@ -41,7 +40,7 @@ export function normalizeLootRules(stored) {
   if (v.look === "beam") v.look = "pillar";
   if (v.look === "shadow") v.look = "off";
   if (!BEAM_LOOKS.includes(v.look)) errors.push("look: pillar or off");
-  if (v.beamFrom !== "none" && !RARITIES.includes(v.beamFrom)) errors.push("beamFrom: none or a rarity");
+  if (v.beamFrom !== "none" && !isRarity(v.beamFrom)) errors.push("beamFrom: none or a rarity");
   if (!(Number.isFinite(v.beamHeight) && v.beamHeight >= 1 && v.beamHeight <= 30)) errors.push("beamHeight: 1 to 30 squares");
   if (!NAME_MODES.includes(v.names)) errors.push("names: held, hover or always");
   v.schemaVersion = LOOT_RULES_VERSION;
@@ -67,7 +66,7 @@ export function readLoot(stored) {
 /** A record for an item put on the ground. `point` is where the artwork's centre goes (R12). */
 export function makeRecord({ id, data, quantity, point, size, origin, at }) {
   const rules = data?.flags?.buxaframework?.item;
-  const rarity = RARITIES.includes(rules?.rarity) ? rules.rarity : "common";
+  const rarity = cleanRarity(rules?.rarity, "common");
   const snapshot = notWorn(deepClone(data), { quantity });
   delete snapshot._id;
   return {

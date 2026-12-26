@@ -10,28 +10,38 @@ import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
 import { installTokenHud } from "./token-hud.mjs";
 import { installLookAnim } from "./look-anim.mjs";
+import { createTokenStampOf, installTokenRings } from "./token-rings.mjs";
 import { createLooks } from "../services/looks.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readNpc } from "../core/npc/npc.mjs";
+import { installCombatDead } from "./combat-dead.mjs";
 import { installDeadUnder } from "./dead-under.mjs";
+import { createEffectCue } from "./effect-cue.mjs";
+import { createTurnCamera } from "./turn-camera.mjs";
+import { installTokenEffects } from "./token-effects.mjs";
+import { PAN_MS, READ_MS } from "../core/effects/turn-cue.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
  * Builds the kill service on Foundry's documents (M10-2) and the optional auto-kill (combat-death R15, I6):
  * only when the world setting is on, by the active GM, for NPCs the combat stream just marked defeated.
  * M10-4: the encounter service (native Combat documents) and the NPC placement ghost for the combat pane.
- * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn } }
+ * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn },
+ *   rarityRing: { make, moves } (ui/tokens/rarity-ring) }
  * Board 52 B: encounter plans (fights made ahead) and the group placement that drops a plan's formation.
  * → { kill, encounter, placement, formation, plans, turns, looks }
  */
-export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
+export function setupCombat({ env, runtime, inventory, loot, effects, notify, rarityRing = null }) {
   const { game, foundry, CONFIG } = env;
   // Board 42: Buxa's movement ruler and turn marker (settings movementRuler / turnMarker; off gives Foundry's).
   installMovementRuler({ env, enabled: () => runtime.registry.get("movementRuler") !== false, template: `modules/${MODULE_ID}/templates/canvas/waypoint-label.hbs` });
   // Owner 2026-11-13: a leaner token right-click menu (setting tokenHudLean).
   // Board 43: looks (cards of token + full-body picture), switched from the token's right-click with an animation.
   const looks = createLooks({ gateway: runtime.gateway, scene: () => env.canvas?.scene ?? null });
-  installLookAnim({ env });
+  const tokenArt = createTokenStampOf({ groups: () => runtime.registry.get("tokenGroups") });
+  installLookAnim({ env, colorOf: tokenArt.colorOf });
+  // Owner 2026-12-23: a token's ring can wear a rarity, alive on the map.
+  if (rarityRing) installTokenRings({ env, stampOf: tokenArt.stampOf, makeRing: rarityRing.make, moves: rarityRing.moves });
   installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false, looks });
   // Board 49 A: a Boss's turn marker is red and thicker (setting bossLook).
   const isBoss = (actor) => actor?.type === "npc" && readNpc(actor._source?.flags?.[MODULE_ID]?.npc).kind === "boss";
@@ -39,11 +49,22 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
     boss: (token) => runtime.registry.get("bossLook") !== false && isBoss(token.actor) });
   runtime.events.on("setting.changed", (p) => { if (["turnMarker", "turnMarkerStyle", "bossLook"].includes(p?.key)) marker?.refreshAll(); });
   // Board 53 A: Buxa chips for HP changes and effects over tokens (switch tokenNumbers).
-  installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false, enemyNumbers: () => runtime.registry.get("tokenNumbersEnemies") === true });
+  const numbers = installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false, enemyNumbers: () => runtime.registry.get("tokenNumbersEnemies") === true });
   const marksWanted = () => runtime.registry.get("deathMarks") === true;
   const marks = installDeathMarks({ env, enabled: marksWanted });
   installDeadUnder({ env });
-  const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted });
+  installCombatDead({ env, logger: runtime.logger });
+  // Owner 2026-12-24: a unit's running effects over its token; a turn's hits strike it first; the camera can follow the turn.
+  const flash = createEffectCue({ env, tokens: installTokenEffects({ env, logger: runtime.logger }), hush: numbers.hush, enemyNumbers: () => runtime.registry.get("tokenNumbersEnemies") === true });
+  const camera = createTurnCamera({ env, logger: runtime.logger, due: effects.due, flashUntil: flash.until, modes: () => ({ gm: runtime.registry.get("turnCameraGm"), players: runtime.registry.get("turnCameraPlayers") }) });
+  let shownAt = 0;
+  const cue = async (list, phase) => {
+    // The cameras are on their way to this unit: flash once they are there.
+    if (phase === "start" && camera.on()) await new Promise((done) => env.setTimeout(done, PAN_MS + Math.max(0, READ_MS - (Date.now() - shownAt))));
+    await flash.play(list);
+    shownAt = Date.now();
+  };
+  const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted, cue });
   turns.start();
   const kill = createKill({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),

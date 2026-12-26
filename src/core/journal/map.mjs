@@ -55,6 +55,14 @@ export function fogPaint(fog, x, y, r, open) {
   return { ...fog, open: cells.join("") };
 }
 
+/** One stroke: a fast drag only reports a few points, so the line between two of them is painted too. */
+export function fogStroke(fog, from, to, r, open) {
+  const n = Math.max(1, Math.ceil(Math.hypot((to.x - from.x) * fog.cols, (to.y - from.y) * fog.rows) / Math.max(0.5, r / 2)));
+  let next = fog;
+  for (let i = 1; i <= n; i++) next = fogPaint(next, from.x + ((to.x - from.x) * i) / n, from.y + ((to.y - from.y) * i) / n, r, open);
+  return next;
+}
+
 /** Whether a point (0..1) is under hidden fog. */
 export function fogged(fog, x, y) {
   if (!fog.on) return false;

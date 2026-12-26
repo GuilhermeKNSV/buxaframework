@@ -1,0 +1,148 @@
+/* The 22 rarities as materials (board 129, owner 2026-12-23). What moves is painted by <bxf-material> (src/ui/rarity);
+   here is what sits on it: names, divider marks, frames of pictures, and text written in a rarity.
+   Everything keeps a plain look underneath for a client without WebGL2. */
+@layer bxf.features {
+  .bxf bxf-material { position: absolute; inset: 0; z-index: 0; display: block; overflow: hidden; pointer-events: none; contain: strict; }
+  .bxf bxf-material.is-solid { display: none; }
+  .bxf bxf-material > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; border: none; }
+
+  .bxf .bxf-matframe { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; border: none; pointer-events: none; }
+
+  /* ---- the item sheet ---- */
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) { border: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, var(--bxf-line-strong)); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__body { padding: 20px 20px 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 8px rgba(5, 7, 12, 0.55); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__name { padding-right: 4px; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9), 0 0 12px rgba(4, 6, 11, 0.95), 0 0 4px rgba(4, 6, 11, 0.8); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__kind { color: color-mix(in srgb, var(--n) 78%, white); text-shadow: 0 1px 2px black, 0 0 8px rgba(5, 7, 12, 0.9); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__facts { color: color-mix(in srgb, var(--bxf-ink-muted) 60%, var(--bxf-text-strong)); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__art { right: 0; top: 0; width: 88px; height: 88px; outline: 1px solid var(--c); outline-offset: 0; box-shadow: 0 0 0 3px rgba(5, 7, 12, 0.62), 0 6px 18px rgba(0, 0, 0, 0.65); }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__art:not(.is-framed) img { inset: 0; width: 88px; height: 88px; object-fit: cover; filter: none; }
+  /* Each rarity has its own mark on the dividers. */
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-rule { --l: color-mix(in srgb, var(--c) 62%, transparent); background: linear-gradient(90deg, transparent, var(--l) 16%, var(--l) calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), var(--l) calc(50% + 16px), var(--l) 84%, transparent); }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-rule::after { left: 50%; top: -6px; width: 20px; height: 12px; margin-left: -10px; transform: none; border: none; background: var(--c); -webkit-mask: var(--mk) center / contain no-repeat; mask: var(--mk) center / contain no-repeat; }
+  .bxf .bxf-card--rusted { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6h5M13 6h5M9 4l2 4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--polished { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M8 6h4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--verdant { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 11C5 8 6 3 10 1c4 2 5 7 0 10zM10 11V4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--superior { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6c2-5 5-5 7 0s5 5 7 0' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--crystalline { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M5 6l5-5 5 5-5 5zM5 6h10' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--arcane { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 6l3-3 3 3-3 3zM10 6l3-3 3 3-3 3z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--exotic { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6c2-4 4-4 5 0s3 4 5 0 3-4 5-1M17 5l2-1M17 5l1 2' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--gilded { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 0l2 4 6 2-6 2-2 4-2-4-6-2 6-2z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--royal { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 10h12M4 10L3 3l4 4 3-6 3 6 4-4-1 7' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--ancient { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 10V2h10v6H7V5h3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--opaline { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 1c3 0 5 2 5 5s-2 5-5 5-5-2-5-5 2-5 5-5zM7 6c0-2 1-3 3-3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--hallowed { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 6c-3-1-3-5 0-5s3 4 0 5c1-3 5-3 5 0s-4 3-5 0c3 1 3 5 0 5s-3-4 0-5c-1 3-5 3-5 0s4-3 5 0' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--molten { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M6 2h8l-2 3v2l2 3H6l2-3V5z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--cursed { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6l4 1 2-5 2 8 2-5 4 1' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--spectral { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 11c-3 0-4-2-4-4 0-3 3-3 3-6 3 1 5 4 5 6s-1 4-4 4zM10 11c-1-1-1-3 0-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--veiled { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6c4-5 10-5 14 0-4 5-10 5-14 0zM10 4v4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--chaotic { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 4h6l-2 4h6M12 3h5M3 9h3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--void { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M1 8c4 1 14-1 18-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--astral { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 9l5-6 3 5 5-5M4 9h.1M9 3h.1M12 8h.1M17 3h.1' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--celestial { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 3v6M7 6h6M10 1a5 5 0 1 0 0 10a5 5 0 1 0 0-10' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--bloodbound { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6h4l2-5 3 10 2-5h5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+  .bxf .bxf-card--eternal { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M6 1h8L6 11h8z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+
+  /* From Legendary up the name is made of something too. */
+  .bxf .bxf-card:is(.bxf-card--gilded, .bxf-card--royal, .bxf-card--opaline, .bxf-card--spectral, .bxf-card--void, .bxf-card--astral, .bxf-card--celestial) .bxf-card__name { color: transparent; -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 7px rgba(4, 6, 11, 0.95)); }
+  .bxf .bxf-card--gilded .bxf-card__name { background-image: linear-gradient(180deg, color-mix(in srgb, var(--n) 35%, white) 8%, color-mix(in srgb, var(--c) 72%, var(--n)) 48%, color-mix(in srgb, var(--c) 78%, var(--bxf-rarity-molten)) 56%, var(--n) 96%); }
+  .bxf .bxf-card--royal .bxf-card__name { background-image: linear-gradient(180deg, color-mix(in srgb, var(--bxf-rarity-eternal-name) 60%, white) 10%, var(--bxf-rarity-eternal) 58%, color-mix(in srgb, var(--n) 70%, var(--bxf-rarity-eternal)) 100%); }
+  .bxf .bxf-card--opaline .bxf-card__name { background-image: linear-gradient(96deg, var(--bxf-rarity-chaotic-name), color-mix(in srgb, var(--bxf-rarity-eternal-name) 70%, white) 26%, var(--bxf-rarity-spectral-name) 48%, color-mix(in srgb, var(--bxf-rarity-crystalline-name) 60%, white) 70%, color-mix(in srgb, var(--bxf-rarity-arcane-name) 80%, white)); }
+  .bxf .bxf-card--spectral .bxf-card__name { background-image: linear-gradient(180deg, white 10%, var(--n) 45%, var(--c) 78%, color-mix(in srgb, var(--c) 62%, transparent) 112%); }
+  .bxf .bxf-card--void .bxf-card__name { background-image: linear-gradient(100deg, white 20%, color-mix(in srgb, var(--bxf-rarity-molten-name) 55%, white) 62%, color-mix(in srgb, var(--bxf-rarity-arcane-name) 70%, white)); }
+  .bxf .bxf-card--astral .bxf-card__name { background-image: linear-gradient(100deg, white, var(--n) 45%, var(--bxf-rarity-hallowed-name)); }
+  .bxf .bxf-card--celestial .bxf-card__name { background-image: linear-gradient(180deg, white 20%, var(--bxf-rarity-eternal-name) 60%, color-mix(in srgb, var(--c) 80%, white) 98%); }
+  .bxf .bxf-card--chaotic .bxf-card__name { color: white; text-shadow: -1.6px 0 var(--c), 1.6px 0 color-mix(in srgb, var(--bxf-rarity-superior) 40%, cyan), 0 0 9px rgba(5, 7, 12, 0.95); }
+  .bxf .bxf-card--ancient .bxf-card__name { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 color-mix(in srgb, var(--n) 30%, transparent), 0 0 10px black; }
+  .bxf .bxf-card--bloodbound .bxf-card__name { text-shadow: 0 0 12px color-mix(in srgb, var(--c) 75%, transparent), 0 1px 2px black; }
+  .bxf .bxf-card--cursed .bxf-card__name { text-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent), 0 1px 2px black, 0 0 6px black; }
+  .bxf .bxf-card--ancient .bxf-card__body { padding: 24px 26px; }
+  .bxf .bxf-card--rusted .bxf-card__art img { filter: saturate(0.45) brightness(0.85); }
+  /* Eternal: ink on ivory. Only while the plate is really there, so the name is never dark on dark. */
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__name { color: color-mix(in srgb, var(--c) 22%, black); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) :is(.bxf-card__kind, .bxf-card__facts, .bxf-card__granted) { color: color-mix(in srgb, var(--c) 42%, black); text-shadow: none; font-weight: 600; }
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__tags > span { color: color-mix(in srgb, var(--t) 45%, black); background: color-mix(in srgb, var(--t) 26%, white); text-shadow: none; }
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__badge, .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__field { color: color-mix(in srgb, var(--c) 35%, black); border-color: color-mix(in srgb, var(--c) 55%, black); }
+  .bxf .bxf-card--eternal .bxf-card__head + .bxf-rule { visibility: hidden; }
+  /* Out of charges: the name goes cold with the material. */
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))[charges="0"]):not(.bxf-card--eternal) .bxf-card__name { color: var(--bxf-ink); background-image: none; filter: none; text-shadow: 0 1px 2px black; }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))[charges="0"]) :is(.bxf-rule, .bxf-card__art) { --c: var(--bxf-ink-faint); }
+  .bxf-look-plainname .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__name { color: var(--bxf-text-strong); background-image: none; filter: none; }
+
+  /* ---- choosing one: each button is made of what it gives ---- */
+  .bxf .bxf-config__rarity:has(> bxf-material:where(:not(.is-solid))) { position: relative; overflow: hidden; }
+  .bxf .bxf-config__rarity:has(> bxf-material:where(:not(.is-solid))) > span { position: relative; z-index: 1; color: color-mix(in srgb, var(--r) 35%, white); text-shadow: 0 1px 2px black, 0 0 5px rgba(4, 6, 11, 0.95), 0 0 10px rgba(4, 6, 11, 0.9); }
+  .bxf .bxf-config__rarity.is-selected:has(> bxf-material:where(:not(.is-solid))) { outline: 2px solid var(--bxf-text-strong); outline-offset: 1px; }
+  .bxf .bxf-wt__recent.is-rar { grid-template-columns: repeat(3, max-content); gap: 1px 2px; margin-inline: -8px; }
+  .bxf .window-content button.bxf-wt__rar, .bxf button.bxf-wt__rar { display: block; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 7px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; font: 600 13.5px/22px var(--bxf-font-sans); text-align: left; cursor: pointer; }
+  .bxf button.bxf-wt__rar:is(:hover, :focus-visible) { background: var(--bxf-surface-2); }
+  .bxf .bxf-wt__anim summary { padding: 3px 0; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); cursor: pointer; }
+  .bxf .bxf-wt__anim summary:hover { color: var(--bxf-text-strong); }
+  .bxf button.bxf-wt__rar.is-on { border-color: var(--bxf-accent); }
+
+  /* ---- the small card on hover ---- */
+  .bxf.bxf-itip:has(> .bxf-itip__body > bxf-material:where(:not(.is-solid))) { border-color: transparent; padding: 14px 16px; }
+  .bxf .bxf-itip__body > bxf-material { inset: 0; }
+  .bxf .bxf-itip__body > :not(bxf-material) { position: relative; z-index: 1; }
+  .bxf .bxf-itip__body:has(> bxf-material:where(:not(.is-solid))) { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+  .bxf-shop .bxf-itip__body > bxf-material { display: none; }
+
+  /* ---- inventory, bags, equipment, hotbar: the item's own outline is the frame ---- */
+  .bxf .bxf-inv__item:not(.is-shaped):has(bxf-material:where(:not(.is-solid))) { border: none; box-shadow: inset 0 0 0 1px var(--c); }
+  .bxf .bxf-inv__item:not(.is-shaped):has(bxf-material:where(:not(.is-solid))):hover { box-shadow: inset 0 0 0 1px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+  .bxf .bxf-inv__item.is-shaped:hover { filter: brightness(1.12) drop-shadow(0 0 6px color-mix(in srgb, var(--c) 45%, transparent)); }
+  .bxf.bxf-inv-ghost:has(bxf-material:where(:not(.is-solid))) { border: none; }
+  .bxf .bxf-inv__item > :is(img, .bxf-inv__qty, .bxf-eq__qty), .bxf .bxf-inv__clip > :is(img, .bxf-inv__pile) { z-index: 1; }
+  .bxf .bxf-eq__slot.has-item:has(bxf-material:where(:not(.is-solid))) { border-color: transparent; }
+  .bxf .bxf-npcq__wi { position: relative; }
+  .bxf :is(.bxf-drops__art, .bxf-dir__art, .bxf-shop__pic):has(> bxf-material:where(:not(.is-solid))) { position: relative; overflow: hidden; }
+  .bxf .bxf-dir__art:has(> bxf-material.is-painted) { border-color: transparent; }
+  .bxf .bxf-dir__art > bxf-material { inset: -1px; }
+  .bxf :is(.bxf-corpse__item, .bxf-drops__art, .bxf-dir__art, .bxf-shop__pic, .bxf-sk__slot):has(> bxf-material:where(:not(.is-solid))) > img { position: relative; z-index: 1; }
+  .bxf .bxf-corpse__item > i { z-index: 2; }
+  .bxf .bxf-npcq__wi > img { position: relative; z-index: 1; }
+  .bxf .bxf-hb__slot > bxf-material { inset: -1px; }
+  .bxf .bxf-hb__slot:is(.is-wait, .is-empty, .is-off) > bxf-material { filter: grayscale(0.9) brightness(0.55); }
+  .bxf .bxf-hb__slot.is-cost > bxf-material { filter: saturate(0.5) brightness(0.65); }
+}
+
+/* ---- Text written in a rarity (the item writing tools, journals, quests): the letters are cut out of the material. ---- */
+@layer bxf.features {
+  .bxf .bxf-rich__r:where(:not(.is-junk, .is-common, .is-uncommon, .is-rare, .is-epic, .is-legendary, .is-mythical, .is-relic, .is-masterwork, .is-secret, .is-divine, .is-special)) { --r: currentColor; --none: linear-gradient(currentColor, currentColor); font-weight: 700; text-shadow: none; /* it would be painted over the fill */ -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background: var(--ink, var(--none)) 0 50% / 720px 46px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9)); }
+  .bxf .bxf-rich__r.is-rusted { --r: var(--bxf-rarity-rusted); --ink: var(--bxf-ink-rusted, var(--none)); }
+  .bxf .bxf-rich__r.is-polished { --r: var(--bxf-rarity-polished); --ink: var(--bxf-ink-polished, var(--none)); }
+  .bxf .bxf-rich__r.is-verdant { --r: var(--bxf-rarity-verdant); --ink: var(--bxf-ink-verdant, var(--none)); }
+  .bxf .bxf-rich__r.is-superior { --r: var(--bxf-rarity-superior); --ink: var(--bxf-ink-superior, var(--none)); }
+  .bxf .bxf-rich__r.is-crystalline { --r: var(--bxf-rarity-crystalline); --ink: var(--bxf-ink-crystalline, var(--none)); }
+  .bxf .bxf-rich__r.is-arcane { --r: var(--bxf-rarity-arcane); --ink: var(--bxf-ink-arcane, var(--none)); }
+  .bxf .bxf-rich__r.is-exotic { --r: var(--bxf-rarity-exotic); --ink: var(--bxf-ink-exotic, var(--none)); }
+  .bxf .bxf-rich__r.is-gilded { --r: var(--bxf-rarity-gilded); --ink: var(--bxf-ink-gilded, var(--none)); }
+  .bxf .bxf-rich__r.is-royal { --r: var(--bxf-rarity-royal); --ink: var(--bxf-ink-royal, var(--none)); }
+  .bxf .bxf-rich__r.is-ancient { --r: var(--bxf-rarity-ancient); --ink: var(--bxf-ink-ancient, var(--none)); }
+  .bxf .bxf-rich__r.is-opaline { --r: var(--bxf-rarity-opaline); --ink: var(--bxf-ink-opaline, var(--none)); }
+  .bxf .bxf-rich__r.is-hallowed { --r: var(--bxf-rarity-hallowed); --ink: var(--bxf-ink-hallowed, var(--none)); }
+  .bxf .bxf-rich__r.is-molten { --r: var(--bxf-rarity-molten); --ink: var(--bxf-ink-molten, var(--none)); }
+  .bxf .bxf-rich__r.is-cursed { --r: var(--bxf-rarity-cursed); --ink: var(--bxf-ink-cursed, var(--none)); }
+  .bxf .bxf-rich__r.is-spectral { --r: var(--bxf-rarity-spectral); --ink: var(--bxf-ink-spectral, var(--none)); }
+  .bxf .bxf-rich__r.is-veiled { --r: var(--bxf-rarity-veiled-edge); --ink: var(--bxf-ink-veiled, var(--none)); }
+  .bxf .bxf-rich__r.is-chaotic { --r: var(--bxf-rarity-chaotic); --ink: var(--bxf-ink-chaotic, var(--none)); }
+  .bxf .bxf-rich__r.is-void { --r: var(--bxf-rarity-void); --ink: var(--bxf-ink-void, var(--none)); }
+  .bxf .bxf-rich__r.is-astral { --r: var(--bxf-rarity-astral); --ink: var(--bxf-ink-astral, var(--none)); }
+  .bxf .bxf-rich__r.is-celestial { --r: var(--bxf-rarity-celestial); --ink: var(--bxf-ink-celestial, var(--none)); }
+  .bxf .bxf-rich__r.is-bloodbound { --r: var(--bxf-rarity-bloodbound); --ink: var(--bxf-ink-bloodbound, var(--none)); }
+  .bxf .bxf-rich__r.is-eternal { --r: var(--bxf-rarity-eternal); --ink: var(--bxf-ink-eternal, var(--none)); }
+  /* It moves from Epic up, in steps: a slide of letters needs no more than 24 pictures a second. */
+  .bxf .bxf-rich__r:is(.is-arcane, .is-exotic, .is-gilded, .is-royal, .is-opaline, .is-hallowed, .is-molten, .is-cursed, .is-spectral, .is-chaotic, .is-void, .is-astral, .is-celestial, .is-bloodbound, .is-eternal) { animation: bxf-ink 24s steps(576) infinite; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 4px color-mix(in srgb, var(--r) 48%, transparent)); }
+  .bxf .bxf-rich__r.is-chaotic { animation-duration: 9s; animation-timing-function: steps(60); filter: drop-shadow(-0.045em 0 var(--r)) drop-shadow(0.045em 0 color-mix(in srgb, var(--bxf-rarity-superior) 40%, cyan)); }
+  .bxf .bxf-rich__r.is-ancient { filter: drop-shadow(0 -1px 0 black) drop-shadow(0 1px 0 color-mix(in srgb, var(--r) 35%, transparent)); }
+  .bxf .bxf-rich__r.is-void { filter: drop-shadow(0 0 1px black) drop-shadow(0 0 6px color-mix(in srgb, var(--bxf-rarity-molten) 55%, transparent)); }
+  .bxf .bxf-rich__r.is-spectral { animation: bxf-ink 24s steps(576) infinite, bxf-ink-ghost 4.6s ease-in-out infinite; }
+  .bxf .bxf-rich__r.is-veiled { font-style: italic; animation: bxf-ink-secret 6s ease-in-out infinite; }
+  .bxf .bxf-rich__r.is-bloodbound { font-weight: 700; animation: bxf-ink 24s steps(576) infinite, bxf-ink-heart 1.55s ease-out infinite; }
+  .bxf-look-still .bxf .bxf-rich__r { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-rich__r { animation: none; } }
+}
+@keyframes bxf-ink { to { background-position: -720px 50%; } }
+@keyframes bxf-ink-ghost { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+@keyframes bxf-ink-secret { 0%, 60%, 100% { opacity: 0.5; } 25% { opacity: 1; } }
+@keyframes bxf-ink-heart { 0%, 34%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--r) 40%, transparent)); } 8%, 24% { filter: drop-shadow(0 0 9px var(--r)); } }

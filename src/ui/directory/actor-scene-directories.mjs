@@ -1,4 +1,5 @@
 import { createDirectoryClass } from "./directory-class.mjs";
+import { actorPresets } from "../../core/creation/new-document.mjs";
 import { battleEntries } from "./battle-menu.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
@@ -17,7 +18,8 @@ export function actorCard(a, o) {
   const lvl = a.npc ? "" : (a.level ? `Level ${a.level}` : "");
   return {
     img: a.img, round: true, color: o.ownerColor ?? "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)",
-    sub: [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp,
+    // "Player Character" and "Non-Player Character" said nothing the list did not already show (owner 2026-12-26).
+    sub: a.known ? lvl : [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp,
     kind: a.kind === "boss" || a.kind === "mob" ? { id: a.kind, text: o.kindLabel?.(a.kind) ?? a.kind } : null
   };
 }
@@ -34,7 +36,7 @@ export function sceneCard(s, o) {
 const ACTOR_RANK = { player: 5, boss: 4, npc: 3, summon: 2, mob: 1 };
 const ACTOR_COLOR = { player: "var(--bxf-accent)", boss: "var(--bxf-boss)", npc: "var(--bxf-line-strong)", summon: "var(--bxf-rarity-rare)", mob: "var(--bxf-rarity-common)" };
 
-export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null, health = null, folderWindow = null, portrait = null }) {
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null, health = null, level = () => null, folderWindow = null, portrait = null }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
@@ -47,6 +49,8 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
     // Owner 2026-12-02: one list for every kind (player, NPC, boss, mob, summon); a Characters / NPCs switch on top was
     // a pain for the GM. Folders and tabs organise them; each card already says its kind.
     segments: [{ id: "actors", test: () => true }],
+    // + picks the kind straight away, so the New actor form opens ready.
+    makes: () => (openNew ? actorPresets(["character", "npc"]).map((p) => p.id) : ["actor"]),
     sorts: ["manual", "name", "newest"],
     docOf: (actor, { L }) => {
       const npc = actor.type === "npc";
@@ -57,7 +61,8 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
       hpRaw ??= actor.system?.attributes?.hp;
       const a = {
         // Owner 2026-12-13: the same picture as the sheet's round portrait (the stamped face), not the full body.
-        img: (() => { try { return portrait?.(actor) || actor.img; } catch { return actor.img; } })(), npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
+        img: (() => { try { return portrait?.(actor) || actor.img; } catch { return actor.img; } })(), npc, level: (() => { try { return level(actor); } catch { return null; } })(), cr: actor.system?.details?.cr ?? null,
+        known: npc || actor.type === "character",
         kind: npc ? readNpc(actor._source.flags?.[MODULE_ID]?.npc).kind : null,
         hp: hpRaw && Number.isFinite(hpRaw.max) ? { value: hpRaw.value ?? 0, max: hpRaw.max } : null
       };
@@ -71,8 +76,8 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
       };
     },
     // Board 39 A (R21): the New actor form with presets; the GM picks the kind there.
-    create: (_segment, folderId, dir) => (openNew
-      ? openNew({ folder: folderId })
+    create: (preset, folderId, dir) => (openNew
+      ? openNew({ folder: folderId, ...(preset && preset !== "actors" ? { preset } : {}) })
       : dir.documentClass.createDialog({ folder: folderId }, {}, { position: { width: 320 } }))
   });
 }

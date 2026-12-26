@@ -50,7 +50,7 @@ export function createEqualizerClass({ api }, BuxaAppMixin, { env }) {
         input.addEventListener("input", (e) => {
           const c = SOUND_CHANNELS.find((x) => x.id === e.target.dataset.snd);
           const pct = Number(e.target.value);
-          e.target.closest(".bxf-eqc").querySelector("[data-snd-pct]").textContent = `${pct}%`;
+          e.target.closest(".bxf-eqz").querySelector("[data-snd-pct]").textContent = `${pct}%`;
           e.target.style.setProperty("--p", `${pct}%`);
           set(c, toGain(pct / 100));
           // The showcase test plays inside the music channel at the showcase share: follow it live.

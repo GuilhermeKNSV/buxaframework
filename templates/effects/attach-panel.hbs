@@ -1,68 +1,44 @@
-{{!-- Configure → Effects (M5-6; design m5/AttachEffects). Partial "bxf-attach-panel": context `att`. --}}
+{{!-- Configure → Effects (board 128, 2026-12-23): each effect once, every way the item gives it under it. Partial "bxf-attach-panel": context `att`. --}}
 <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="effects">
-  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Att.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Att.Desc"}}</p></div></header>
-  <div class="bxf-att">
-    <div class="bxf-card2 bxf-att__card">
-      <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Att.Attached"}}</div></div><span class="bxf-config__desc">{{att.countText}}</span></div>
-      <div class="bxf-att__rows" data-att-list-rows>
-        {{#each att.rows}}
-        {{#if missing}}
-        <div class="bxf-att__row is-missing" data-att-row="{{id}}">
-          <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
-          <span class="bxf-att__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM9 12h.01M15 12h.01M10 20v-2M14 20v-2"/></svg></span>
-          <span class="bxf-att__name"><b>{{localize "BUXA.Att.Missing"}}</b><span>{{localize "BUXA.Att.MissingHint"}}</span></span>
-          <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
-        </div>
-        {{else}}
-        {{!-- 2026-12-12: one effect, its settings as labelled lines (when · on whom · chance · only for). --}}
-        <div class="bxf-att__row" data-att-row="{{id}}" style="--c: {{color}}">
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Att.Group"}}</h2></div><button type="button" class="bxf-btn bxf-btn--quiet" data-att="open">{{localize "BUXA.Att.OpenList"}}</button></header>
+  <div class="bxf-att" data-att-drop>
+    <div class="bxf-att__cards" data-att-list-rows>
+      {{#each att.cards}}
+      {{#if missing}}
+      <article class="bxf-att__card is-missing" data-att-row="{{uuid}}">
+        <header><span class="bxf-att__name"><b>{{localize "BUXA.Att.Missing"}}</b></span>
+          <button type="button" class="bxf-att__x" data-att="remove" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></header>
+      </article>
+      {{else}}
+      <article class="bxf-att__card" data-att-row="{{uuid}}" style="--c: {{color}}">
+        <header>
           <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
           <span class="bxf-att__icon"><img src="{{img}}" alt=""></span>
-          <div class="bxf-att__body">
-            <span class="bxf-att__name"><button type="button" class="bxf-att__link" data-att="edit" data-uuid="{{uuid}}">{{name}}</button><span>{{line}}</span></span>
-            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.WhenLbl"}}</span>
-              <div class="bxf-seg bxf-seg--sm">{{#each when}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="when" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
-            {{#if hasTarget}}
-            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.OnLbl"}}</span>
-              <div class="bxf-seg bxf-seg--sm">{{#each target}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="target" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
-            {{/if}}
-            {{#if worn}}<p class="bxf-att__note">{{localize "BUXA.Att.Wearer"}}</p>{{/if}}
-            {{#if fromDice}}<p class="bxf-att__note">{{localize "BUXA.Att.FromDiceNote"}}</p>{{/if}}
-            {{#if shown}}<p class="bxf-att__note">{{localize "BUXA.Att.ShowNote"}}</p>{{/if}}
-            {{#if onUse}}
-            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.ChanceLbl"}}</span>
-              <input class="bxf-num" type="number" min="1" max="100" step="1" data-path="{{path}}.chance" data-type="int" value="{{chance}}" aria-label="{{localize "BUXA.Att.ChanceLbl"}}"><span class="bxf-att__dim">%</span>
-              {{#if canWin}}<label class="bxf-att__win"><input type="checkbox" data-path="{{path}}.win" {{#if win}}checked{{/if}}> {{localize "BUXA.Att.OnWinLong"}}</label>{{/if}}</div>
+          <span class="bxf-att__name"><b>{{name}}</b><span>{{line}}</span></span>
+          <button type="button" class="bxf-btn bxf-btn--quiet" data-att="edit">{{localize "BUXA.Att.Edit"}}</button>
+        </header>
+        {{#each ways}}
+        <div class="bxf-att__way" data-way="{{id}}">
+          <div class="bxf-att__lead">{{#if group}}<b>{{group}}</b>{{else}}<select data-att="on" aria-label="{{localize "BUXA.Att.WhenLbl"}}">{{#each when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
+          <div class="bxf-att__ctl">
+            {{#if on}}<select data-att="on" aria-label="{{localize "BUXA.Att.WhenLbl"}}">{{#each on}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+            {{#if from}}<span class="bxf-att__f"><input class="bxf-num{{#if from.err}} is-invalid{{/if}}" type="number" data-path="{{from.path}}" data-type="int" value="{{from.value}}" aria-label="{{localize "BUXA.Att.WhenLbl"}}">{{#if to}}<span>{{localize "BUXA.Att.To"}}</span><input class="bxf-num{{#if to.err}} is-invalid{{/if}}" type="number" data-path="{{to.path}}" data-type="int" value="{{to.value}}" aria-label="{{localize "BUXA.Att.To"}}">{{/if}}</span>{{/if}}
+            {{#if who}}<div class="bxf-seg bxf-seg--sm">{{#each who}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="target" data-value="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>{{/if}}
+            {{#if n}}<label class="bxf-att__f"><input class="bxf-num{{#if n.err}} is-invalid{{/if}}" type="number" min="{{n.min}}" max="{{n.max}}" data-path="{{n.path}}" data-type="int" value="{{n.value}}"><span>{{localize "BUXA.Att.Stacks"}}</span></label>{{/if}}
+            {{#if seg}}<div class="bxf-seg bxf-seg--sm">{{#each seg}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>{{/if}}
+            {{#if count}}<label class="bxf-att__f"><span>{{localize "BUXA.Att.Hits"}}</span><input class="bxf-num{{#if count.err}} is-invalid{{/if}}" type="number" min="{{count.min}}" max="{{count.max}}" data-path="{{count.path}}" data-type="int" value="{{count.value}}"><span>{{localize "BUXA.Att.Tokens"}}</span></label>{{/if}}
+            {{#if note}}<span class="bxf-att__note">{{note}}</span>{{/if}}
+            {{#if chance}}<label class="bxf-att__f"><span>{{localize "BUXA.Att.ChanceLbl"}}</span><input class="bxf-num{{#if chance.err}} is-invalid{{/if}}" type="number" min="1" max="100" data-path="{{chance.path}}" data-type="int" value="{{chance.value}}"><span>%</span></label>{{/if}}
             {{#if scope}}{{> bxf-group-scope scope}}{{/if}}
-            {{/if}}
           </div>
-          <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+          <button type="button" class="bxf-att__x" data-att="drop" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
         </div>
-        {{/if}}
         {{/each}}
-      </div>
-      <div class="bxf-att__drop" data-att-drop>
-        <button type="button" class="bxf-btn" data-att="add" {{#if att.full}}disabled{{/if}}>{{localize "BUXA.Att.Add"}}</button>
-        <span class="bxf-att__hint">{{localize "BUXA.Att.DropHint"}}</span>
-        <button type="button" class="bxf-btn bxf-btn--quiet" data-att="open">{{localize "BUXA.Att.OpenList"}}</button>
-      </div>
+        <button type="button" class="bxf-att__more" data-att="more"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Att.Another"}}</button>
+      </article>
+      {{/if}}
+      {{/each}}
     </div>
-    <aside class="bxf-att__say">
-      <span class="bxf-eqc__cap">{{localize "BUXA.Att.WhatHappens"}}</span>
-      {{#if att.nothing}}<p class="bxf-config__desc">{{localize "BUXA.Att.Nothing"}}</p>{{/if}}
-      {{#if att.used.length}}
-      <p class="bxf-att__when">{{localize "BUXA.Att.SayUsed"}}</p>
-      <ul>{{#each att.used}}<li><b style="color: {{color}}">{{name}}</b> {{who}}{{#if extra}} <span class="bxf-att__dim">({{extra}})</span>{{/if}}</li>{{/each}}</ul>
-      {{/if}}
-      {{#if att.equipped.length}}
-      <p class="bxf-att__when">{{localize "BUXA.Att.SayEquipped"}}</p>
-      <ul>{{#each att.equipped}}<li><b style="color: {{color}}">{{name}}</b> {{who}}</li>{{/each}}</ul>
-      {{/if}}
-      {{#if att.fromDice.length}}
-      <p class="bxf-att__when">{{localize "BUXA.Att.SayDice"}}</p>
-      <ul>{{#each att.fromDice}}<li><b style="color: {{color}}">{{name}}</b> {{who}}</li>{{/each}}</ul>
-      {{/if}}
-      {{#if att.needsTarget}}<p class="bxf-fx__later">{{localize "BUXA.Att.NoTargetNote"}}</p>{{/if}}
-    </aside>
+    <button type="button" class="bxf-att__new" data-att="add" {{#if att.full}}disabled{{/if}}><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Att.Add"}}</button>
   </div>
 </section>

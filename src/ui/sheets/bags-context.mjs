@@ -6,21 +6,22 @@ import { buildInventoryContext, CELL } from "./inventory-context.mjs";
  * Bags on the Inventory tab (M6; owner pick board 24 A: under the inventory). Pure.
  * bags: inventory.bagsOf(actor) → [{ bag: model, boards: [compartment board] }]
  * o: { shown(bagId) → boolean (equipped or opened for this session), folded: Set, bagParent(id) → bag id | null,
- *      editable, localize, format, plainDefault }
+ *      locked(id) → boolean (its key is still needed: only the name and Unlock show), editable, localize, format, plainDefault }
  * A bag shows when it is worn or opened; a bag inside a shown bag shows too (R21).
  */
 export function buildBagsContext(bags, o) {
   const { localize: L, format: F } = o;
   const byId = new Map(bags.map((b) => [b.bag.id, b]));
-  const visible = (id, depth = 0) => depth < 12 && (o.shown(id) || (o.bagParent(id) && byId.has(o.bagParent(id)) && visible(o.bagParent(id), depth + 1)));
+  const visible = (id, depth = 0) => depth < 12 && (o.shown(id) || (o.bagParent(id) && byId.has(o.bagParent(id)) && !o.locked?.(o.bagParent(id)) && visible(o.bagParent(id), depth + 1)));
   return bags.filter((b) => visible(b.bag.id)).map(({ bag, boards }) => {
     const color = rarityColorVar(bag.rarity);
+    const locked = o.locked?.(bag.id) === true;
     return {
-      id: bag.id, name: bag.name, img: bag.img, color, folded: o.folded.has(bag.id),
+      id: bag.id, name: bag.name, img: bag.img, color, folded: o.folded.has(bag.id), locked, unlockLabel: locked ? F("BUXA.Open.UnlockWith", { key: bag.keyName }) : "",
       // In its own window (board 26): the sheet shows a "bring back" line instead of the compartments.
       popped: o.popped?.(bag.id) === true, canPop: o.canPop === true,
       count: F(boards.length === 1 ? "BUXA.Bag.OneComp" : "BUXA.Bag.Comps", { n: boards.length }),
-      comps: boards.map((board) => {
+      comps: locked ? [] : boards.map((board) => {
         const grid = buildInventoryContext(board, { editable: o.editable, localize: L, format: F, plainDefault: o.plainDefault });
         const complex = board.mode === "complex";
         const comp = board.comp;

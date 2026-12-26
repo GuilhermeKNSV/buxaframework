@@ -30,7 +30,34 @@ export function addsRun(entry, stats) {
   return run ? { value: Math.floor(run.value + 1e-9), steps: run.steps } : { value: null, steps: "" };
 }
 
+/** A row with n more on its flat part, whichever way that part is written. */
+function withFlat(entry, n) {
+  if (!n) return entry;
+  const tail = ` ${n < 0 ? "-" : "+"} ${Math.abs(n)}`;
+  if (entry.kind === "fixed" && entry.useFormula) return { ...entry, formula: `(${entry.formula})${tail}` };
+  if (hasAdds(entry)) return { ...entry, adds: entry.adds.trim() ? `(${entry.adds})${tail}` : String(n) };
+  return { ...entry, bonus: (entry.bonus ?? 0) + n };
+}
+/**
+ * Special rules (levels, charge, combo) raise a row while the game runs: entry.raise = { dice, add, pct }, never stored.
+ * Percent becomes a flat bonus of that share of the average roll, so the card still reads "3d6 + 7".
+ */
+function raised(entry, stats) {
+  const { dice = 0, add = 0, pct = 0 } = entry.raise;
+  let e = { ...entry, raise: undefined };
+  const isDice = (e.kind ?? "dice") === "dice";
+  if (dice && isDice) {
+    const count = e.mode === "fixed" ? e.count : attrDice(stats, e.countFrom);
+    if (count !== null) e = { ...e, mode: "fixed", count: Math.min(100, Math.max(0, count + dice)) };
+  }
+  if (!pct) return withFlat(e, add);
+  const r = resolveDice(e, stats);
+  const lo = r.min ?? r.baseMin, hi = r.max ?? r.baseMax;
+  return withFlat(e, add + (Number.isFinite(lo) && Number.isFinite(hi) ? Math.round((lo + hi) / 2 * pct / 100) : 0));
+}
+
 export function resolveDice(entry, stats, { modifierName = null, formulaWords = null } = {}) {
+  if (entry.raise) return resolveDice(raised(entry, stats), stats, { modifierName, formulaWords });
   // ADR 0018: Range (a random number between two) and Fixed (a number, or a formula) besides Dice.
   if (entry.kind === "range") return resolveRange(entry, stats, modifierName);
   if (entry.kind === "fixed") return resolveFixed(entry, stats, modifierName, formulaWords);

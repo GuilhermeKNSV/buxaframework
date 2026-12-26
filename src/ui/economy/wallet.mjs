@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { readEconomy, activeCurrencies, readWallet, walletFlag, exchangePlan, convertAmount, currencyForItem, groupOf } from "../../core/economy/economy.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Balances on the character (board 100): chips under the sheet header, Exchange (inside an exchange group, what you
@@ -10,7 +11,6 @@ import { readEconomy, activeCurrencies, readWallet, walletFlag, exchangePlan, co
 export function createWallet({ env, gateway }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const econ = () => readEconomy(env.game.settings.get(MODULE_ID, "economy"));
   const balancesOf = (actor) => readWallet(actor?._source?.flags?.[MODULE_ID]?.wallet);
   const write = (actor, balances, action) => gateway.update(actor, { [`flags.${MODULE_ID}.wallet`]: walletFlag(balances) }, { context: { action } });
@@ -44,7 +44,7 @@ export function createWallet({ env, gateway }) {
       root.querySelector("[data-exch-say]").textContent = !p.ok ? L(`BUXA.Econ.Why.${p.reason}`) : amount > have ? F("BUXA.Econ.NotEnough", { n: have, name: name(from) })
         : F(p.left ? "BUXA.Econ.YouGetLeft" : "BUXA.Econ.YouGet", { get: p.get, to: name(to), spend: p.spend, from: name(from), left: p.left });
     };
-    const res = await env.foundry.applications.api.DialogV2.prompt({
+    const res = await env.foundry.applications.api.DialogV2.prompt({ classes: ["bxf", "bxf-dialog"],
       window: { title: L("BUXA.Econ.Exchange") }, content,
       render: (_e, dialog) => { const root = dialog.element ?? dialog; say(root); root.addEventListener("input", () => say(root)); root.addEventListener("change", () => say(root)); },
       ok: { label: L("BUXA.Econ.Exchange"), callback: (_e, button) => { const f = button.form.elements; return { amount: Math.floor(Number(f.amount.value)), from: f.from.value, to: f.to.value }; } }

@@ -15,6 +15,9 @@ export { SETTINGS_TABS, WINDOW_KEYS };
 /** A path setting is a Sequencer video or image, or a sound when its definition says media: "sound". */
 const pathOk = (def, v) => (def?.media === "sound" ? safeSoundPath(v) : safeFxPath(v));
 
+/** Settings whose name already says it: their words only help the search (owner 2026-12-22: no filler text). */
+const PLAIN = new Set(["lootShadows", "carouselDefeated", "turnMarkerStyle", "menuHideExport", "menuSceneExtras"]);
+
 /** One setting row's view. */
 function rowView(defs, value, r, L) {
   if (r.kind === "tokenGroups") return tokenGroupsRow(r.key, value(r.key), L);
@@ -24,7 +27,7 @@ function rowView(defs, value, r, L) {
   const base = def.name.replace(/.Name$/, "");
   const row = {
     kind: r.kind, key: r.key, world: def.scope === "world", scopeText: L(def.scope === "world" ? "BUXA.Set.World" : "BUXA.Set.JustMe"),
-    name: L(r.label ? `${r.label}.Name` : def.name), hint: L(r.label ? `${r.label}.Hint` : `${base}.Hint`), reload: def.requiresReload === true
+    name: L(r.label ? `${r.label}.Name` : def.name), hint: PLAIN.has(r.key) ? "" : L(r.label ? `${r.label}.Hint` : `${base}.Hint`), reload: def.requiresReload === true
   };
   const v = value(r.key);
   if (r.kind === "toggle") row.on = v === true;
@@ -75,7 +78,7 @@ export function buildSettingsView(defs, value, { isGM, localize: L, tab = null, 
     tabs: tabs.map((t) => ({ id: t.id, label: L(`BUXA.Set.Tab.${t.id}`), on: t === at })),
     pages: (at?.pages ?? []).map((p) => ({ id: p.id, label: L(p.label), on: p === active })),
     tab: at?.id ?? null, page: active?.id ?? null, group: active?.id ?? null,
-    title: active ? L(active.label) : "", desc: active ? L(active.desc) : "", crumb: at ? L(`BUXA.Set.Tab.${at.id}`) : "",
+    title: active ? L(active.label) : "", note: active?.note ? L(active.note) : "", crumb: at ? L(`BUXA.Set.Tab.${at.id}`) : "",
     editor: active?.editor ? { id: active.editor, section: active.section ?? null, tabGroup: active.tabGroup ?? null } : null,
     rows, empty: Boolean(active && !active.editor && !rows.length), index
   };

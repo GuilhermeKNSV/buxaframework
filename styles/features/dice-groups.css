@@ -2,7 +2,7 @@
 @layer bxf.features {
 
 /* ---------- Configure → Dice ---------- */
-.bxf .bxf-grp { display: flex; flex-direction: column; gap: var(--bxf-space-3); min-width: 0; }
+.bxf .bxf-grp { display: flex; flex-direction: column; gap: var(--bxf-space-4); min-width: 0; }
 .bxf .bxf-grp__empty { display: flex; flex-direction: column; gap: var(--bxf-space-2); padding: var(--bxf-space-4); border: 1px dashed var(--bxf-line-strong); }
 .bxf .bxf-grp__strip { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--bxf-line); }
 .bxf .bxf-grp__tab {
@@ -56,9 +56,17 @@ body.bxf-tpicking #board { cursor: none; }
 
 .bxf .bxf-grp__blk {
   --c: var(--bxf-line-strong);
-  display: flex; flex-direction: column; gap: var(--bxf-space-2); min-width: 0;
-  padding: var(--bxf-space-3); border: 1px solid var(--bxf-line); border-left: 3px solid var(--c); background: var(--bxf-surface-1);
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--bxf-line); border-left: 3px solid var(--c);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, var(--bxf-surface-1)), var(--bxf-surface-1) 55%);
 }
+/* 2026-12-23: one frame per block and thin lines inside it, like the Effects page; no boxes in boxes. */
+.bxf .bxf-grp__blk > :not(.bxf-grp__bt) { margin: 0; padding: 9px 8px 9px 12px; border-top: 1px solid var(--bxf-line); }
+.bxf .bxf-grp__blk > .bxf-card2 { padding: 0; }
+/* Nothing set yet: the name and what can be added share one line. */
+.bxf .bxf-grp__blk:not(:has(> :not(.bxf-grp__bt, .bxf-grp__adds))) { flex-direction: row; flex-wrap: wrap; }
+.bxf .bxf-grp__blk:not(:has(> :not(.bxf-grp__bt, .bxf-grp__adds))) > .bxf-grp__bt { flex: 0 0 168px; }
+.bxf .bxf-grp__blk:not(:has(> :not(.bxf-grp__bt, .bxf-grp__adds))) > .bxf-grp__adds { flex: 1 1 260px; border-top: 0; }
 .bxf .bxf-grp__blk.is-dice { --c: var(--bxf-fbox-attr); }
 .bxf .bxf-grp__blk.is-post { --c: var(--bxf-fbox-calc); }
 .bxf .bxf-grp__blk.is-trig { --c: var(--bxf-accent); }
@@ -66,41 +74,63 @@ body.bxf-tpicking #board { cursor: none; }
 .bxf .bxf-grp__blk.is-roll { --c: var(--bxf-valid); }
 .bxf .bxf-grp__blk.is-then { --c: var(--bxf-ink-faint); }
 .bxf .bxf-grp__blk.is-apply { --c: var(--bxf-fbox-res); }
-.bxf .bxf-grp__bt { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-2); }
-.bxf .bxf-grp__bt > span:first-child { font: 700 11.5px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); margin-right: auto; }
+.bxf .bxf-grp__blk:is(.is-flow, .is-more) { --c: var(--bxf-fbox-res); }
+/* A row that moves a resource, or adds dice: its ✕ stays in the corner while the rest wraps. */
+.bxf .bxf-grp__blk > .bxf-grp__flow { position: relative; display: flex; flex-direction: column; gap: var(--bxf-space-2); padding-right: 44px; }
+.bxf .bxf-grp__flow .bxf-grp__x { position: absolute; top: 9px; right: 8px; }
+.bxf .bxf-grp__flow .bxf-grp__line select { flex: 1 1 96px; min-width: 0; max-width: 200px; }
+.bxf .bxf-grp__flow .bxf-grp__line { gap: var(--bxf-space-2); }
+.bxf .bxf-grp__flow .bxf-grp__line .bxf-num { flex: 0 0 52px; width: 52px; }
+.bxf .bxf-grp__pair { display: flex; align-items: center; gap: var(--bxf-space-2); flex: 1 1 170px; max-width: 260px; white-space: nowrap; }
+.bxf .bxf-grp__kind { flex: 0 0 92px; font: 600 14px/1.3 var(--bxf-font-sans); color: var(--bxf-text-strong); }
+.bxf .bxf-grp__sub { padding-left: 100px; }
+.bxf .bxf-grp__bt { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-2); min-height: 40px; padding: 4px 8px 4px 12px; }
+.bxf .bxf-grp__bt > span:first-child { font: 700 13px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); margin-right: auto; }
 .bxf .bxf-grp__bt .bxf-ibtn { margin-left: auto; }
-.bxf .bxf-grp__mini { display: inline-flex; align-items: center; gap: var(--bxf-space-1); font-size: 12px; color: var(--bxf-ink-muted); }
+.bxf .bxf-grp__bt .bxf-seg { flex-wrap: wrap; height: auto; max-width: 100%; }
+.bxf .bxf-grp__mini { display: inline-flex; align-items: center; gap: var(--bxf-space-3); font-size: 12px; color: var(--bxf-ink-muted); }
 .bxf .bxf-grp__mini .bxf-num { width: 4ch; }
 
-.bxf .bxf-grp__line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-2); min-width: 0; }
+.bxf .bxf-grp__line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-3); min-width: 0; }
 .bxf .bxf-grp__line select { flex: 0 1 auto; min-width: 0; max-width: 220px; }
 .bxf .bxf-grp__line .bxf-num { width: 6ch; }
-.bxf .bxf-grp__lbl { font-size: 12px; font-weight: 700; color: var(--bxf-ink-muted); }
-.bxf .bxf-grp__dim { color: var(--bxf-ink-faint); font-size: 12px; }
+.bxf .bxf-grp__lbl { min-width: 104px; font-size: 13px; font-weight: 600; color: var(--bxf-ink); }
+.bxf .bxf-grp__dim { color: var(--bxf-ink-muted); font-size: 12.5px; }
 .bxf .bxf-grp__x { margin-left: auto; }
-.bxf .bxf-grp__text { flex: 1 1 160px; min-width: 0; }
+.bxf .bxf-grp__text { flex: 1 1 90px; min-width: 0; }
 
-.bxf .bxf-grp__trig { display: flex; flex-direction: column; gap: var(--bxf-space-1); padding: var(--bxf-space-2); border: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
-.bxf .bxf-grp__act { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-2); padding-left: var(--bxf-space-3); min-width: 0; }
-.bxf .bxf-grp__act b { font-size: 12px; color: var(--bxf-accent); }
+.bxf .bxf-grp__trig { display: flex; flex-direction: column; gap: var(--bxf-space-3); }
+.bxf .bxf-grp__act { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bxf-space-3); padding-left: var(--bxf-space-3); min-width: 0; }
+.bxf .bxf-grp__act b { min-width: 104px; font-size: 13px; font-weight: 600; color: var(--bxf-accent); }
 /* Owner 2026-12-13: each action's chance, and "All of these / One of these". */
 .bxf .bxf-grp__pct { display: inline-flex; align-items: center; gap: 2px; }
 .bxf .bxf-grp__pct .bxf-num { width: 44px; }
 .bxf .bxf-grp__line.is-pick { padding-left: var(--bxf-space-3); }
 .bxf .bxf-grp__then { color: var(--bxf-accent); font-weight: 700; }
 
-.bxf .bxf-grp__adds { display: flex; flex-wrap: wrap; gap: var(--bxf-space-1); }
+.bxf .bxf-grp__adds { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
 .bxf .bxf-grp__add {
-  display: inline-flex; align-items: center; padding: 3px var(--bxf-space-2); min-height: 0; height: auto; line-height: 1.4;
-  border: 1px dashed var(--bxf-line-strong); background: none; color: var(--bxf-ink-muted); font-size: 12px; cursor: pointer;
+  display: inline-flex; align-items: center; width: auto; padding: 4px 0; min-height: 0; height: auto;
+  border: 0; background: none; color: var(--bxf-accent); font: 600 13px/1.4 var(--bxf-font-sans); cursor: pointer; transition: color 120ms ease-out;
 }
-.bxf .bxf-grp__add:hover { color: var(--bxf-ink); border-color: var(--bxf-accent); }
+.bxf .bxf-grp__add:hover { color: var(--bxf-text-strong); }
+/* A page with no group yet: its shapes are the main thing to press. */
+.bxf .bxf-grp__empty .bxf-grp__adds { gap: var(--bxf-space-2); }
+.bxf .bxf-grp__empty .bxf-grp__add { padding: 7px 12px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); }
+.bxf .bxf-grp__empty .bxf-grp__add:hover { border-color: var(--bxf-accent); }
 /* "＋ Then: a new group" opens the same shapes as "＋ Group", under itself (owner 2026-12-13). */
 .bxf .bxf-grp__new.is-follow { margin-left: 0; }
-.bxf .bxf-grp__new.is-follow summary.bxf-grp__add { padding: 3px var(--bxf-space-2); color: var(--bxf-ink-muted); font-weight: 400; }
+.bxf .bxf-grp__new.is-follow summary.bxf-grp__add { padding: 4px 0; color: var(--bxf-accent); font-weight: 600; }
 .bxf .bxf-grp__new.is-follow .bxf-grp__menu { left: 0; right: auto; }
-.bxf .bxf-grp__adds.is-small .bxf-grp__add { font-size: 11px; padding: 2px 6px; }
-.bxf .bxf-grp .bxf-card2 { border-left-width: 1px; }
+.bxf .bxf-grp__trig > .bxf-grp__adds { padding-left: var(--bxf-space-3); }
+.bxf .bxf-grp__adds.is-small .bxf-grp__add { font-size: 12.5px; padding: 2px 0; }
+.bxf .bxf-grp .bxf-card2 { border-width: 1px 0 0; background: none; }
+.bxf .bxf-config .bxf-grp .bxf-card2__head { background: none; padding: 9px 8px 0 12px; }
+.bxf .bxf-grp .bxf-card2__head + .bxf-card2__body { border-top: 0; padding: 10px 12px 14px; }
+/* What it is for and what it makes share a line. */
+.bxf .bxf-grp .bxf-grid4 > .bxf-field.bxf-span4 { flex: 0 1 auto; margin-top: 0; }
+.bxf .bxf-grp .bxf-grid4 > .bxf-field.bxf-span4 + .bxf-field.bxf-span4 { flex: 1 1 52%; }
+@container (max-width: 640px) { .bxf .bxf-grp .bxf-grid4 > .bxf-field.bxf-span4 + .bxf-field.bxf-span4 { flex-basis: 100%; } }
 
 /* ---------- "Only for" dice groups (effects, stack rows, DNA rows) ---------- */
 .bxf .bxf-fx__tadds { margin: 4px 0 8px; }
@@ -130,8 +160,10 @@ body.bxf-tpicking #board { cursor: none; }
 .bxf .bxf-grps__name { font: 700 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .bxf .bxf-grps__arrow { color: var(--bxf-accent); font-weight: 700; }
 .bxf .bxf-grps__cost { margin-left: auto; flex: none; font-size: 12px; color: var(--bxf-penalty); }
+.bxf .bxf-grps__cond { flex: none; font-size: 12px; color: var(--bxf-ink-muted); }
 .bxf .bxf-grps__post, .bxf .bxf-grps__vs { font-size: 12.5px; font-weight: 700; color: var(--bxf-text-body); }
 .bxf .bxf-grps__trg { display: flex; flex-wrap: wrap; gap: 2px var(--bxf-space-2); font-size: 12px; color: var(--bxf-ink-muted); }
+.bxf .bxf-grps__fire { font-size: 12.5px; color: var(--bxf-text-body); }
 .bxf .bxf-grps__trg span:not(:last-child)::after { content: "·"; margin-left: var(--bxf-space-2); color: var(--bxf-ink-faint); }
 
 /* ---------- Follow-ups above the hotbar ---------- */
@@ -160,3 +192,12 @@ body.bxf-tpicking #board { cursor: none; }
 .bxf-usecard__vs.is-loss b { color: var(--bxf-invalid); }
 .bxf-usecard__note { font-size: 12px; font-style: italic; }
 }
+/* Nothing to press yet: a cast on its way, a channel that goes on by itself. */
+.bxf-follow__pill.is-waiting { border-color: var(--bxf-line-strong); }
+.bxf-follow__pill.is-waiting .bxf-follow__go { background: none; color: var(--bxf-ink); cursor: default; filter: none; }
+.bxf-follow__pill.is-waiting small { color: var(--bxf-accent); opacity: 1; }
+
+/* ---------- A skill's area on the map ---------- */
+.bxf-area svg { position: fixed; inset: 0; width: 100%; height: 100%; }
+.bxf-area svg :is(circle, polygon) { fill: color-mix(in srgb, var(--bxf-accent) 18%, transparent); stroke: var(--bxf-accent); stroke-width: 2; }
+.bxf-area .bxf-tpick__chip { pointer-events: none; }

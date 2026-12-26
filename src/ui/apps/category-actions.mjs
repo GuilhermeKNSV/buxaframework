@@ -3,6 +3,7 @@ import { readCategories, addCategory, editCategory, removeCategory, categoryUse,
 import { readItemRules } from "../../core/items/rules.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Board 109 A (owner 2026-12-05): making, renaming, recolouring and deleting categories, shared by Configure's
@@ -11,7 +12,6 @@ import { notices } from "../base/notices.mjs";
 export function createCategoryActions(env) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (s) => env.foundry.utils.escapeHTML(String(s ?? ""));
   const setting = () => env.game.settings.get(MODULE_ID, "categories");
   const save = (next) => env.game.settings.set(MODULE_ID, "categories", next);
   const list = () => readCategories(setting()).list;

@@ -3,6 +3,7 @@ import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { hasResource } from "../core/progression/holders.mjs";
 import { enabledResources } from "../core/items/things.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
+import { playsLive } from "../core/items/live.mjs";
 import { readNpc, applyOverride } from "../core/npc/npc.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward, addSpend, removeSpend } from "../core/progression/ledger.mjs";
@@ -11,7 +12,7 @@ import { attributeState, proficiencyState } from "../core/progression/stats.mjs"
 import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS, baseMaxFor } from "../core/progression/resources.mjs";
 import { getPath } from "../core/forms.mjs";
 import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
-import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
+import { readLoadout, slottedSkillIds, skillFacts, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 import { ABILITIES } from "../core/progression/config.mjs";
@@ -32,6 +33,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   const ledgerOf = (actor) => readLedger(actor._source?.flags?.[MODULE_ID]?.progression).ledger;
   // Other features that add increases (board 59: skill tree stat rewards). fn(actor) → [{ inc, from: { uuid, name, img } }]
   const sources = [];
+  // Special rules (services/item-live): the rules one copy plays with (upgraded, broken, "only while…").
+  let live = null;
 
   /** Active item increases on an actor, keyed by "kind:id" (value field only). */
   function bonusIndex(actor) {
@@ -56,11 +59,12 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     };
     // Skills in the Skills panel count as equipped (board 57 A), as for their equipped effects (effect-instances).
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[MODULE_ID]?.skills),
-      [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[MODULE_ID]?.skill?.branchOf })));
+      [...(actor.items ?? [])].map((it) => skillFacts(it.id, it._source?.flags?.[MODULE_ID])));
     const dnaActive = activeIds(readDna(actor._source?.flags?.[MODULE_ID]?.dna), (actor.items?.contents ?? [...(actor.items ?? [])]).map((i) => i.id));
     const formsOn = activeFormIds(readForms(actor._source?.flags?.[MODULE_ID]?.forms));
     for (const item of actor.items ?? []) {
-      const rules = readPlayedRules(item._source?.flags?.[MODULE_ID]);
+      const base = readPlayedRules(item._source?.flags?.[MODULE_ID]);
+      const rules = live && playsLive(base) ? live(item, base) : base;
       const quantity = item._source?.system?.quantity ?? 1;
       if (!rules || !(quantity > 0)) continue;
       // DNA (ADR 0017): counts only while active in a header field, and then as equipped.
@@ -113,6 +117,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return { value: getPath(actor._source, p.value), max: getPath(actor._source, p.max) };
   }
 
+  const gmPowerOf = (actor) => { const p = Number(actor._source?.flags?.[MODULE_ID]?.power?.value); return Number.isFinite(p) ? p : 0; };
+
   /** Everything the sheet needs, derived; nothing here writes. */
   function state(actor) {
     const cfg = getConfig();
@@ -132,8 +138,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     // ADR 0018: calculated values (named formulas) from this character's numbers.
     // ADR 0018: a custom progression (Power Level) replaces the Level where it shows and in formulas ({lv}).
     const custom = cfg.level.custom?.enabled ? cfg.level.custom : null;
-    const storedPower = Number(actor._source?.flags?.[MODULE_ID]?.power?.value);
-    const gmPower = Number.isFinite(storedPower) ? storedPower : 0;
+    const gmPower = gmPowerOf(actor);
     const base = { attributes, resources, proficiencies, level, progression: custom?.source === "gm" ? gmPower : level };
     const { values, problems } = evaluateCalculated(cfg.calculated ?? [], resolverFor(base));
     const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
@@ -274,6 +279,20 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return ctx().isGM || (cfg.level.permission === "owner" && actor.isOwner === true);
   }
 
+  /** The level a character has in Buxa (dnd5e's own stays 0), or its custom progression; null: an NPC, no level. */
+  // Items that grow with their owner ask for it while the bonuses are being worked out: it is read straight from the
+  // ledger, and only a formula Power Level needs the whole state (once; inside that, the plain level counts).
+  let asking = false;
+  function playedLevel(actor) {
+    if (actor?.type !== "character") return null;
+    const cfg = getConfig();
+    const custom = cfg.level.custom?.enabled ? cfg.level.custom.source : null;
+    if (custom === "gm") return gmPowerOf(actor);
+    if (custom !== "formula" || asking) return levelOf(ledgerOf(actor), cfg);
+    asking = true;
+    try { return state(actor).progression; } finally { asking = false; }
+  }
+
   /** Preview a level change without writing (level-down dialog, R14). */
   function previewLevel(actor, level, prefer = []) {
     const cfg = getConfig();
@@ -374,7 +393,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return commit(actor, (l) => ({ ok: true, ...recalculate(cfg, addAward(l, { pool, amount, note, at: now() }), bonusFor) }), "progression-award");
   }
 
-  async function editResource(actor, id, field, value) {
+  /** action "item-price": paid for a use, so nobody was hit (ui/items/skill-setup: reactions, a broken cast). */
+  async function editResource(actor, id, field, value, action = "resource-edit") {
     const cfg = getConfig();
     const res = cfg.resources.find((r) => r.id === id);
     if (!res) return { ok: false, reason: "unknown-target" };
@@ -407,7 +427,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const changes = {};
     if ("max" in ch) setNested(changes, p.max, ch.max);
     if ("value" in ch) setNested(changes, p.value, ch.value);
-    return gateway.update(actor, changes, { context: { action: "resource-edit" } });
+    return gateway.update(actor, changes, { context: { action } });
   }
 
   /**
@@ -474,7 +494,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { syncHp, addBonusSource, sweep, bonusFor, categoryIncs, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { playedLevel, syncHp, setLive: (fn) => { live = fn; }, addBonusSource, sweep, bonusFor, categoryIncs, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

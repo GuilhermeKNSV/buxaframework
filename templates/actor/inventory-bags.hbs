@@ -11,6 +11,8 @@
   {{/unless}}
   {{#if popped}}
   <div class="bxf-bag__docked"><span>{{localize "BUXA.Bag.InWindow"}}</span><button type="button" class="bxf-bag__link" data-bag-dock="{{id}}">{{localize "BUXA.Bag.BringBack"}}</button></div>
+  {{else if locked}}
+  <div class="bxf-bag__locked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></svg><span>{{localize "BUXA.Open.Locked"}}</span><button type="button" class="bxf-bag__unlock" data-bag-unlock="{{id}}">{{unlockLabel}}</button></div>
   {{else}}{{#unless folded}}
   <div class="bxf-bag__body">
     {{#each comps}}
@@ -27,13 +29,14 @@
           style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
           <span class="bxf-inv__clip" style="clip-path: {{clip}}">
             {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
+            <bxf-material mode="tile" r="{{color}}" w="{{width}}" h="{{height}}"{{#if mask}} cells="{{mask}}"{{/if}}></bxf-material>
             <img src="{{img}}" alt="" draggable="false" class="{{#if plain}}bxf-plain-icon{{/if}}" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">
           </span>
           {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
         </div>
         {{/each}}
       </div>
-      {{#if overflow.length}}<div class="bxf-bag__lost"><span class="bxf-cap">{{localize "BUXA.Bag.DoesntFit"}}</span>{{#each overflow}}<div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="0" style="--c: {{color}}" aria-label="{{name}}" role="button" tabindex="0"><img src="{{img}}" alt="" draggable="false"></div>{{/each}}</div>{{/if}}
+      {{#if overflow.length}}<div class="bxf-bag__lost"><span class="bxf-cap">{{localize "BUXA.Bag.DoesntFit"}}</span>{{#each overflow}}<div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="0" style="--c: {{color}}" aria-label="{{name}}" role="button" tabindex="0"><bxf-material mode="tile" r="{{color}}"></bxf-material><img src="{{img}}" alt="" draggable="false"></div>{{/each}}</div>{{/if}}
     </div>
     {{/each}}
   </div>

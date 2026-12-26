@@ -8,7 +8,7 @@
  * - decorations: divider, symbols, text, spacer at three places, with a colour style (R68).
  */
 import { isPlainObject } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { isRarity } from "../rarity.mjs";
 import { richText } from "./rich-text.mjs";
 
 export const DESCRIPTION_MODES = Object.freeze(["off", "standard", "modular"]);
@@ -25,7 +25,7 @@ const LABEL_MAX = 40;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** Colour style: "neutral", "item", "rarity:<id>" or a custom "#rrggbb". */
-export const isColorStyle = (v) => v === "neutral" || v === "item" || HEX.test(v ?? "") || (typeof v === "string" && v.startsWith("rarity:") && RARITIES.includes(v.slice(7)));
+export const isColorStyle = (v) => v === "neutral" || v === "item" || HEX.test(v ?? "") || (typeof v === "string" && v.startsWith("rarity:") && isRarity(v.slice(7)));
 
 /** CSS colour for a style; null = the normal text colour. Only #rrggbb ever reaches inline style. */
 export function colorCss(style) {

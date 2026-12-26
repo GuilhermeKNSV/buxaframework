@@ -1,13 +1,11 @@
-import { RARITIES } from "../core/rarity.mjs";
+import { cleanRarity, isAnimated, rarityColorVar, rarityRank } from "../core/rarity.mjs";
 
 /**
- * The name banner of an item on the ground (owner-approved design m5/LootBanner, board 18: pick B, Rare 1, Relic 2).
- * Each rarity carries onto its banner the identity it has on the item sheet (items R59): junk scratches, common
- * plain lines, uncommon growth glow, rare cut crystal, epic double frame, legendary comet, mythical pearl lines and
- * stars, relic sealed reliquary, masterwork riveted plate with embers, secret smoke and flicker, divine rays from
- * above, special energy flowing both ways with a heartbeat. Looks live in styles/features/loot-banner.css.
- * The decoration is fixed markup (no user text); the name is set by the caller with textContent.
+ * The name banner of an item on the ground (board 129, owner 2026-12-23; first design m5/LootBanner): a plate made of the
+ * rarity's own material, the same one its sheet and its tile have. The outline of each plate is in
+ * styles/features/loot-banner.css. Fixed markup (no user text); the name is set by the caller with textContent.
  */
+/** The first plates (design m5/LootBanner), for the solid rarities. */
 const LINES = '<i class="l t"></i><i class="l b"></i>';
 const DECOR = Object.freeze({
   junk: '<i class="l b"></i>',
@@ -25,18 +23,20 @@ const DECOR = Object.freeze({
 });
 
 /** A known rarity, or "common" for anything else (never an unknown class name). */
-export const bannerRarity = (rarity) => (RARITIES.includes(rarity) ? rarity : "common");
+export const bannerRarity = (rarity) => cleanRarity(rarity, "common");
 
-/** Inner markup of a banner: decoration plus an empty <b> for the name. */
+/** Inner markup of a banner: the plate plus an empty <b> for the name. The upper half of the ladder keeps moving. */
 export function bannerMarkup(rarity) {
   const r = bannerRarity(rarity);
-  return `<span class="bxf-ban bxf-ban--${r}">${DECOR[r]}<b></b></span>`;
+  if (!isAnimated(r)) return `<span class="bxf-sban bxf-sban--${r}">${DECOR[r]}<b></b></span>`;
+  const live = rarityRank(r) >= rarityRank("epic") ? " live" : "";
+  return `<span class="bxf-ban bxf-ban--${r}"><bxf-material mode="strip" r="${r}"${live}></bxf-material><b></b></span>`;
 }
 
 /** Fill a tag element (the pickup button) with the banner of a ground record. */
 export function fillBanner(tag, { rarity, name, quantity }) {
   const r = bannerRarity(rarity);
-  tag.style.setProperty("--c", `var(--bxf-rarity-${r === "secret" ? "secret-edge" : r})`);
+  tag.style.setProperty("--c", rarityColorVar(r));
   tag.style.setProperty("--n", `var(--bxf-rarity-${r}-name)`);
   tag.innerHTML = bannerMarkup(r);
   tag.querySelector("b").textContent = quantity > 1 ? `${name} ×${quantity}` : name;

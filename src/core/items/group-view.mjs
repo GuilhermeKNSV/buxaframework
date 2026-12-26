@@ -1,6 +1,8 @@
 import { resolveDice } from "./dice.mjs";
 import { rowsOf, groupsOf, followUpIds, leaderOf, actionChances } from "./groups.mjs";
 import { discoveryOf } from "./template.mjs";
+import { CHARGES } from "./charge-rules.mjs";
+import { heldTotal } from "./flows.mjs";
 import { costText, paysSomething } from "./roll-plan.mjs";
 
 /**
@@ -17,28 +19,31 @@ export function groupLine(rules, group, { numbers = null, L = (k) => k, resource
   if (group.combine === "best") dice = `${L("BUXA.Grp.Best")} ${dice}`;
   if (group.combine === "worst") dice = `${L("BUXA.Grp.Worst")} ${dice}`;
   if (group.combine === "hits") dice = `${dice} · ${L("BUXA.Grp.HitsOn").replace("{n}", group.hitOn ?? 5)}`;
+  if (group.combine === "keep") dice = `${dice} · ${L("BUXA.Flow.KeepBest").replace("{n}", group.keepN ?? 1)}`;
   const post = group.post ? `+ ${postWords(group.post)}` : "";
   const a = group.against;
   const vs = a?.kind === "number" ? L("BUXA.Grp.VsNumber").replace("{n}", a.value) : a?.kind === "target" ? L("BUXA.Grp.VsTarget").replace("{d}", `${a.count}d${a.faces}${a.post ? ` + ${postWords(a.post)}` : ""}`) : "";
   const cost = (group.costs ?? []).filter(paysSomething).map((c) => `${costText(c, L)} ${resourceLabel(c.resource)}`).join(" · ");
   const known = parts.length && parts.every((p) => p.r.known);
-  const sum = (k) => parts.reduce((s, p) => s + (p.r[k] ?? 0), 0);
+  // Only the best N of each row count (keep); the total stays between the group's lowest and highest.
+  const keeps = (r, k) => { const n = group.combine === "keep" && r.count > (group.keepN ?? 1) ? r.count - (group.keepN ?? 1) : 0; return (r[k] ?? 0) - n * (k === "min" ? 1 : r.faces ?? 0); };
+  const sum = (k) => heldTotal(group, parts.reduce((s, p) => s + keeps(p.r, k), 0));
   const triggers = (group.triggers ?? []).map((t) => triggerWords(t, rules, L, resourceLabel));
   const lead = leaderOf(groupsOf(rules), group.id);
   return {
     id: group.id, name: group.name || L("BUXA.Grp.Untitled"), dice, post, vs, cost, purpose: rows[0]?.purpose ?? "damage",
     triggers, after: lead?.name ?? "", min: known && group.combine !== "each" && group.combine !== "hits" ? sum("min") : null, max: known && group.combine !== "each" && group.combine !== "hits" ? sum("max") : null,
-    upTo: group.upTo ? L("BUXA.Grp.UpToShort").replace("{n}", group.upTo.max).replace("{r}", resourceLabel(group.upTo.resource)).replace("{d}", group.upTo.dice ?? "1d6") : ""
+    upTo: group.upTo ? L("BUXA.Grp.UpToShort").replace("{n}", group.upTo.max).replace("{r}", group.upTo.resource === CHARGES ? L("BUXA.Charges.Word") : resourceLabel(group.upTo.resource)).replace("{d}", group.upTo.dice ?? "1d6") : ""
   };
 }
 
-/** "Max (raw): Execute · double" */
-/** When a trigger fires, in words: "Rolls max (Raw die)", "5–7 (Raw die)", "Wins". */
+/** When a trigger fires, in words: "On a max roll", "On 5 to 7", "On a total of 20", "On a win". */
 export function triggerWhen(t, L) {
-  const when = t.on === "range" ? `${t.from}–${t.to}` : t.on === "exact" ? `= ${t.from}` : L(`BUXA.Grp.On.${t.on}`);
-  return `${when}${t.on === "wins" || t.on === "loses" ? "" : ` (${L(`BUXA.Grp.Basis.${t.basis ?? "raw"}`)})`}`;
+  const total = t.basis === "total" && (t.on === "range" || t.on === "exact") ? "Total" : "";
+  return L(`BUXA.Grp.Fires.${t.on}${total}`).replace("{from}", t.from).replace("{to}", t.to);
 }
 
+/** "On a max roll: Execute · double" */
 export function triggerWords(t, rules, L, resourceLabel = (id) => id) {
   const name = (id) => (rules.groups ?? []).find((g) => g.id === id)?.name ?? "?";
   const chances = actionChances(t);

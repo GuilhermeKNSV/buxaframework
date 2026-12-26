@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { SKILL_VERSION, isSkillKind, readSkillFlag, readLoadout, loadoutView, moveSkill, toggleBranch, slotBonus, capacity, learnBlock } from "../core/skills/skills.mjs";
+import { SKILL_VERSION, isSkillKind, readSkillFlag, readyMade, readLoadout, loadoutView, moveSkill, trimLoadout, toggleBranch, slotBonus, capacity, learnBlock } from "../core/skills/skills.mjs";
 
 /**
  * Skills (board 57 A, owner 2026-11-14): a character's skills, its loadout (equipped / passive / not equipped) and
@@ -12,15 +12,15 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
   const flagOf = (item) => item?._source?.flags?.[MODULE_ID]?.skill;
   const kindOf = (item) => rulesOf(item)?.kind;
 
-  /** The actor's skills: [{ id, kind, branchOf, source, item }] */
+  /** The actor's skills: [{ id, kind, branchOf, source, ready, item }] */
   function skillsOf(actor) {
-    return [...(actor?.items ?? [])].filter((i) => isSkillKind(kindOf(i))).map((i) => ({ id: i.id, kind: kindOf(i), ...readSkillFlag(flagOf(i)), item: i }));
+    return [...(actor?.items ?? [])].filter((i) => isSkillKind(kindOf(i))).map((i) => ({ id: i.id, kind: kindOf(i), ...readSkillFlag(flagOf(i)), ready: readyMade(i._source?.flags?.[MODULE_ID]), item: i }));
   }
 
   /** saved: the loadout flag to read (the gateway's current value inside a write); defaults to the actor's. */
   function view(actor, saved = actor?._source?.flags?.[MODULE_ID]?.skills) {
     const skills = skillsOf(actor);
-    const carried = [...(actor?.items ?? [])].filter((i) => !isSkillKind(kindOf(i))).map((i) => ({ rules: rulesOf(i) ?? {} }));
+    const carried = [...(actor?.items ?? [])].filter((i) => !isSkillKind(kindOf(i)) && (i._source?.system?.quantity ?? 1) > 0).map((i) => ({ rules: rulesOf(i) ?? {} }));
     const bonus = slotBonus(carried);
     const lim = limits();
     return { ...loadoutView(skills, readLoadout(saved), { skill: capacity(lim.skill, bonus.skill), passive: capacity(lim.passive, bonus.passive) }), skills };
@@ -42,6 +42,14 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
       return r.loadout;
     }, { context: { action: "skill-equip" } });
     return refused ?? w;
+  }
+
+  /** Unequips what no longer fits the slots. → { ok, dropped: [id] } */
+  async function trim(actor) {
+    if (!actor?.isOwner || !trimLoadout(view(actor)).dropped.length) return { ok: true, dropped: [] };
+    let dropped = [];
+    const w = await gateway.updateFlag(actor, "skills", (cur) => { const t = trimLoadout(view(actor, cur)); dropped = t.dropped; return t.loadout; }, { context: { action: "skill-trim" } });
+    return { ...w, dropped };
   }
 
   async function toggle(actor, branchId) {
@@ -150,5 +158,5 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
     return run;
   }
 
-  return { skillsOf, view, move, toggle, lesson, learn, teach, kindOf };
+  return { skillsOf, view, move, trim, toggle, lesson, learn, teach, kindOf };
 }

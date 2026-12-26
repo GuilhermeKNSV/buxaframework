@@ -3,7 +3,7 @@
  * make (new placements, quantity changes) or a typed refusal. The service applies plans in one transaction.
  */
 import { deepClone } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { rarityRank } from "../rarity.mjs";
 import { ROTATIONS, footprint, cellsFree, rotateShape, sizeOf, normalizeShape } from "./geometry.mjs";
 import { slotFree } from "./board.mjs";
 
@@ -46,7 +46,7 @@ export function planMove(board, placements, item, target) {
 export function canStack(a, b) {
   if (!a?.stackKey || a.stackKey !== b?.stackKey || a.id === b.id) return false;
   if (a.equipped || b.equipped || a.storage || b.storage) return false;
-  if (a.given || b.given || a.evolving || b.evolving) return false;
+  if (a.given || b.given || a.evolving || b.evolving || a.own || b.own) return false;
   if (Boolean(a.broken) !== Boolean(b.broken)) return false; // a broken copy never merges into a working one
   return Number.isInteger(a.quantity) && a.quantity > 0 && Number.isInteger(b.quantity) && b.quantity >= 0;
 }
@@ -132,7 +132,7 @@ export function planJoin(items, movedId) {
 const SORTS = {
   name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }),
   quantity: (a, b) => b.quantity - a.quantity,
-  rarity: (a, b) => RARITIES.indexOf(b.rarity ?? "common") - RARITIES.indexOf(a.rarity ?? "common")
+  rarity: (a, b) => rarityRank(b.rarity ?? "common") - rarityRank(a.rarity ?? "common")
 };
 
 /** Sort order (R17): ties by name, then id. */

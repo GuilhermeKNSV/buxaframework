@@ -1,13 +1,15 @@
+import { cleanRarity } from "../../core/rarity.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import * as E from "../../core/trees/edit.mjs";
+import { giveTo } from "../../core/trees/grow.mjs";
 import { MAIN_TAB } from "../../core/directory/model.mjs";
 import { readCategories, tagsOf, catFits } from "../../core/categories/categories.mjs";
 import { buxaRulesOf, isPickable } from "../base/buxa-items.mjs";
 import { notices } from "../base/notices.mjs";
 import { libraryHtml, TOPS, SUBS } from "./library-view.mjs";
+import { esc } from "../../core/html.mjs";
 
 const STORE = "bxf-tree-library";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
 
 /**
  * The tree editor's Library (board 62; board 116, owner 2026-12-12): a copy of the Items sidebar (Items · Effects ·
@@ -42,7 +44,7 @@ export function createEditorLibrary({ env, share, targets = () => [] }) {
   function thingOf(d) {
     const rules = buxaRulesOf(d);
     if (!rules || !isPickable(d)) return null;
-    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: rules.rarity ?? "common", kind: rules.kind ?? "item", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null, tags: tagsOf(rules) };
+    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: cleanRarity(rules.rarity, "common"), kind: rules.kind ?? "item", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null, tags: tagsOf(rules) };
   }
   function packThings() {
     packs ??= Promise.all([...(env.game.packs ?? [])].filter((p) => p.documentName === "Item").map((p) => p.getIndex({ fields: ["img", `flags.${MODULE_ID}.item`] })
@@ -175,7 +177,7 @@ export function createEditorLibrary({ env, share, targets = () => [] }) {
       // Onto a node: one more stat reward of the rank open in the side panel (Shift: a node of its own).
       if (on && d.target && !e.shiftKey && api.draft().nodes[on]) {
         const rank = Math.max(0, Math.min(api.rankOf(on), api.draft().nodes[on].ranks.length - 1));
-        api.commit(E.addReward(api.draft(), on, rank, E.statReward(d.target)), { reindex: false });
+        api.commit(giveTo(api.draft(), on, rank, E.statReward(d.target)), { reindex: false });
         api.select([on]);
         api.showRanks(rank);
         api.flash(on);
@@ -194,7 +196,7 @@ export function createEditorLibrary({ env, share, targets = () => [] }) {
     if (on && !e.shiftKey) {
       // One more reward of the rank open in the side panel.
       const rank = api.rankOf(on);
-      api.commit(E.addThing(api.draft(), on, rank, thing), { reindex: false });
+      api.commit(giveTo(api.draft(), on, rank, thing.kind === "dna" ? { kind: "dna", uuid: thing.uuid, mode: "give" } : { kind: E.rewardKindOf(thing.kind), uuid: thing.uuid }), { reindex: false });
       api.select([on]);
       api.showRanks(rank);
       api.flash(on);
@@ -210,5 +212,5 @@ export function createEditorLibrary({ env, share, targets = () => [] }) {
     return true;
   }
 
-  return { show, drop, isOpen: () => state.lib, isPlacing: () => Boolean(placing) };
+  return { show, drop, isOpen: () => state.lib, isPlacing: () => Boolean(placing), putDown: () => { const had = Boolean(placing); stopPlacing(); return had; } };
 }

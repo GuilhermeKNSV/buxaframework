@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * "Give points to the table" (board 60 D): the GM gives every character of a tree (a shared tree: the party once) some
@@ -10,7 +11,6 @@ import { notices } from "../base/notices.mjs";
 export function setupTreeChat({ env, trees }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = env.foundry.utils.escapeHTML ?? ((x) => String(x));
 
   const membersOf = (t) => {
     const all = [...env.game.actors].filter((a) => trees.isMember(t, a));

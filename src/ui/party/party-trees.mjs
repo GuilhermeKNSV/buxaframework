@@ -1,6 +1,7 @@
 import { setTreeRules, removeTree } from "../../core/party/party.mjs";
 import { notices } from "../base/notices.mjs";
 import { partyMembers, partyTreeCard, rulesLine } from "./party-trees-context.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The Party Sheet's Skill trees tab (board 64, section 5). The GM assigns skill trees to the party: an assigned tree's
@@ -81,7 +82,6 @@ export function createPartyTrees({ env, party, trees = null, treeSheet = null })
     // Progress some characters made on their own stays on them, but the tree then shows the party's: ask first.
     const own = t.tree.progress !== "shared" && trees.progressesOf(t).some(({ prog }) => Object.keys(prog.ranks).length);
     if (own) {
-      const esc = env.foundry.utils.escapeHTML ?? ((x) => x);
       const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: F("BUXA.PartyTrees.AskTitle", { tree: t.tree.name }) }, content: `<p>${esc(L("BUXA.PartyTrees.AskOwn"))}</p>`, classes: ["bxf", "bxf-dialog"] }).catch(() => false);
       if (!ok) return;
     }

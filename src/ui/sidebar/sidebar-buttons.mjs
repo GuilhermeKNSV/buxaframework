@@ -12,6 +12,8 @@ import { notices } from "../base/notices.mjs";
  *
  * deps: { env, registry }  settings: sidebarLayout (user), sidebarLayoutWorld (world)
  */
+import { PARTS, dressCodex, startCodex } from "./codex.mjs";
+
 export const PRESS_MS = 170;
 
 export function createSidebarButtons({ env, registry }) {
@@ -43,6 +45,7 @@ export function createSidebarButtons({ env, registry }) {
     });
     const collapse = n.querySelector("button.collapse")?.closest("li");
     if (collapse) collapse.style.order = "1000";
+    dressCodex(env, n, hidden, Boolean(edit));
     pencil(n);
   }
 
@@ -133,7 +136,9 @@ export function createSidebarButtons({ env, registry }) {
       e.stopPropagation(); e.preventDefault();
       const id = eye.dataset.sbEye;
       if (edit.locked.has(id)) { notices.warn(L("BUXA.Sb.Locked")); return; }
-      if (edit.hidden.has(id)) edit.hidden.delete(id); else edit.hidden.add(id);
+      // Codex stands for both of its lists.
+      const hide = !edit.hidden.has(id);
+      for (const one of PARTS.includes(id) ? PARTS : [id]) if (hide) edit.hidden.add(one); else edit.hidden.delete(one);
       apply();
       return;
     }
@@ -173,6 +178,7 @@ export function createSidebarButtons({ env, registry }) {
   }
 
   function start(events = null) {
+    startCodex(env, { editing: () => Boolean(edit) });
     doc.addEventListener("click", onClick, true);
     // Middle-click (auxclick) and right-click (pop-out) must not act while editing either (R27).
     doc.addEventListener("auxclick", onClick, true);

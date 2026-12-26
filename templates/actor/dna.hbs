@@ -30,7 +30,7 @@
       <span class="bxf-thumb bxf-dna__pic" style="{{thumb}}"><img src="{{img}}" alt="" draggable="false"></span>
       <span class="bxf-dna__rtext"><b style="color: {{nameColor}}">{{name}}</b><small>{{rarityLabel}}{{#if fits}} · {{fits}}{{/if}}{{#if activeIn}} · {{localize "BUXA.Dna.InField"}} {{activeIn}}{{/if}}</small></span>
       {{#if temp}}<span class="bxf-dna__tag is-temp">{{temp}}</span>{{/if}}
-      {{#if activeIn}}<span class="bxf-dna__tag">{{localize "BUXA.Dna.ActiveTag"}}</span>{{else if canPut}}<span class="bxf-dna__tag is-fits">{{localize "BUXA.Dna.Fits1"}}</span>{{/if}}
+      {{#if activeIn}}<span class="bxf-dna__tag">{{localize "BUXA.Dna.ActiveTag"}}</span>{{else if asleep}}<span class="bxf-dna__tag">{{asleep}}</span>{{else if canPut}}<span class="bxf-dna__tag is-fits">{{localize "BUXA.Dna.Fits1"}}</span>{{/if}}
     </div>
     {{/each}}
   </div>

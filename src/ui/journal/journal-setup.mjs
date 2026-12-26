@@ -1,75 +1,72 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { tickEvolutionQuests } from "./quest-evolutions.mjs";
 import { doneBy } from "../../core/items/evolutions.mjs";
-import { createCodexClass } from "./codex.mjs";
-import { createMapView } from "./map-view.mjs";
-import { createBracketView } from "./bracket-view.mjs";
-import { createQuestView } from "./quest-view.mjs";
+import { accept, readQuest, step } from "../../core/journal/quest.mjs";
+import { isInternalFolder, isInternalJournal } from "../../core/journal/internal.mjs";
+import { createBoardPage } from "./board-page.mjs";
+import { createBracketPage } from "./bracket-page.mjs";
+import { createImageView } from "./image-view.mjs";
+import { createJournalActions } from "./journal-actions.mjs";
+import { createJournalMenus } from "./journal-menus.mjs";
+import { createJournalPage } from "./journal-page.mjs";
+import { installJournalTab } from "./journal-tab.mjs";
+import { installLinkPeek } from "./link-peek.mjs";
+import { createMapPage } from "./map-page.mjs";
+import { tickEvolutionQuests } from "./quest-evolutions.mjs";
+import { createQuestPage } from "./quest-page.mjs";
 import { createQuestPins } from "./quest-pins-ui.mjs";
-import { createBoardView } from "./board-view.mjs";
-import { readQuest, accept, step } from "../../core/journal/quest.mjs";
+import { createWritingView } from "./writing-view.mjs";
 
 /**
- * The Journal codex (board 96 A) at play time: the codex window, a Journal sheet that opens it (so opening any
- * journal from the sidebar, a link or an item lands in the codex), and a "Codex" button on the Journal sidebar.
- * Skill trees keep their own journals (their folder and flag stay out of the codex).
+ * Buxa's journals (board 126 A) at play time: the Journal tab in the sidebar, the page that opens beside it, and a Journal
+ * sheet that opens that page (so a link, a map note or an item leads there too). Skill trees are journals of their own
+ * that never show here (core/journal/internal.mjs).
  * An item linked to a journal opens it; a player who holds that item and can't see the journal yet asks the GM
  * ("journal.read": the GM checks they own the item, then lets them see the journal).
- * deps: { env, gateway, BuxaAppMixin, authority } → { Codex, JournalSheet, open(entryId), openFromItem(item, uuid) }
+ * deps: { env, gateway, authority } → { JournalSheet, open(entryId, pageId?), openFromItem(item, uuid), isHidden }
  */
-export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
+export function setupJournal({ env, gateway, authority = null }) {
   const { applications } = env.foundry;
-  const isHidden = (doc) => doc?._source?.flags?.[MODULE_ID]?.tree !== undefined || doc?.getFlag?.(MODULE_ID, "treesFolder") === true || doc?.folder?.getFlag?.(MODULE_ID, "treesFolder") === true;
-  let Codex = null;
-  const open = (entryId = null) => Codex.open(entryId);
+  const isHidden = (doc) => isInternalJournal(doc) || isInternalFolder(doc);
+  const act = createJournalActions({ env, gateway });
   // Board 99: players' quest clicks (accept, advance) and board actions go through the GM.
-  const act = async (entry, payload) => {
-    if (entry.isOwner) return { ok: false };
+  const ask = async (entry, payload) => {
     const res = await authority?.request?.("journal.act", { uuid: entry.uuid, ...payload }).catch(() => null);
     return { ok: res?.ok === true };
   };
-  const pins = createQuestPins({ env, open: (id) => open(id) });
+  let Page = null;
+  const open = (entryId, page = null) => Page.open(entryId, page);
+  const app = () => applications.instances.get("bxf-journal") ?? null;
+  const menus = createJournalMenus({ env, act, open });
+  const pins = createQuestPins({ env, open });
+  const quest = createQuestPage({ env, gateway, act, menus, ask, pins });
   const views = {
-    map: createMapView({ env, gateway }), tournament: createBracketView({ env, gateway }),
-    quest: createQuestView({ env, gateway, act, pins }),
-    board: createBoardView({ env, gateway, act, open: (id) => open(id) })
+    writing: createWritingView({ env, gateway, act, menus }), image: createImageView({ env, act, menus }), quest,
+    map: createMapPage({ env, gateway, act, menus, open }), tournament: createBracketPage({ env, gateway, act, menus }),
+    board: createBoardPage({ env, gateway, act, menus, ask, open, rewardName: quest.rewardName })
   };
-  Codex = createCodexClass(applications, BuxaAppMixin, { env, gateway, views, isHidden });
-  env.Hooks.once("ready", () => pins.mount());
+  const tab = installJournalTab({ env, act, menus, open, current: () => (app()?.rendered ? app().current : null) });
+  Page = createJournalPage(applications, { env, act, menus, views, onMove: (entry) => { tab.redraw(); if (entry) readQuests(entry).catch(() => {}); } });
+  env.Hooks.once("ready", () => { pins.mount(); installLinkPeek({ env, act }); act.startSeen().catch(() => {}); });
 
   const Base = applications.sheets.journal.JournalEntrySheet;
   class BuxaJournalSheet extends Base {
-    /** Opening a journal opens the codex at it (skill tree journals keep Foundry's sheet). */
+    /** Opening a journal opens its page beside the sidebar (skill trees keep Foundry's sheet). */
     render(options, _options) {
-      if (isHidden(this.document)) return super.render(options, _options);
-      open(this.document.id);
+      if (isHidden(this.document) || this.document.pack) return super.render(options, _options);
+      open(this.document.id, _options?.pageId ?? options?.pageId ?? null);
       return Promise.resolve(this);
     }
   }
 
-  env.Hooks.on("renderJournalDirectory", (_app, html) => {
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    const actions = root?.querySelector(".header-actions, .directory-header .action-buttons");
-    if (!actions || actions.querySelector("[data-bxf-codex]")) return;
-    const b = env.document.createElement("button");
-    b.type = "button";
-    b.dataset.bxfCodex = "1";
-    b.className = "bxf-codex-open";
-    b.innerHTML = `<i class="fa-solid fa-book-open" inert></i> ${env.game.i18n.localize("BUXA.Jr.Title")}`;
-    b.addEventListener("click", () => open());
-    actions.append(b);
-  });
-
   // Owner 2026-11-29: opening a journal ticks the player's evolution quests that ask to read it.
-  env.Hooks.on("renderApplicationV2", (app) => {
-    if (app?.id !== "bxf-codex" || env.game.user.isGM || !app.current) return;
-    const entry = env.game.journal?.get(app.current);
-    if (entry) readQuests(entry).catch(() => {});
-  });
-  const readQuests = (entry) => tickEvolutionQuests((env.game.actors?.contents ?? []).filter((a) => a.isOwner && a.type === "character"), (q) => doneBy(q) === "read" && q.read === entry.uuid);
+  const readQuests = async (entry) => {
+    if (env.game.user.isGM) return;
+    await tickEvolutionQuests((env.game.actors?.contents ?? []).filter((a) => a.isOwner && a.type === "character"), (q) => doneBy(q) === "read" && q.read === entry.uuid);
+  };
 
-  // The open journal follows changes (a revealed fog cell, a new winner) on every client.
-  env.Hooks.on("updateJournalEntry", (e) => { const app = applications.instances.get("bxf-codex"); if (app?.rendered && app.current === e.id) app.render(); });
+  // The open page follows changes (a revealed fog cell, a new winner) on every client.
+  for (const h of ["updateJournalEntry", "deleteJournalEntry"]) env.Hooks.on(h, (e) => app()?.refresh(e.id));
+  for (const h of ["createJournalEntryPage", "updateJournalEntryPage", "deleteJournalEntryPage"]) env.Hooks.on(h, (p) => app()?.refresh(p.parent?.id));
 
   // GM side: a player's quest click (accept; tick / count when the quest lets players advance) and board actions.
   authority?.register?.("journal.act", async ({ payload, senderId }) => {
@@ -116,5 +113,5 @@ export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
     return open(entry.id);
   }
 
-  return { Codex, JournalSheet: BuxaJournalSheet, open, openFromItem, isHidden };
+  return { JournalSheet: BuxaJournalSheet, open, openFromItem, isHidden };
 }

@@ -1,0 +1,22 @@
+{{!-- One control of a special rule. Context: a field of plusView. --}}
+{{#if list}}
+<div class="bxf-plus__list">
+  {{#each rows}}<div class="bxf-plus__line"><span class="bxf-plus__n">{{i}}</span><div class="bxf-plus__fields">{{#each fields}}{{> bxf-plus-field}}{{/each}}</div>{{#unless last}}<button type="button" class="bxf-ibtn" data-plus="edit" data-plus-path="{{path}}.del" aria-label="{{localize "BUXA.Config.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/unless}}</div>{{/each}}
+  {{#unless full}}<button type="button" class="bxf-plus__add" data-plus="edit" data-plus-path="{{path}}.add"><i class="fa-solid fa-plus" inert></i>{{addLabel}}</button>{{/unless}}
+</div>
+{{else if bonuses}}
+<div class="bxf-plus__f bxf-plus__f--wide{{#if bad}} is-bad{{/if}}"><span class="bxf-plus__lbl">{{label}}</span>
+  {{#each rows}}<span class="bxf-plus__bonus"><b>{{name}}</b><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.value" data-type="text" value="{{value}}" aria-label="{{name}}"><span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if flat}} is-on{{/if}}" data-seg-path="{{path}}.mode" data-seg-value="flat" aria-pressed="{{flat}}">+</button><button type="button" class="bxf-seg__opt{{#if percent}} is-on{{/if}}" data-seg-path="{{path}}.mode" data-seg-value="percent" aria-pressed="{{percent}}">%</button></span><button type="button" class="bxf-ibtn" data-plus="edit" data-plus-path="{{path}}.del" aria-label="{{localize "BUXA.Config.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></span>{{/each}}
+  <button type="button" class="bxf-plus__add" data-plus="give" data-plus-path="{{path}}.add"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Plus.AddBonus"}}</button>
+</div>
+{{else if pick}}
+<div class="bxf-plus__f"><span class="bxf-plus__lbl">{{label}}</span><div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}" data-seg-value="{{value}}" aria-pressed="{{selected}}">{{label}}</button>{{/each}}</div></div>
+{{else if flag}}
+<label class="bxf-plus__f"><span class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="{{path}}" {{#if value}}checked{{/if}}><span></span></span><span class="bxf-plus__lbl">{{label}}</span></label>
+{{else}}
+<label class="bxf-plus__f{{#if bad}} is-bad{{/if}}"><span class="bxf-plus__lbl">{{label}}</span>
+  {{~#if select}}<select data-path="{{path}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  {{~else if int}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}" data-type="text" value="{{value}}">{{#if unit}}<span class="bxf-plus__unit">{{unit}}</span>{{/if}}
+  {{~else}}<input type="text" data-path="{{path}}" data-type="text" value="{{value}}">{{/if~}}
+</label>
+{{/if}}

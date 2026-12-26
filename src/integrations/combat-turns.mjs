@@ -12,16 +12,18 @@ import { turnSteps, turnKey, countFrom, isDown } from "../core/combat/turns.mjs"
  * Verified: client/documents/combat.mjs `_manageTurnEvents` → `Hooks.callAll("combatTurnChange", this, previous, current)`,
  * applications/sidebar/tabs/combat-tracker.mjs `_onToggleDefeatedStatus`.
  *
- * deps: { env, events, effects: { tick(actor, phase, own, passed?) }, logger }
+ * deps: { env, events, effects: { tick(actor, phase, own, passed?), foresee?(actor, phase, own) }, logger,
+ *   cue?(list, phase): shows what is about to go off on the map; its damage or healing waits for it }
  * Emits on `events`: "combat:turn" { combat, end, start, passed, passedAll }, "combat:defeated" { combat, combatant, defeated }.
  * Public (R33): hooks "buxaframework.combatTurn", "buxaframework.combatantDefeated", "buxaframework.combatantRevived";
  * api.combat.snapshot(combat?) and api.combat.history() (active GM's client).
  */
 export const HISTORY_SIZE = 50;
 
-export function createCombatTurns({ env, events, effects, logger, marks = () => true }) {
+export function createCombatTurns({ env, events, effects, logger, marks = () => true, cue = null }) {
   const seen = new Map();
   const queues = new Map();
+  const inTurn = new Set();
   const history = [];
   // R33: a public hook for macros and other modules, and a short history (this session, the GM's client).
   function publish(name, data) {
@@ -46,10 +48,12 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
   function actorsOf(combat) {
     const map = new Map();
     for (const c of combat.combatants.contents) {
-      if (!c.actor) continue;
+      // A row whose token is gone falls back to the world actor: its effects are not this fight's.
+      if (!c.actor || (c.tokenId && c.sceneId && !c.token)) continue;
       const k = c.actor.uuid;
-      if (!map.has(k)) map.set(k, { actor: c.actor, ids: [] });
+      if (!map.has(k)) map.set(k, { actor: c.actor, ids: [], tokens: [] });
       map.get(k).ids.push(c.id);
+      if (c.token) map.get(k).tokens.push(c.token);
     }
     return [...map.values()];
   }
@@ -66,12 +70,22 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     const at = mark ? combat.turns.findIndex((t) => t.id === mark.combatantId) : -1;
     if (mark && at >= 0) mark = { ...mark, turn: at };
     const from = countFrom(previous, current, mark);
-    const step = from ? turnSteps(from, current, combat.turns.map((t) => t.id)) : null;
+    const step = from ? turnSteps(from, current, combat.turns.map((t) => t.id), new Set(combat.turns.filter((t) => t.isDefeated && t.id !== current.combatantId).map((t) => t.id))) : null;
     if (!step) return;
     try { await combat.update({ [`flags.${MODULE_ID}.turnMark`]: { round: current.round, turn: current.turn, combatantId: current.combatantId } }); } catch (error) { logger.error("turn mark could not be saved", error); return; }
     const actors = actorsOf(combat);
     const run = async (phase, id) => {
       if (!id) return;
+      if (cue) {
+        try {
+          const list = [];
+          for (const a of actors) {
+            const coming = await effects.foresee(a.actor, phase, a.ids.includes(id));
+            if (coming.length) list.push(...a.tokens.map((token) => ({ token, effects: coming })));
+          }
+          if (list.length) await cue(list, phase);
+        } catch (error) { logger.error(`turn ${phase} could not be shown`, error); }
+      }
       // Each actor on its own: one that fails (a broken effect, a token gone) never stops the others' turn.
       for (const a of actors) {
         try { await effects.tick(a.actor, phase, a.ids.includes(id)); } catch (error) { logger.error(`turn ${phase} failed for ${a.actor?.name}`, error); }
@@ -95,6 +109,13 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     // 0 HP before is caught too), and a defeated creature's turn is passed on at once.
     await sweep(combat);
     await skipDead(combat);
+  }
+
+  /** Whoever acts falls on its own turn (or the GM marks it): the turn goes on. During a turn change, its end does it. */
+  function onDefeated(c, changes) {
+    const combat = c.parent;
+    if (changes?.defeated !== true || !isGM() || !combat?.started || inTurn.has(combat.id) || combat.combatant?.id !== c.id) return;
+    skipDead(combat);
   }
 
   /** The current combatant is defeated: next turn (only when someone is still standing). */
@@ -153,11 +174,12 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     env.Hooks.on("combatTurnChange", (combat, previous, current) => {
       const p = { ...previous };
       const c = { ...current };
-      const run = (queues.get(combat.id) ?? Promise.resolve()).then(() => onTurn(combat, p, c)).catch((error) => logger.error("combat turn failed", error));
+      const run = (queues.get(combat.id) ?? Promise.resolve()).then(async () => { inTurn.add(combat.id); try { await onTurn(combat, p, c); } finally { inTurn.delete(combat.id); } }).catch((error) => logger.error("combat turn failed", error));
       queues.set(combat.id, run);
     });
     // An unlinked token's HP lives on its synthetic actor; Foundry reports it as an update of that actor.
     env.Hooks.on("updateActor", (actor, changes) => onActorUpdate(actor, changes));
+    env.Hooks.on("updateCombatant", onDefeated);
     env.Hooks.on("deleteCombat", (combat) => { seen.delete(combat.id); queues.delete(combat.id); });
   }
 

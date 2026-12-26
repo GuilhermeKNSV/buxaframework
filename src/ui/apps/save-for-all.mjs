@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { registerSettingsRun } from "./settings-runs.mjs";
 import { isCopyOf, updateCopyData, rewriteData, countIn, hasOwnChanges, refreshedInstance } from "../../core/items/save-for-all.mjs";
+import { esc } from "../../core/html.mjs";
 
 const effectsOn = (actor) => [...(actor.effects?.contents ?? actor.effects ?? [])];
 
@@ -64,6 +65,8 @@ export async function saveForAll({ env, gateway, template, next, oldRules, force
       const doc = {};
       if (d.name !== item.name) doc.name = d.name;
       if (d.img !== item.img) doc.img = d.img;
+      const masked = d.flags[MODULE_ID].masked;
+      if (masked !== item._source.flags[MODULE_ID].masked) doc.flags = { [MODULE_ID]: { masked } };
       const res2 = Object.keys(doc).length ? await gateway.update(item, doc, { context: { action: "item-save-for-all" } }) : { ok: true };
       note(res.ok && res2?.ok !== false);
     }
@@ -124,7 +127,6 @@ export async function saveForAll({ env, gateway, template, next, oldRules, force
 export function askSaveForAll(env, { name, where }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const esc = (t) => env.foundry.utils.escapeHTML?.(String(t)) ?? String(t);
   const tile = (n, label, sub) => (n ? `<div><b>${n}</b> ${label}${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : "");
   const list = (names) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", "));
   const content = `<div class="bxf-sfa"><p>${F("BUXA.SaveAll.Intro", { name: `<b>${esc(name)}</b>` })}</p>

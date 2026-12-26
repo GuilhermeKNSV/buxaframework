@@ -3,7 +3,7 @@
   .bxf.bxf-imenu {
     position: fixed; z-index: 10001; width: max-content; min-width: 210px; max-width: 280px; overflow: hidden; border-radius: 0;
     background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-surface-2) 96%, transparent), color-mix(in srgb, var(--bxf-surface-0) 97%, transparent));
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px rgba(255, 255, 255, 0.12), 0 18px 34px -10px rgba(0, 0, 0, 0.9), 0 0 0 1px black;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-line)), 0 18px 34px -10px rgba(0, 0, 0, 0.9), 0 0 0 1px black;
     backdrop-filter: blur(6px); transform-origin: left top; font-family: var(--bxf-font-sans);
   }
   .bxf.bxf-imenu[data-side="left"] { transform-origin: right top; }
@@ -12,8 +12,10 @@
   .bxf.bxf-imenu.is-out { animation: bxf-imenu-out 110ms ease-in forwards; pointer-events: none; }
   @keyframes bxf-imenu-in { from { opacity: 0; scale: 0.92; filter: blur(2px); } }
   @keyframes bxf-imenu-out { to { opacity: 0; scale: 0.96; } }
-  .bxf .bxf-imenu__head { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, transparent), transparent 85%); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-  .bxf .bxf-imenu__head b { overflow: hidden; color: var(--bxf-text-strong); font: 700 13.5px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-imenu__head { display: flex; align-items: center; gap: 6px; padding: 10px 10px 9px 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, transparent), transparent 85%); border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-imenu__head > span { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .bxf .bxf-imenu__head em { color: var(--bxf-invalid-ink, var(--bxf-invalid)); font: 600 11.5px/1.3 var(--bxf-font-sans); white-space: normal; }
+  .bxf .bxf-imenu__head b { overflow: hidden; color: var(--bxf-text-strong); font: 700 14px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-imenu__head small { color: var(--c); font: 700 10.5px var(--bxf-font-sans); letter-spacing: 0.07em; text-transform: uppercase; }
   .bxf .bxf-imenu__rows { display: flex; flex-direction: column; padding: 4px 0; max-height: min(60vh, 440px); overflow-y: auto; }
   .bxf.bxf-imenu button.bxf-imenu__row {
@@ -27,12 +29,37 @@
   .bxf .bxf-imenu__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .bxf .bxf-imenu__text small { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
   .bxf .bxf-imenu__row kbd { margin-left: auto; padding: 0 5px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; box-shadow: none; color: var(--bxf-ink-muted); font: 600 10px var(--bxf-font-sans); }
+  /* Opened with the mouse, the first row has the focus but not Foundry's ring. */
+  .bxf.bxf-imenu button:focus { outline: none; }
   .bxf.bxf-imenu button.bxf-imenu__row:hover, .bxf.bxf-imenu button.bxf-imenu__row:focus-visible { outline: none; color: var(--bxf-text-strong); background: linear-gradient(90deg, color-mix(in srgb, var(--bxf-accent) 16%, transparent), transparent); box-shadow: inset 2px 0 var(--bxf-accent); }
   .bxf.bxf-imenu button.bxf-imenu__row:disabled { cursor: default; opacity: 0.45; }
   .bxf.bxf-imenu button.bxf-imenu__row.is-danger { color: var(--bxf-invalid); }
   .bxf .bxf-imenu__row.is-danger svg { stroke: var(--bxf-invalid); }
   .bxf.bxf-imenu button.bxf-imenu__row.is-danger:hover, .bxf.bxf-imenu button.bxf-imenu__row.is-danger:focus-visible { background: linear-gradient(90deg, color-mix(in srgb, var(--bxf-invalid) 16%, transparent), transparent); box-shadow: inset 2px 0 var(--bxf-invalid); }
-  .bxf .bxf-imenu__sep { height: 1px; margin: 4px 0; background: rgba(255, 255, 255, 0.07); }
+  /* Board 127, menu 1: Adv · Dis · + on an attack's row; the row itself rolls it normally. */
+  .bxf.bxf-imenu.is-wide { min-width: 290px; max-width: 340px; }
+  .bxf .bxf-imenu__line { display: flex; align-items: center; padding-right: 10px; border-bottom: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); transition: background 0.12s; }
+  .bxf .bxf-imenu__line:last-child { border-bottom: none; }
+  .bxf .bxf-imenu__line .bxf-imenu__row { flex: 1; min-width: 0; }
+  .bxf .bxf-imenu__line:hover { background: color-mix(in srgb, var(--bxf-accent) 9%, transparent); }
+  .bxf.is-wide .bxf-imenu__text > span { color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf .bxf-imenu__text em { color: var(--bxf-invalid); font-style: normal; }
+  .bxf .bxf-imenu__mods { display: flex; flex: none; }
+  .bxf.bxf-imenu button.bxf-imenu__mod, .bxf.bxf-imenu button.bxf-imenu__tool {
+    display: grid; place-items: center; width: auto; min-width: 26px; height: 26px; min-height: 0; margin: 0 0 0 -1px; padding: 0 7px; border: 1px solid var(--bxf-line-strong); border-radius: 0;
+    background: var(--bxf-surface-1); box-shadow: none; color: var(--bxf-text-body); font: 600 12px/1 var(--bxf-font-sans); cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .bxf.bxf-imenu button.bxf-imenu__mod:hover, .bxf.bxf-imenu button.bxf-imenu__mod:focus-visible, .bxf.bxf-imenu button.bxf-imenu__tool:hover, .bxf.bxf-imenu button.bxf-imenu__tool:focus-visible { position: relative; z-index: 1; outline: none; border-color: var(--bxf-accent); color: var(--bxf-text-strong); background: color-mix(in srgb, var(--bxf-accent) 24%, var(--bxf-surface-1)); }
+  .bxf.bxf-imenu button.bxf-imenu__mod.is-on { position: relative; border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf .bxf-imenu__tool svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bxf.bxf-imenu button.bxf-imenu__tool { margin-left: 0; }
+  .bxf.bxf-imenu button.bxf-imenu__tool.is-danger { color: var(--bxf-invalid); }
+  .bxf.bxf-imenu button.bxf-imenu__tool.is-danger:hover, .bxf.bxf-imenu button.bxf-imenu__tool.is-danger:focus-visible { border-color: var(--bxf-invalid); background: color-mix(in srgb, var(--bxf-invalid) 22%, var(--bxf-surface-1)); }
+  .bxf.bxf-imenu input.bxf-imenu__bonus { width: 48px; height: 26px; margin: 0 0 0 -1px; padding: 0 5px; border: 1px solid var(--bxf-accent); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 700 13px var(--bxf-font-sans); }
+  .bxf .bxf-imenu__row img { flex: none; width: 26px; height: 26px; border: 1px solid var(--bxf-line-strong); object-fit: cover; }
+  .bxf.bxf-imenu.is-carrying { opacity: 0.35; }
+  .bxf.bxf-imenu__ghost { position: fixed; left: 0; top: 0; z-index: 10002; padding: 5px 10px; border: 1px solid var(--bxf-accent); background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); pointer-events: none; }
+  .bxf .bxf-imenu__sep { height: 1px; margin: 4px 0; background: var(--bxf-line); }
   /* The thing that was right-clicked. */
   .bxf-imenu-focus.bxf-imenu-focus.bxf-imenu-focus { outline: 2px solid var(--bxf-accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .bxf.bxf-imenu.is-in, .bxf.bxf-imenu.is-in button.bxf-imenu__row, .bxf.bxf-imenu.is-out { animation: none; } }

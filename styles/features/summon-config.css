@@ -1,0 +1,98 @@
+/* Summon settings (owner pick 2026-12-24, board 130 A) and the Summon page of an item's Configure window. */
+@layer bxf.features {
+  .bxf.bxf-player-sheet .bxf-configure-btn { width: auto; padding: 0 8px; font: 500 11px var(--bxf-font-sans); border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); color: var(--bxf-ink); }
+
+  .bxf.bxf-summoncfg .window-content { container: bxfsum / inline-size; padding: 0; background: var(--bxf-surface-0); overflow: hidden; }
+  .bxf.bxf-summoncfg .bxf-config__nav { margin-top: 10px; }
+  .bxf .bxf-sumlive { width: 330px; box-sizing: border-box; }
+  @container bxfsum (max-width: 900px) { .bxf .bxf-sumlive { display: none; } }
+
+  .bxf .bxf-sumcfg__cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; color: var(--bxf-ink-muted); font: 700 12.5px/1.2 var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+  .bxf .bxf-sumcfg__cap .bxf-btn { font: 500 12px var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
+  .bxf .bxf-sumcfg__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bxf .bxf-sumcfg__stat { display: flex; flex-direction: column; gap: 10px; }
+
+  /* On the map: its own token, or a picture on its summoner. */
+  .bxf .bxf-sumcfg__ways, .bxf .bxf-sumcfg__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bxf .bxf-config :is(.bxf-sumcfg__way, .bxf-sumcfg__tile, .bxf-sumpick__one, .bxf-sumcall) {
+    display: flex; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 46px; margin: 0; padding: 8px 12px; box-sizing: border-box;
+    border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-ink-faint); font: 600 14px/1.3 var(--bxf-font-sans); text-align: left; cursor: pointer;
+    transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+  }
+  .bxf .bxf-config :is(.bxf-sumcfg__way, .bxf-sumcfg__tile, .bxf-sumpick__one, .bxf-sumcall):hover { border-color: var(--bxf-line-strong); color: var(--bxf-ink); }
+  .bxf .bxf-config :is(.bxf-sumcfg__way, .bxf-sumcfg__tile, .bxf-sumpick__one, .bxf-sumcall, .bxf-sumpick__card):focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
+  .bxf .bxf-config :is(.bxf-sumcfg__way, .bxf-sumcfg__tile, .bxf-sumpick__one).is-on { border-color: color-mix(in srgb, var(--bxf-accent) 65%, var(--bxf-line)); background: linear-gradient(180deg, var(--bxf-surface-2), var(--bxf-surface-1)); color: var(--bxf-text-strong); }
+  .bxf .bxf-config .bxf-sumcfg__tile.is-sel { border-color: var(--bxf-accent); box-shadow: inset 0 0 0 1px var(--bxf-accent); }
+  .bxf .bxf-sumcfg__tile b { flex: none; font-weight: 600; }
+  .bxf .bxf-sumcfg__tile span { flex: 1; min-width: 0; overflow: hidden; color: var(--bxf-ink-muted); font-weight: 500; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-sumcfg__tile .is-grow { color: var(--bxf-bonus); font-weight: 600; }
+  .bxf .bxf-sumcfg__mini { position: relative; flex: none; width: 56px; height: 56px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-sumcfg__mini img { position: absolute; inset: 4px; width: 46px; height: 46px; object-fit: contain; border: none; }
+  .bxf .bxf-sumcfg__mini.is-image img:first-child:not(:last-child) { inset: 14px auto auto 4px; width: 34px; height: 34px; }
+  .bxf .bxf-sumcfg__mini.is-image img:last-child:not(:first-child) { inset: 2px 2px auto auto; width: 36px; height: 36px; }
+  .bxf-summoncfg .bxf-stage { position: relative; height: 280px; overflow: hidden; border: 1px solid var(--bxf-line-strong); background-color: var(--bxf-surface-0); background-image: linear-gradient(var(--bxf-line) 1px, transparent 1px), linear-gradient(90deg, var(--bxf-line) 1px, transparent 1px); background-size: 64px 64px; background-position: center; }
+  .bxf-summoncfg .bxf-stage__host { position: absolute; z-index: 1; left: calc(50% - 32px); top: calc(50% - 32px); width: 64px; height: 64px; pointer-events: none; }
+  .bxf-summoncfg .bxf-stage__host:empty { border: 1px dashed var(--bxf-ink-muted); background: var(--bxf-surface-2); }
+  .bxf-summoncfg .bxf-stage :is(.bxf-stage__host, .bxf-stage__pic) > img { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; user-select: none; pointer-events: none; }
+  .bxf-summoncfg .bxf-stage__pic { position: absolute; z-index: 2; cursor: grab; touch-action: none; }
+  .bxf-summoncfg .bxf-stage__pic.is-behind { z-index: 0; }
+  .bxf-summoncfg .bxf-stage__pic:active { cursor: grabbing; }
+  .bxf-summoncfg .bxf-stage__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .bxf-summoncfg .bxf-stage__alpha { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 140px; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf-summoncfg .bxf-stage__alpha input { flex: 1; min-width: 60px; margin: 0; }
+
+  /* A label and its control. */
+  .bxf .bxf-config .bxf-sumrow { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--bxf-line) 55%, transparent); color: var(--bxf-ink-muted); font-size: 13.5px; }
+  .bxf .bxf-sumrow > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .bxf-sumrow i { color: var(--bxf-text-body); font-style: normal; }
+  .bxf .bxf-config .bxf-sumrow input { flex: none; width: 54px; height: 28px; text-align: center; }
+  .bxf .bxf-config .bxf-sumrow select { flex: 1 1 120px; width: auto; min-width: 0; height: 28px; }
+  .bxf .bxf-config .bxf-sumrow .bxf-seg { height: auto; }
+  .bxf .bxf-config .bxf-sumrow .bxf-seg__opt { min-height: 26px; }
+  .bxf .bxf-sumcfg__aura { padding: 10px 14px 6px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--bxf-bonus); background: var(--bxf-surface-1); }
+  .bxf .bxf-sumcfg__line { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+  .bxf .bxf-config .bxf-sumcfg__auraname { flex: 1; min-width: 0; height: 30px; font-weight: 600; }
+  .bxf .bxf-sumcfg__line .bxf-btn { flex: none; width: auto; }
+
+  /* Who calls it */
+  .bxf .bxf-config .bxf-sumcall { border-left: 3px solid var(--r); background: var(--bxf-surface-1); }
+  .bxf :is(.bxf-sumcall, .bxf-sumpick__one, .bxf-sumpick__card) img { flex: none; width: 40px; height: 40px; object-fit: contain; border: none; }
+  .bxf :is(.bxf-sumcall, .bxf-sumpick__one, .bxf-sumpick__card) > span:not(.bxf-btn) { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .bxf :is(.bxf-sumcall, .bxf-sumpick__one, .bxf-sumpick__card) em { overflow: hidden; color: var(--bxf-ink-muted); font-style: normal; font-size: 12.5px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-sumcall b { color: var(--r); }
+
+  /* The summon's sheet as it will look */
+  .bxf .bxf-sumlive__card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--bxf-line); background: linear-gradient(180deg, var(--bxf-surface-2), var(--bxf-surface-0) 130px); }
+  .bxf .bxf-sumlive__head { display: flex; align-items: center; gap: 12px; }
+  .bxf .bxf-sumlive__head > div { min-width: 0; }
+  .bxf .bxf-sumlive__head img { flex: none; width: 66px; height: 66px; object-fit: contain; border: none; }
+  .bxf .bxf-sumlive__head h3 { margin: 0; border: none; overflow-wrap: anywhere; color: var(--bxf-text-strong); font: 700 21px/1.1 var(--bxf-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
+  .bxf .bxf-sumlive__head span { color: var(--bxf-ink-muted); font-size: 13px; }
+  .bxf .bxf-sumlive__bar > span { display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--bxf-text-body); font: 700 13px/1.2 var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-sumlive__bar > i { display: block; height: 8px; background: linear-gradient(90deg, var(--c) var(--f), var(--bxf-surface-3) var(--f)); }
+  .bxf .bxf-sumlive__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .bxf .bxf-sumlive__tiles span { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-sumlive__tiles i { overflow: hidden; color: var(--bxf-ink-muted); font: 700 12px var(--bxf-font-display); letter-spacing: 0.08em; text-overflow: ellipsis; text-transform: uppercase; }
+  .bxf .bxf-sumlive__tiles b { color: var(--bxf-text-strong); font-size: 16px; }
+  .bxf .bxf-sumlive__aura { padding: 8px 12px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--bxf-bonus); background: var(--bxf-surface-1); color: var(--bxf-ink-muted); font-size: 13px; line-height: 1.45; }
+  .bxf .bxf-sumlive__aura b { color: var(--bxf-text-strong); }
+  .bxf .bxf-sumlive__aura em { display: block; color: var(--bxf-text-body); font-style: normal; }
+
+  /* An item or skill: the summon it calls */
+  .bxf .bxf-sumpick { flex: none; }
+  .bxf .bxf-sumpick__card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--bxf-line); background: linear-gradient(180deg, var(--bxf-surface-2), var(--bxf-surface-1)); cursor: pointer; list-style: none; }
+  .bxf .bxf-sumpick__card::-webkit-details-marker { display: none; }
+  .bxf .bxf-sumpick__card img { width: 56px; height: 56px; }
+  .bxf .bxf-sumpick__card b { color: var(--bxf-text-strong); font-size: 17px; font-weight: 700; }
+  .bxf .bxf-sumpick__card .bxf-btn { flex: none; width: auto; }
+  .bxf .bxf-sumpick__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .bxf .bxf-sumpick > .bxf-sumpick__list { padding: 10px; border: 1px solid var(--bxf-line); border-top: none; background: var(--bxf-surface-0); }
+  .bxf .bxf-config .bxf-sumpick__one { color: var(--bxf-text-body); }
+  .bxf .bxf-config .bxf-sumpick__one.is-none { color: var(--bxf-ink-muted); }
+  .bxf .bxf-sumrule { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+  @container (min-width: 640px) { .bxf .bxf-sumrule { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bxf .bxf-sumbox { padding: 6px 14px 12px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-config .bxf-sumbox .bxf-sumrow { grid-template-columns: 72px minmax(0, 1fr); }
+  .bxf .bxf-config .bxf-sumbox .bxf-sumrow select { flex-basis: 80px; }
+  .bxf .bxf-sumbox .bxf-sumcfg__cap:not(:first-child) { margin-top: 6px; }
+}

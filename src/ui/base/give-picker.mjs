@@ -1,5 +1,6 @@
 import { openPopover } from "./popover.mjs";
 import { catalog } from "./gives.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * The Give picker (board 65 A): everything an item, skill or tree node can give, grouped, each with its icon;
@@ -36,7 +37,6 @@ export function openGivePicker({ root, anchor, scope, current = null, title, onP
 /** The picker's markup (also used by the preview tool). */
 export function givePickerHtml(cat, current, title, extra = []) {
   const on = current ? cat.find(current)?.value : "";
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const tile = (e) => `<button type="button" class="bxf-give__tile${e.value === on ? " is-on" : ""}" data-pop="${esc(e.value)}" data-words="${esc(`${e.label} ${e.sub}`.toLowerCase())}" style="--gc: ${esc(e.color)}">`
     + `<span class="bxf-giveic"><img src="${esc(e.icon)}" alt=""></span><span class="bxf-give__name"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small></span></button>`;
   const groups = [...cat.groups, ...extra].map((g) => `<section class="bxf-give__grp" data-grp><span class="bxf-give__cap">${esc(g.label)}</span><div class="bxf-give__tiles">${g.entries.map(tile).join("")}</div></section>`).join("");

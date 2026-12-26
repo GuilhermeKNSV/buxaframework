@@ -5,7 +5,7 @@
   <div class="bxf-drops__row is-head" aria-hidden="true"><span></span><span>{{localize "BUXA.Drops.Item"}}</span><span>{{localize "BUXA.Drops.Chance"}}</span><span>{{localize "BUXA.Drops.Quantity"}}</span><span>{{localize "BUXA.Drops.Where"}}</span></div>
   {{#each rows}}
   <div class="bxf-drops__row" data-drop-id="{{id}}" style="--c: {{color}}" role="button" tabindex="0">
-    <span class="bxf-drops__art"><img src="{{img}}" alt="" draggable="false"></span>
+    <span class="bxf-drops__art"><bxf-material mode="tile" r="{{color}}"></bxf-material><img src="{{img}}" alt="" draggable="false"></span>
     <span class="bxf-drops__name">{{name}}</span>
     <span class="bxf-drops__chance"><span>{{chance}}%</span><i><u style="width: {{chance}}%"></u></i></span>
     <span class="bxf-drops__qty">{{qty}}</span>

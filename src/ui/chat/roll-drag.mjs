@@ -52,11 +52,10 @@ export function createRollDrag({ env }) {
     label.hidden = true;
     let target = null;
     let shift = false;
-    let last = { x: sx, y: sy };
 
     // Owner 2026-12-13: no green heal slot popping up beside the creature (it showed on every damage drag). Holding
     // Shift turns the drop into a heal: the corners and the label go green.
-    function paint(x, y) {
+    function paint() {
       const heal = shift && Boolean(target);
       if (!target) { mark.hidden = true; label.hidden = true; return; }
       const r = target.rect;
@@ -75,10 +74,9 @@ export function createRollDrag({ env }) {
       if (!moved) { moved = true; doc.body.append(ghost, mark, label); fromEl?.classList.add("is-dragging"); }
       ghost.style.left = `${ev.clientX}px`;
       ghost.style.top = `${ev.clientY}px`;
-      last = { x: ev.clientX, y: ev.clientY };
       shift = ev.shiftKey === true;
       target = targetAt(ev.clientX, ev.clientY);
-      paint(ev.clientX, ev.clientY);
+      paint();
     }
     function stop() {
       doc.removeEventListener("pointermove", move, true);
@@ -117,7 +115,7 @@ export function createRollDrag({ env }) {
     }
     function keys(ev) {
       if (ev.key === "Escape" && ev.type === "keydown") { ev.preventDefault(); ev.stopPropagation(); return stop(); }
-      if (ev.key === "Shift" && moved) { shift = ev.type === "keydown"; paint(last.x, last.y); }
+      if (ev.key === "Shift" && moved) { shift = ev.type === "keydown"; paint(); }
     }
     doc.addEventListener("pointermove", move, true);
     doc.addEventListener("pointerup", up, true);

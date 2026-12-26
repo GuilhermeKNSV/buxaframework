@@ -1,6 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+import { esc } from "../../core/html.mjs";
 
 /** How long the showcase stays on screen (ms), then it slides away. Reduced motion: a short fade. */
 export const SHOWCASE_MS = 3400;

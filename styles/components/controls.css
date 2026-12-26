@@ -45,7 +45,6 @@
   .bxf .bxf-tab.is-active { color: var(--bxf-ink); }
   .bxf .bxf-tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--bxf-accent); }
   .bxf .bxf-tab__count { margin-left: 6px; font: 500 11px/1 var(--bxf-font-sans); color: var(--bxf-ink-faint); letter-spacing: 0; }
-  .bxf .bxf-tabs--small .bxf-tab { height: 24px; padding: 0 10px; font-size: 12px; }
   .bxf .bxf-tab-panel:not(.is-active) { display: none; }
 
   .bxf .bxf-number {
@@ -77,6 +76,7 @@
 
   /* Footer of every Buxa dialog (DialogV2 renders it inside .window-content, where base.css resets buttons).
      Approved look: design m3/Rolls and m3/Dialogs (plain button, gold default). */
+  .bxf.bxf-dialog .dialog-content input:is([type="text"], [type="number"]) { height: 32px; font-size: 15px; }
   .bxf.bxf-dialog .form-footer { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--bxf-line); }
   .bxf.bxf-dialog .form-footer button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; height: 32px; min-width: 80px; padding: 0 16px; margin: 0;

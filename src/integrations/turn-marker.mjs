@@ -96,6 +96,8 @@ export function installTurnMarker({ env, enabled, style = () => "pointer", boss 
       if (g.destroyed || token.destroyed) { env.canvas.app?.ticker?.remove(tick); return; }
       const t = ((env.performance?.now?.() ?? Date.now()) - start) / 1000;
       g.clear();
+      // The pointer stands over the unit's effects (token-effects.mjs), not on them.
+      g.y = style() === "pointer" ? -(token.bxfEffectsHigh ?? 0) : 0;
       for (const sh of markerShapes(style(), token.w, token.h, t, still(), { boss: boss(token) })) {
         if (sh.kind === "poly") g.beginFill(sh.color, sh.alpha).drawPolygon(sh.points).endFill();
         else if (sh.line) g.lineStyle(sh.line, sh.color, sh.alpha).drawRect(sh.x, sh.y, sh.w, sh.h).lineStyle(0);

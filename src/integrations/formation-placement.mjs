@@ -1,5 +1,6 @@
 import { placementSpot } from "../core/combat/encounter.mjs";
 import { unplaced } from "../services/encounter.mjs";
+import { esc } from "../core/html.mjs";
 
 /**
  * Placing a planned group (board 52 B, owner 2026-11-14): every NPC of a plan that joined "not placed" follows the
@@ -9,7 +10,6 @@ import { unplaced } from "../services/encounter.mjs";
  *
  * deps: { env, encounter: { place(combat, combatant, point, grid, rect, taken) }, notify: { warn } }
  */
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export const formationOf = (c) => c?.flags?.buxaframework?.formation ?? null;
 

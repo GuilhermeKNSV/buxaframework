@@ -1,6 +1,8 @@
+import { cleanRarity } from "../../core/rarity.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { buxaRulesOf, isPickable } from "./buxa-items.mjs";
 import { PICK_TABS, pickerHtml } from "./picker-view.mjs";
+import { isInternalFolder, realJournals } from "../../core/journal/internal.mjs";
 
 /**
  * One picker for anything (board 117 A, owner 2026-12-12). Every drop box in a Buxa window gets a "Choose…" button;
@@ -13,7 +15,7 @@ import { PICK_TABS, pickerHtml } from "./picker-view.mjs";
 /** The drop boxes that get a Choose… button, and the tab each opens on (a box can say its own: data-pick-tab). */
 export const PICK_ZONES = Object.freeze([
   ["[data-tc-drop]", "items", true], ["[data-ins-drop]", "items", false], ["[data-thing-drop]", "items", false],
-  ["[data-att-drop]", "effects", false], ["[data-skc-drop]", "skills", false], ['[data-op-drop="key"]', "items", false]
+  ["[data-skc-drop]", "skills", false], ['[data-op-drop="key"]', "items", false]
 ]);
 const RECENT = "bxf-pick-recent";
 let Picker = null;
@@ -79,8 +81,8 @@ function makePickerClass(env) {
     const rules = buxaRulesOf(d);
     if (!rules || !isPickable(d)) return null;
     const kind = rules.kind ?? "item";
-    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: rules.rarity ?? "common", kind, doc: "Item", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null,
-      sub: [L(`BUXA.Rarity.${rules.rarity ?? "common"}`), kind === "item" ? "" : kindName(kind)].filter(Boolean).join(" · ") };
+    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: cleanRarity(rules.rarity, "common"), kind, doc: "Item", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null,
+      sub: [L(`BUXA.Rarity.${cleanRarity(rules.rarity, "common")}`), kind === "item" ? "" : kindName(kind)].filter(Boolean).join(" · ") };
   };
   const journalOf = (d) => ({ uuid: d.uuid, name: d.name ?? "?", img: "", kind: "journal", doc: "JournalEntry", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null, sub: "" });
   let packs = null;
@@ -106,8 +108,8 @@ function makePickerClass(env) {
 
     #data() {
       return {
-        folders: [...(env.game.folders ?? [])].filter((f) => f.type === "Item" || f.type === "JournalEntry").map((f) => ({ id: f.id, name: f.name, parent: f._source?.folder ?? null, sort: f.sort ?? 0, type: f.type })),
-        things: [...[...(env.game.items ?? [])].map(itemOf).filter(Boolean), ...[...(env.game.journal ?? [])].map(journalOf)],
+        folders: [...(env.game.folders ?? [])].filter((f) => f.type === "Item" || (f.type === "JournalEntry" && !isInternalFolder(f))).map((f) => ({ id: f.id, name: f.name, parent: f._source?.folder ?? null, sort: f.sort ?? 0, type: f.type })),
+        things: [...[...(env.game.items ?? [])].map(itemOf).filter(Boolean), ...realJournals(env.game.journal).map(journalOf)],
         packs: this.packList, recent: recent()
       };
     }

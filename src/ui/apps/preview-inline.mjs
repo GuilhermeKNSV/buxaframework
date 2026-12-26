@@ -1,5 +1,6 @@
 import { richHtml } from "../base/text-tools.mjs";
 import { typeAt, removeAt } from "../../core/items/rich-paint.mjs";
+import { esc } from "../../core/html.mjs";
 
 /**
  * Writing right on Configure's preview card (board 118 A; owner 2026-12-12: "let me rewrite it in the preview").
@@ -8,7 +9,6 @@ import { typeAt, removeAt } from "../../core/items/rich-paint.mjs";
  * data-path: the window saves it to the draft, and the formatting bar under the preview works on the same box.
  * o: { doc, scope, onDone() }  → { start(el, proxy, { rich, point }), attach(el), stop(), host(), contains(node) }
  */
-const escLine = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const WORDCH = /[\p{L}\p{N}'’_-]/u;
 const LIST = /^(\s*[•◦▸▹◆◇✦★→–-]\s)/;
 
@@ -19,7 +19,7 @@ export function editHtml(text, rich) {
     const start = at;
     at += line.length + 1;
     let body = rich ? richHtml(line).replace(/data-(at|line)="(\d+)"/g, (m, k, n) => `data-${k}="${Number(n) + start}"`)
-      : line ? `<span data-at="${start}">${escLine(line)}</span>` : "";
+      : line ? `<span data-at="${start}">${esc(line)}</span>` : "";
     // The card drops spaces at the end of a line; while writing they show, or the caret could not pass them.
     const tail = rich ? /[ \t]+$/.exec(line) : null;
     if (tail) {

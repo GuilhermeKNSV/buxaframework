@@ -1,23 +1,25 @@
 import { STAT_KEYS } from "../../core/gives/catalog.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { linkOf, provideLink } from "../base/links.mjs";
-import { readWallet, walletFlag } from "../../core/economy/economy.mjs";
+import { createTreeCosts } from "./tree-costs.mjs";
 import { diceStatsOf, worldProgression } from "../base/formula-context.mjs";
-import { MODULE_ID } from "../../data/module.mjs";
+import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { createTreeBuilds } from "../../services/tree-builds.mjs";
 import { createTrees } from "../../services/trees.mjs";
 import { createTreesTabClass, registerTreesTab } from "./trees-tab.mjs";
-import { createTreeConfigClass } from "./tree-config.mjs";
 import { createSheetTrees } from "./sheet-trees.mjs";
 import { createTreeEditorClass } from "./tree-editor.mjs";
-import { createTreeOverviewClass } from "./tree-overview.mjs";
+import { createPlayerTreeClass } from "./player-tree.mjs";
+import { createNewTreeClass } from "./new-tree.mjs";
 import { setupTreeChat } from "./tree-chat.mjs";
 import { createEditorShare } from "./editor-share.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
 import { createItemThings } from "../../services/item-things.mjs";
-import { gmItemPoint, useUpItem } from "../../services/tree-item-point.mjs"; import { esc as escName } from "./tree-html.mjs";
+import { gmItemPoint, useUpItem } from "../../services/tree-item-point.mjs";
+import { esc } from "../../core/html.mjs";
+import { isInternalFolder, isInternalJournal } from "../../core/journal/internal.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
@@ -33,12 +35,12 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   // What a stat reward changes, in words: dnd5e's ability names, else the key.
   statLabel ??= (t) => targets().find((x) => x.value === `${t?.kind}:${t?.key}:${t?.field}`)?.label ?? t?.key ?? "";
   const L = (k) => env.game.i18n.localize(k);
-  const isFolder = (f) => f?.getFlag?.(MODULE_ID, "treesFolder") === true;
   async function folder() {
-    const found = env.game.folders.find((f) => f.type === "JournalEntry" && isFolder(f));
+    const found = env.game.folders.find((f) => f.type === "JournalEntry" && isInternalFolder(f));
     return found ?? env.getDocumentClass("Folder").create({ name: L("BUXA.Tree.FolderName"), type: "JournalEntry", flags: { [MODULE_ID]: { treesFolder: true } } });
   }
   const refundOpt = { buxaTreeRefund: true };
+  const costs = createTreeCosts({ env });
   const rewards = createTreeRewards({
     moduleId: MODULE_ID,
     // Board 101: DNA through the DNA service (provided once DNA is set up).
@@ -61,10 +63,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       }
     },
     wallet: {
-      add: async (actor, cur, n) => {
-        const w = readWallet(actor._source?.flags?.[MODULE_ID]?.wallet);
-        await actor.update({ [`flags.${MODULE_ID}.wallet`]: walletFlag({ ...w, [cur]: Math.max(0, (w[cur] ?? 0) + n) }) });
-      }
+      add: costs.addMoney
     },
     skills: skills ?? { teach: async () => ({ ok: false, reason: "no-skill" }) },
     effects: effects ?? { dropCondition: async () => ({ ok: false }) },
@@ -100,11 +99,11 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     },
     questDone: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?._source?.flags?.[MODULE_ID]?.journal?.quest?.status === "done",
     hasItem: (actor, uuid) => [...(actor?.items ?? [])].some((i) => i.uuid === uuid || i._source?.flags?.[MODULE_ID]?.origin === uuid || i._source?._stats?.compendiumSource === uuid),
+    questsDone: costs.questsDone, chargeRefund: costs.chargeRefund,
     isGM: () => env.game.user?.isGM === true,
     playersRefund: () => env.game.settings.get(MODULE_ID, "playersRemove") === true
   });
 
-  const TreeConfig = createTreeConfigClass(env.foundry.applications, BuxaAppMixin, { env, trees });
   // What a stat reward can change: abilities (score, modifier), Buxa resources (max), HP max, damage reduction.
   const targets = () => {
     const out = [];
@@ -121,10 +120,10 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   // Needs (board 60 B): the system's abilities, and the class identifiers this world knows (world items and characters).
   const abilities = () => (worldProgression()?.attributes?.length ? worldProgression().attributes.map((a) => ({ value: a.id, label: a.label })) : Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) })));
   const classes = () => [...new Set([...(env.game.items ?? []), ...[...(env.game.actors ?? [])].flatMap((x) => [...x.items])].filter((i) => i.type === "class").map((i) => i.system?.identifier).filter(Boolean))].sort();
-  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes, openAssign: (id) => TreeConfig.open(id, "assign") });
-  // Board 60 D: the GM's overview table (with history) and "give points to the table" in chat.
-  const TreeOverview = createTreeOverviewClass(env.foundry.applications, BuxaAppMixin, { env, trees, openAssign: (id) => TreeConfig.open(id, "assign") });
+  // Board 60 D: "give points to the table" in chat.
   const chat = setupTreeChat({ env, trees });
+  // Board 134 A: one window for the whole tree (Build · Points and rules · Characters · History).
+  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes, giveTable: (id) => chat.giveTable(id) });
   // Board 60 E: a tree to / from a .json file (an imported tree is a new tree, assigned to no one).
   const files = createEditorShare({ env, newId: () => env.foundry.utils.randomID(12) });
   async function importNew() {
@@ -136,33 +135,26 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     notices.info(env.game.i18n.format("BUXA.Tree.Imported", { name: tree.name }));
     TreeEditor.open(r.id);
   }
+  // Board 134: a character's trees in a window of their own; the drawing and its frame are one partial.
+  const PlayerTree = createPlayerTreeClass(env.foundry.applications.api, BuxaAppMixin, { env, trees, tab: () => sheetTab });
+  env.Hooks.once("setup", () => env.foundry.applications.handlebars.loadTemplates({ "bxf-tree-play": `${TEMPLATE_ROOT}/trees/play.hbs` }));
   const open = {
-    settings: (id) => TreeConfig.open(id, "settings"),
-    assign: (id) => TreeConfig.open(id, "assign"),
-    editor: (id) => TreeEditor.open(id),
-    overview: (id) => TreeOverview.open(id),
+    settings: (id) => TreeEditor.open(id, "rules"),
+    assign: (id) => TreeEditor.open(id, "people"),
+    editor: (id) => TreeEditor.open(id, "build"),
+    overview: (id) => TreeEditor.open(id, "history"),
     giveTable: (id) => chat.giveTable(id),
     exportFile: (id) => { const t = trees.get(id); if (t) files.download(t.tree); },
     importNew,
-    character: async (actorId, treeId) => {
-      const sheet = env.game.actors.get(actorId)?.sheet;
-      if (!sheet) return;
-      sheetTab.select(sheet, treeId);
-      await sheet.render({ force: true });
-      sheet.element?.querySelector('nav[data-bxf-tab-group="sheet"] [data-bxf-tab="trees"]')?.click();
-    }
+    newTree: (kind) => NewTree.open(kind),
+    character: (actorId, treeId) => { const a = env.game.actors.get(actorId); if (a) PlayerTree.open(a, treeId); }
   };
+  const NewTree = createNewTreeClass(env.foundry.applications.api, BuxaAppMixin, { env, trees, open });
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 
   // Builds (board 60 C): swapping is out of combat only or uses up an item, when the tree says so.
   const inCombat = (actor) => [...(env.game.combats ?? [])].some((c) => c.started && c.combatants.some((x) => x.actor?.id === actor.id));
-  async function takeItem(actor, uuids) {
-    const item = [...actor.items].find((x) => [x.uuid, x._source.flags?.[MODULE_ID]?.origin, x._source._stats?.compendiumSource].some((u) => u && uuids.includes(u)));
-    if (!item) return false;
-    // → the undo that gives the item back when the swap fails after it was used up.
-    try { return await useUpItem(actor, item); } catch (error) { console.error("Buxa | build swap item could not be used up", error); return false; }
-  }
-  const builds = createTreeBuilds({ trees, inCombat, takeItem });
+  const builds = createTreeBuilds({ trees, inCombat, takeItem: costs.takeItem });
   function buildOp(p, byGM) {
     const i = Number.isInteger(p.index) ? p.index : -1;
     switch (p.action) {
@@ -257,7 +249,6 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const who = get("treeLearnChat") ?? "all";
     if (who === "off") return;
     const CM = env.CONFIG.ChatMessage.documentClass;
-    const esc = env.foundry.utils.escapeHTML ?? ((x) => x);
     const content = `<div class="bxf-tt-chat">${node.img ? `<img src="${esc(node.img)}" alt="">` : ""}<p>${env.game.i18n.format("BUXA.TreeSheet.LearnChat", { actor: esc(actor.name), node: esc(node.label || L("BUXA.TreeNode.Unnamed")), tree: esc(t.tree.name) })}</p></div>`;
     CM.create({ content, speaker: CM.getSpeaker({ actor }), ...(who === "gm" ? { whisper: CM.getWhisperRecipients("GM").map((u) => u.id) } : {}) }).catch(() => {});
   }
@@ -282,11 +273,11 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const ask = (title, content, buttons) => env.foundry.applications.api.DialogV2.wait({ window: { title: L(title) }, classes: ["bxf", "bxf-dialog"], content: `<p>${content}</p>`, buttons, rejectClose: false }).catch(() => null);
     if (choices.length > 1) {
       const onlyPoints = choices.every((c) => c.kind === "point");
-      const at = await ask(onlyPoints ? "BUXA.TreeSheet.PointTitle" : "BUXA.TreeSheet.ItemTitle", F(onlyPoints ? "BUXA.TreeSheet.PointAsk" : "BUXA.TreeSheet.ItemAsk", { item: escName(item.name) }), choices.map((c, i) => ({ action: String(i), label: c.label })));
+      const at = await ask(onlyPoints ? "BUXA.TreeSheet.PointTitle" : "BUXA.TreeSheet.ItemTitle", F(onlyPoints ? "BUXA.TreeSheet.PointAsk" : "BUXA.TreeSheet.ItemAsk", { item: esc(item.name) }), choices.map((c, i) => ({ action: String(i), label: c.label })));
       if (at === null || at === undefined) return { ok: false, reason: "cancelled" };
       pick = choices[Number(at)];
     } else if (pick.kind !== "point") {
-      const yes = await ask(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockTitle" : "BUXA.TreeSheet.ResetTitle", F(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockAsk" : "BUXA.TreeSheet.ResetAsk", { item: escName(item.name), tree: escName(pick.t.tree.name) }), [{ action: "yes", label: L("BUXA.TreeSheet.UseIt"), default: true }, { action: "no", label: L("BUXA.Common.Cancel") }]);
+      const yes = await ask(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockTitle" : "BUXA.TreeSheet.ResetTitle", F(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockAsk" : "BUXA.TreeSheet.ResetAsk", { item: esc(item.name), tree: esc(pick.t.tree.name) }), [{ action: "yes", label: L("BUXA.TreeSheet.UseIt"), default: true }, { action: "no", label: L("BUXA.Common.Cancel") }]);
       if (yes !== "yes") return { ok: false, reason: "cancelled" };
     }
     const t = pick.t;
@@ -346,11 +337,12 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   };
   itemUse?.setTreePoint?.(pointFrom, isPoint);
 
-  const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id), builds });
-  // The trees' folder stays out of the Journal sidebar.
+  const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id), openWindow: (actor, treeId) => PlayerTree.open(actor, treeId), builds });
+  // Skill trees stay out of the Journal sidebar, also one dragged out of their folder.
   env.Hooks.on("renderJournalDirectory", (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
-    for (const f of env.game.folders.filter((x) => x.type === "JournalEntry" && isFolder(x))) root?.querySelector(`[data-folder-id="${f.id}"]`)?.classList.add("bxf-hidden-folder");
+    for (const f of env.game.folders.filter(isInternalFolder)) root?.querySelector(`[data-folder-id="${f.id}"]`)?.remove();
+    for (const j of env.game.journal.filter(isInternalJournal)) root?.querySelector(`[data-entry-id="${j.id}"]`)?.remove();
   });
   /** Points left in any tree of this character (the hotbar portrait mark). */
   const unspent = (actor) => trees.treesOf(actor).some((t) => { const v = trees.view(t.id, actor); return (v?.points.left ?? 0) > 0 || Object.values(v?.currencies ?? {}).some((c) => c.left > 0); });

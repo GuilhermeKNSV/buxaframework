@@ -26,15 +26,22 @@
     </label>
     <section class="bxf-ts__sec">
       <span class="bxf-cap">{{localize "BUXA.Ts.Ring"}}</span>
-      <div class="bxf-ts__tiles">
-        {{#each borders}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-ts-border="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art" data-ts-art="ring:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
-        <button type="button" class="bxf-ts__tile{{#if custom.on}} is-on{{/if}}" data-ts-border="custom" aria-pressed="{{custom.on}}"><span class="bxf-ts__art">{{#if custom.img}}<img src="{{custom.img}}" alt="">{{/if}}</span><span class="bxf-ts__lbl">{{localize "BUXA.Ts.Custom"}}</span></button>
+      <div class="bxf-ts__rings">
+        {{#each borderSets}}<h4 class="bxf-ts__set">{{label}}</h4>
+        <div class="bxf-ts__tiles{{#if last}} is-grand{{/if}}">
+          {{#each borders}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-ts-border="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art" data-ts-art="ring:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
+          {{#if last}}<button type="button" class="bxf-ts__tile{{#if @root.custom.on}} is-on{{/if}}" data-ts-border="custom" aria-pressed="{{@root.custom.on}}"><span class="bxf-ts__art">{{#if @root.custom.img}}<img src="{{@root.custom.img}}" alt="">{{/if}}</span><span class="bxf-ts__lbl">{{localize "BUXA.Ts.Custom"}}</span></button>{{/if}}
+        </div>{{/each}}
       </div>
       <div class="bxf-ts__paint">
         <input type="color" value="{{color}}" data-ts-field="color" aria-label="{{localize "BUXA.Ts.RingColour"}}">
-        <button type="button" class="bxf-btn bxf-ts__own{{#unless s.color}} is-on{{/unless}}" data-action="bxfTsGroupColour" data-which="color">{{localize "BUXA.Ts.GroupColour"}}</button>
+        <button type="button" class="bxf-btn bxf-ts__own{{#if groupOn}} is-on{{/if}}" data-action="bxfTsGroupColour" data-which="color">{{localize "BUXA.Ts.GroupColour"}}</button>
         {{#if natural.show}}<button type="button" class="bxf-btn bxf-ts__own{{#if natural.on}} is-on{{/if}}" data-action="bxfTsNatural">{{localize "BUXA.Ts.Natural"}}</button>{{/if}}
         <label class="bxf-ts__op"><span>{{localize "BUXA.Ts.Opacity"}}</span><input type="range" min="0" max="100" step="1" value="{{s.opacity}}" data-ts-field="opacity"><output data-ts-out="opacity">{{s.opacity}}%</output></label>
+      </div>
+      <div class="bxf-ts__rarhead"><span class="bxf-cap">{{localize "BUXA.Ts.Rarity"}}</span><button type="button" class="bxf-animbtn{{#if animatedOn}} is-on{{/if}}" data-action="bxfTsAnimated" aria-pressed="{{animatedOn}}">{{localize "BUXA.Config.Animated"}}</button>{{#if canMove}}<button type="button" class="bxf-btn bxf-ts__own{{#if s.moves}} is-on{{/if}}" data-action="bxfTsMoves" aria-pressed="{{#if s.moves}}true{{else}}false{{/if}}">{{localize "BUXA.Ts.Moves"}}</button>{{/if}}</div>
+      <div class="bxf-ts__rars">
+        {{#each rarities}}<button type="button" class="bxf-ts__rar{{#if on}} is-on{{/if}}" data-ts-rarity="{{id}}" style="--r: {{color}}" aria-pressed="{{on}}"><bxf-material r="{{id}}" mode="strip"></bxf-material><span>{{label}}</span></button>{{/each}}
       </div>
     </section>
     <section class="bxf-ts__sec">

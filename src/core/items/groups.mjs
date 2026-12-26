@@ -1,5 +1,7 @@
 import { unscopeGroup } from "./scope.mjs";
 import { isPlainObject } from "../deep.mjs";
+import { spendErrors } from "./charge-rules.mjs";
+import { flowErrors } from "./flows.mjs";
 import { parseFormula, FORMULA_MAX } from "../formula/formula.mjs";
 import { costErrors, paysSomething } from "./roll-plan.mjs";
 
@@ -8,11 +10,13 @@ import { costErrors, paysSomething } from "./roll-plan.mjs";
  * An item or skill has groups; a group is what one use rolls:
  *   { id, name,
  *     dice: [diceRowId]            — rows of rules.dice (they keep their look, discovery and per-die behaviour)
- *     combine: sum | each | best | worst | hits,  hitOn (hits: a die at or above it counts as one hit)
+ *     combine: sum | each | best | worst | hits | keep,  hitOn (hits: a die at or above it counts as one hit),
+ *              keepN (keep: only the best N dice of each row count, 2026-12-24)
+ *     flows, more, floor, cap — resources it moves, dice it adds by itself, the total held (core/items/flows)
  *     post: "" — one equation added after the dice ({a:str.mod} + {a:agi} / 2 + {p:swords} + {l:total}…)
- *     triggers: [{ id, on: max | min | range | exact | wins | loses, basis: raw | total, from, to,
+ *     triggers: [{ id, on: max | min | range | exact | wins | loses | beats | fails (by `from` or more) | match (`from` dice alike), basis: raw | total, from, to,
  *                  pick: all | one (owner 2026-12-13: each action on its own chance, or one of them by chance),
- *                  do: [{ kind: offer | effect | resource | double | chat, group, attachment, resource, amount, text, chance: 1..100 }] }]
+ *                  do: [{ kind: offer | effect | resource | double | chat, group, attachment, resource, amount, text, chance: 1..100, self?: true (an effect lands on the user) }] }]
  *     costs: [cost], useItem: { uuid, amount, consume } | null, perTurn: 0 (no limit) | n, charge: true,
  *     upTo: null | { resource, max, per, dice } — spend 0..max more points, each one adds `dice`
  *     rollMode: normal | advantage | disadvantage,
@@ -24,8 +28,8 @@ import { costErrors, paysSomething } from "./roll-plan.mjs";
  */
 // applyEffects / applyTargets: board 121 A, "Apply effect" (g.apply = { effects: [attachment id], count: 1..20 }).
 export const GROUP_LIMITS = Object.freeze({ groups: 12, triggers: 8, actions: 6, then: 4, costs: 6, name: 40, text: 200, applyEffects: 4, applyTargets: 20 });
-export const COMBINES = Object.freeze(["sum", "each", "best", "worst", "hits"]);
-export const TRIGGER_ON = Object.freeze(["max", "min", "range", "exact", "wins", "loses"]);
+export const COMBINES = Object.freeze(["sum", "each", "best", "worst", "hits", "keep"]);
+export const TRIGGER_ON = Object.freeze(["max", "min", "range", "exact", "wins", "loses", "beats", "fails", "match"]);
 export const TRIGGER_BASIS = Object.freeze(["raw", "total"]);
 export const TRIGGER_DO = Object.freeze(["offer", "effect", "resource", "double", "chat"]);
 export const THEN_WHEN = Object.freeze(["always", "wins", "loses", "trigger"]);
@@ -145,6 +149,7 @@ export function groupPreset(kind, { newId, row, L = (k) => k, resource = "" }) {
   // Owner 2026-12-13: a Test (a d20; against nothing unless a number is picked).
   if (kind === "test") return [g(L("BUXA.Grp.Preset.test"), [row(newId(), "check", 1, 20)])];
   if (kind === "heal") return [g(L("BUXA.Grp.Preset.heal"), [row(newId(), "healing", 2, 8)])];
+  if (kind === "drain") return [g(L("BUXA.Grp.Preset.drain"), [row(newId(), "damage", 2, 6)], { flows: [{ id: newId(), kind: "heal", resource: resource || "hp", by: "roll", amount: 50 }] })];
   if (kind === "multi") return [g(L("BUXA.Grp.Preset.multi"), [row(newId(), "damage", 1, 6), row(newId(), "damage", 1, 6), row(newId(), "damage", 1, 6)], { combine: "each" })];
   if (kind === "buff") return [g(L("BUXA.Grp.Preset.buff"), [])];
   // Owner 2026-12-13: a use that is pure roleplay, no dice; using the item still pays its cost. The cost starts on the
@@ -152,7 +157,7 @@ export function groupPreset(kind, { newId, row, L = (k) => k, resource = "" }) {
   if (kind === "cost") return [g(L("BUXA.Grp.Preset.cost"), [], { costs: [{ resource, amount: resource ? 1 : 0 }] })];
   return [g(L("BUXA.Grp.New"), [row(newId(), "damage", 1, 6)])];
 }
-export const PRESETS = Object.freeze(["blank", "attack", "test", "heal", "multi", "buff", "cost"]); // "contest" (target rolls) removed 2026-12-13
+export const PRESETS = Object.freeze(["blank", "attack", "test", "heal", "drain", "multi", "buff", "cost"]); // "contest" (target rolls) removed 2026-12-13
 
 /**
  * Owner 2026-12-13 ("let me move the dice group on top"): a group moved to another place. The order is the order on
@@ -191,6 +196,9 @@ export function validateGroups(rules, err) {
     if (g.rollMode !== undefined && !ROLL_MODES.includes(g.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
     if (g.perTurn !== undefined && !intIn(g.perTurn, 0, 99)) err(`${f}.perTurn`, "0 (no limit) to 99");
     if (g.charge !== undefined && typeof g.charge !== "boolean") err(`${f}.charge`, "on or off");
+    spendErrors(g, f, err);
+    flowErrors(g, f, err);
+    if (g.combine === "keep" && !intIn(g.keepN ?? 1, 1, 99)) err(`${f}.keepN`, "1 to 99 dice");
     (Array.isArray(g.costs) ? g.costs : []).slice(0, GROUP_LIMITS.costs + 1).forEach((c, j) => costErrors(c, `${f}.costs.${j}`, err));
     if (Array.isArray(g.costs) && g.costs.length > GROUP_LIMITS.costs) err(`${f}.costs`, `at most ${GROUP_LIMITS.costs}`);
     if (g.apply !== undefined && g.apply !== null) {
@@ -243,6 +251,7 @@ function triggerErrors(t, f, err, ids) {
   if (!isPlainObject(t)) return err(f, "a trigger");
   if (!TRIGGER_ON.includes(t.on)) err(`${f}.on`, "max, min, a range, a number, a win or a loss");
   if (t.basis !== undefined && !TRIGGER_BASIS.includes(t.basis)) err(`${f}.basis`, "raw die or with modifiers");
+  if (["beats", "fails", "match"].includes(t.on) && !intIn(t.from, t.on === "match" ? 2 : 1, 9999)) err(`${f}.from`, t.on === "match" ? "2 dice or more" : "1 or more");
   if (t.on === "range" || t.on === "exact") {
     if (!intIn(t.from, -99999, 99999)) err(`${f}.from`, "a whole number");
     if (t.on === "range" && !(intIn(t.to, -99999, 99999) && t.to >= t.from)) err(`${f}.to`, "a whole number at least the first");
@@ -257,6 +266,7 @@ function triggerErrors(t, f, err, ids) {
     if (a.chance !== undefined && !intIn(a.chance, 1, 100)) err(`${p}.chance`, "1 to 100%");
     if (a.kind === "offer" && !ids.has(a.group)) err(`${p}.group`, "a group of this item");
     if (a.kind === "effect" && !(typeof a.attachment === "string" && a.attachment)) err(`${p}.attachment`, "pick an effect");
+    if (a.self !== undefined && a.self !== true) err(`${p}.self`, "true or nothing");
     if (a.kind === "resource") {
       if (!(typeof a.resource === "string" && a.resource)) err(`${p}.resource`, "pick a resource");
       if (!intIn(a.amount, -999999, 999999)) err(`${p}.amount`, "a whole number");

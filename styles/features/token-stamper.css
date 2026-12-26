@@ -42,6 +42,24 @@
   .bxf .bxf-ts__art.is-bg { border-radius: 50%; overflow: hidden; }
   .bxf .bxf-ts__art img { display: block; width: 100%; height: 100%; object-fit: contain; border: none; }
   .bxf .bxf-ts__lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The rings in families; the list scrolls, the preview and the colours stay in sight. */
+  .bxf .bxf-ts__rings { position: relative; max-height: 246px; overflow-y: auto; padding-right: 6px; scrollbar-gutter: stable; }
+  .bxf .window-content .bxf-ts__set { margin: 10px 0 5px; padding: 0; border: 0; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-ts__set:first-child { margin-top: 0; }
+  /* a ring that reaches out of the token needs a bigger picture to be read */
+  .bxf .is-grand .bxf-ts__art[data-ts-art] { width: 68px; height: 68px; margin: -12px; }
+  /* The rarities, each painted with its own material. */
+  .bxf .bxf-ts__rarhead { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+  .bxf .bxf-ts__rars { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+  .bxf .window-content button.bxf-ts__rar {
+    position: relative; display: grid; place-content: center; place-items: center; height: 28px; min-height: 0; margin: 0; padding: 0 6px; overflow: hidden; border: 1px solid var(--bxf-line); border-radius: 0;
+    background: var(--bxf-surface-1); box-shadow: none; color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-sans); cursor: pointer;
+  }
+  .bxf .bxf-ts__rar span { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px var(--bxf-surface-0), 0 0 5px var(--bxf-surface-0); }
+  .bxf .bxf-ts__rar:has(> bxf-material.is-solid) span { color: var(--r); text-shadow: none; }
+  .bxf .window-content button.bxf-ts__rar:has(> bxf-material.is-solid) { border-color: color-mix(in srgb, var(--r) 60%, transparent); }
+  .bxf .window-content button.bxf-ts__rar:hover { border-color: var(--bxf-line-strong); }
+  .bxf .window-content button.bxf-ts__rar.is-on { border-color: var(--bxf-accent); box-shadow: 0 0 0 1px var(--bxf-accent); }
   .bxf .bxf-ts__paint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .bxf .window-content .bxf-ts__paint input[type="color"] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; cursor: pointer; }
   .bxf .bxf-ts__paint .bxf-ts__op { flex: 1 1 180px; }

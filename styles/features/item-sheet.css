@@ -1,10 +1,11 @@
-/* Item sheet — approved design: design/m2 (ItemCard). Rarity themes the whole sheet; each tier owns one effect.
+/* Item sheet — approved design: design/m2 (ItemCard). The rarity is painted behind it (rarity.css, src/ui/rarity).
    --c (rarity color) and --n (name color) are set inline in the template, so the first paint is already right. */
 @layer bxf.features {
   .bxf.bxf-item-sheet { max-height: 90vh; }
   .bxf.bxf-item-sheet .window-content { padding: 0; background: var(--bxf-surface-0); overflow-y: auto; }
 
   .bxf .bxf-card {
+    flex: none; /* a card taller than its window scrolls; shrinking cut its end off */
     position: relative;
     overflow: hidden;
     min-height: 100%;
@@ -42,6 +43,9 @@
   /* Owner 2026-11-25: where it is worn and its storage, right under the name and rarity. */
   .bxf .bxf-card__facts { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 3px; font-size: 13px; color: var(--bxf-ink-muted); min-width: 0; }
   .bxf .bxf-card__facts > span + span::before { content: "·"; margin: 0 6px; color: var(--bxf-ink-faint); }
+  /* Owner 2026-12-22: the item's categories, each in its own colour. */
+  .bxf .bxf-card__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; min-width: 0; }
+  .bxf .bxf-card__tags > span { padding: 1px 7px; color: color-mix(in srgb, var(--t) 72%, var(--bxf-text-strong)); background: color-mix(in srgb, var(--t) 13%, transparent); font: 600 12px/1.5 var(--bxf-font-sans); }
   .bxf .bxf-card__art { position: absolute; right: -4px; top: -4px; width: 96px; height: 96px; }
   .bxf .bxf-card__art img {
     position: absolute; inset: 6px; width: 84px; height: 84px; object-fit: contain; border: none;
@@ -64,27 +68,25 @@
   /* A rule with nothing under it (the next block is another rule, a divider, or nothing) is not drawn:
      a plain item showed two dividers stacked under its header (owner 2026-11-21). */
   .bxf .bxf-rule:is(:has(+ .bxf-rule), :has(+ .bxf-deco--divider), :last-child) { display: none; }
-
-  .bxf .bxf-card__main { display: flex; align-items: baseline; gap: 8px; }
-  .bxf .bxf-card__main b { font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
-  .bxf .bxf-card__main span { font-size: 15px; }
-  .bxf .bxf-card__note { margin-top: -6px; font-size: 12px; color: var(--bxf-metal); }
-
-  .bxf .bxf-line { display: flex; gap: 9px; font-size: 15px; line-height: 21px; }
-  .bxf .bxf-line > i { flex: none; width: 6px; height: 6px; margin-top: 8px; transform: rotate(45deg); border: 1px solid var(--bxf-metal); }
-  .bxf .bxf-line b { color: var(--bxf-text-strong); font-weight: 600; }
-  .bxf .bxf-line em { font-style: normal; font-size: 13px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-line--lock { color: var(--bxf-metal); }
-  .bxf .bxf-line--hidden { color: var(--bxf-ink-faint); font-style: italic; }
-  .bxf .bxf-line--hidden > i { border-style: dashed; border-color: var(--bxf-ink-faint); }
-  .bxf .bxf-line--star { color: color-mix(in srgb, var(--n) 55%, var(--bxf-star-text)); }
-  .bxf .bxf-line--star > .bxf-star { flex: none; color: var(--bxf-accent); font-size: 14px; }
-  .bxf .bxf-line--star b { color: var(--bxf-star-text); }
   .bxf .bxf-tag { flex: none; align-self: center; padding: 1px 4px; border: 1px solid var(--bxf-ink-faint); color: var(--bxf-ink-muted); font: 600 9px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
   .bxf .bxf-tag--gmOnly { border-color: var(--bxf-warning); color: var(--bxf-warning); }
 
   /* Board 80 (ledger, no icons): the roll big with its damage type under it; rows with names left, values right. */
   .bxf .bxf-roll { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  /* Owner 2026-12-22: dice rolled together stand side by side. */
+  .bxf .bxf-rolls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 22px; min-width: 0; }
+  .bxf .bxf-rolls > .is-paint-line { flex: 1 1 40%; }
+  /* What using it takes (cost, cooldown, only in combat). */
+  .bxf .bxf-card__use { display: flex; flex-wrap: wrap; gap: 2px 0; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--c) 40%, var(--bxf-line)); background: var(--bxf-surface-0); font: 600 13px/18px var(--bxf-font-sans); color: var(--bxf-text-body); }
+  .bxf .bxf-card__use > span + span::before { content: ""; display: inline-block; width: 1px; height: 10px; margin: 0 10px; background: var(--bxf-line-strong); }
+  /* Special rules: the name left, the rest beside it. */
+  .bxf .bxf-rules { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 0 14px; margin: 0; font: 400 13.5px/19px var(--bxf-font-sans); }
+  .bxf .bxf-rules > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); }
+  .bxf .bxf-rules > div:last-child { border-bottom: 0; }
+  .bxf .bxf-rules dt { font-weight: 600; color: color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-text-body)); }
+  .bxf .bxf-rules dd { margin: 0; color: var(--bxf-text-body); overflow-wrap: anywhere; }
+  .bxf .bxf-rules .is-debuff dd { color: var(--bxf-penalty); }
+  .bxf .bxf-rules .is-buff dd { color: var(--bxf-bonus); }
   /* Owner 2026-12-05: with several rolls each one is a button that uses the item with that roll only. */
   .bxf .bxf-roll.is-pick { cursor: pointer; margin: -4px -8px; padding: 4px 8px; border-left: 2px solid transparent; transition: background-color 120ms ease-out, border-color 120ms ease-out; }
   .bxf .bxf-roll.is-pick:hover { background: var(--bxf-surface-1); border-left-color: var(--lc, var(--bxf-accent)); }
@@ -175,8 +177,6 @@
   .bxf .bxf-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 28px; font-size: 13px; color: var(--bxf-metal); }
   .bxf .bxf-card__acts { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
   .bxf .window-content .bxf-card__acts .bxf-btn { height: 28px; padding: 0 16px; font-size: 13px; }
-  .bxf .bxf-card__req { font-size: 13px; color: var(--bxf-metal); }
-  .bxf .bxf-card__req.is-unmet { color: var(--bxf-penalty); }
   .bxf .bxf-card__warn { font-size: 12px; color: var(--bxf-warning); }
 
   /* Charges (owner pick board 19: A with a bar). Up to 20 charges: a segment each; more: one continuous bar. */
@@ -189,11 +189,16 @@
   .bxf .bxf-charges__bar.is-fill { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, var(--bxf-line-strong)); }
   .bxf .bxf-charges__bar.is-fill > i { flex: none; }
   .bxf .bxf-charges__say { margin: 0; color: var(--bxf-text-body); font: 400 12.5px/1.45 var(--bxf-font-sans); overflow-wrap: anywhere; }
+  .bxf .bxf-charges__more { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
   /* Effects attached to the item (board 19). */
   .bxf .bxf-itemfx { display: flex; flex-direction: column; gap: 8px; }
   /* Owner 2026-12-13: an effect a dice group applies sits in that group. */
   .bxf .bxf-itemfx.is-group { margin-top: 6px; }
-  .bxf .bxf-itemfx__also { color: var(--bxf-accent); font-weight: 600; }
+  .bxf .bxf-itemfx__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .bxf .bxf-itemfx__name small { font: 500 12px var(--bxf-font-sans); color: var(--bxf-ink-muted); }
+  /* Described above already: only its name and when it lands here. */
+  .bxf .bxf-itemfx__row.is-brief .bxf-itemfx__text { flex-flow: row wrap; gap: 0 8px; align-items: baseline; }
+  .bxf .bxf-itemfx__row.is-brief b { font-size: 13.5px; }
   .bxf .bxf-itemfx__cap { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
   .bxf .bxf-itemfx__row:hover .bxf-itemfx__text b, .bxf .bxf-itemfx__row:focus-visible .bxf-itemfx__text b { text-decoration: underline; text-underline-offset: 2px; }
   .bxf .bxf-itemfx__row:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
@@ -210,102 +215,8 @@
   .bxf .bxf-itemfx__does .is-strong { color: var(--bxf-text-strong); font-weight: 600; }
   .bxf .bxf-card__why { font-size: 12px; color: var(--bxf-ink-muted); }
 
-  /* ---- tier identities (no layer is shared between tiers) ---- */
-  .bxf .bxf-fx { position: absolute; pointer-events: none; display: none; z-index: 1; }
-  .bxf .bxf-fx--ring { inset: 0; padding: 2px; -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-
-  .bxf .bxf-card--junk { filter: saturate(0.55); }
-  .bxf .bxf-fx--scratch { inset: 0; opacity: 0.35; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, 0.05) 22px 23px); }
-  .bxf .bxf-card--junk .bxf-fx--scratch { display: block; }
-
-  .bxf .bxf-fx--growth { left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(0deg, color-mix(in srgb, var(--c) 16%, transparent), transparent); }
-  .bxf .bxf-card--uncommon .bxf-fx--growth { display: block; }
-
-  .bxf .bxf-fx--brackets { inset: 6px; --k: 14px;
-    background:
-      linear-gradient(var(--c), var(--c)) 0 0 / var(--k) 2px no-repeat, linear-gradient(var(--c), var(--c)) 0 0 / 2px var(--k) no-repeat,
-      linear-gradient(var(--c), var(--c)) 100% 0 / var(--k) 2px no-repeat, linear-gradient(var(--c), var(--c)) 100% 0 / 2px var(--k) no-repeat,
-      linear-gradient(var(--c), var(--c)) 0 100% / var(--k) 2px no-repeat, linear-gradient(var(--c), var(--c)) 0 100% / 2px var(--k) no-repeat,
-      linear-gradient(var(--c), var(--c)) 100% 100% / var(--k) 2px no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / 2px var(--k) no-repeat; }
-  .bxf .bxf-card--rare .bxf-fx--brackets { display: block; }
-
-  .bxf .bxf-fx--double { inset: 4px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
-  .bxf .bxf-card--epic .bxf-fx--double { display: block; }
-
-  .bxf .bxf-fx--comet { overflow: hidden; }
-  .bxf .bxf-fx--comet::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1200px; height: 1200px; margin: -600px 0 0 -600px;
-    background: conic-gradient(from 0deg, transparent 0deg 300deg, color-mix(in srgb, var(--c) 60%, transparent) 340deg, var(--bxf-fx-comet) 358deg, transparent 360deg);
-    animation: bxf-spin 6s linear infinite; }
-  .bxf .bxf-card--legendary .bxf-fx--comet { display: block; }
-
-  .bxf .bxf-fx--pearl { background: linear-gradient(90deg, var(--bxf-fx-pearl-1), var(--bxf-fx-pearl-2), var(--bxf-fx-pearl-3), var(--bxf-fx-pearl-4), var(--bxf-fx-pearl-2), var(--bxf-fx-pearl-1));
-    background-size: 300% 100%; animation: bxf-pearl 10s linear infinite; }
-  .bxf .bxf-fx--stars { inset: 0; width: 100%; height: 100%; }
-  .bxf .bxf-fx--stars line { stroke: color-mix(in srgb, var(--n) 35%, transparent); stroke-width: 0.6; }
-  .bxf .bxf-fx--stars circle { fill: var(--bxf-fx-pearl-2); animation: bxf-twinkle 4s ease-in-out infinite; }
-  .bxf .bxf-fx--stars circle:nth-of-type(2n) { animation-delay: 1.3s; }
-  .bxf .bxf-fx--stars circle:nth-of-type(3n) { animation-delay: 2.6s; }
-  .bxf .bxf-card--mythical .bxf-fx--pearl, .bxf .bxf-card--mythical .bxf-fx--stars { display: block; }
-
-  .bxf .bxf-fx--rune { left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; opacity: 0.7;
-    border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); animation: bxf-spin 60s linear infinite; }
-  .bxf .bxf-fx--rune::after { content: ""; position: absolute; inset: 60px; border-radius: 50%; border: 1px dotted color-mix(in srgb, var(--c) 40%, transparent); }
-  .bxf .bxf-fx--diamond { width: 10px; height: 10px; transform: rotate(45deg); background: var(--c); }
-  .bxf .bxf-card--relic .bxf-fx--rune, .bxf .bxf-card--relic .bxf-fx--diamond { display: block; }
-
-  .bxf .bxf-card--masterwork { border-width: 2px; }
-  .bxf .bxf-fx--rivet { width: 5px; height: 5px; background: var(--bxf-fx-rivet); box-shadow: 0 0 0 1px var(--bxf-fx-rivet-shadow); }
-  .bxf .bxf-fx--ember { bottom: -6px; width: 3px; height: 3px; background: var(--bxf-fx-ember);
-    box-shadow: 0 0 6px 2px color-mix(in srgb, var(--bxf-fx-ember) 60%, transparent); animation: bxf-rise 5s linear infinite; }
-  .bxf .bxf-card--masterwork .bxf-fx--rivet, .bxf .bxf-card--masterwork .bxf-fx--ember { display: block; }
-
-  .bxf .bxf-card--secret { background: linear-gradient(180deg, var(--bxf-fx-secret-ground) 0%, var(--bxf-fx-secret-void) 60%); }
-  .bxf .bxf-fx--smoke { inset: -30%; opacity: 0.55; animation: bxf-drift 14s ease-in-out infinite alternate;
-    background: radial-gradient(closest-side at 30% 40%, color-mix(in srgb, var(--c) 16%, transparent), transparent),
-                radial-gradient(closest-side at 70% 70%, color-mix(in srgb, var(--c) 12%, transparent), transparent); }
-  .bxf .bxf-card--secret .bxf-fx--smoke { display: block; }
-  .bxf .bxf-card--secret .bxf-card__name { animation: bxf-flicker 5s steps(1) infinite; }
-
-  /* rays live in a still wrapper that fades them out before the text, so they never cut through content */
-  .bxf .bxf-fx--rayswrap { left: 0; right: 0; top: 0; height: 60%; overflow: hidden;
-    -webkit-mask: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%); mask: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%); }
-  .bxf .bxf-fx--rays { position: absolute; left: 50%; top: -420px; width: 840px; height: 840px; margin-left: -420px; animation: bxf-spin 50s linear infinite;
-    background: repeating-conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--c) 11%, transparent) 3deg, transparent 6deg, transparent 15deg);
-    -webkit-mask: radial-gradient(closest-side, black 40%, transparent 100%); mask: radial-gradient(closest-side, black 40%, transparent 100%); }
-  .bxf .bxf-fx--beam { inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%); }
-  .bxf .bxf-card--divine .bxf-fx--rayswrap, .bxf .bxf-card--divine .bxf-fx--beam { display: block; }
-
-  .bxf .bxf-card--special { border-color: var(--bxf-fx-special-frame);
-    background: linear-gradient(180deg, var(--bxf-fx-special-ground) 0%, var(--bxf-fx-special-ground-mid) 30%, var(--bxf-surface-1) 65%, var(--bxf-surface-0) 100%); }
-  .bxf .bxf-fx--flow { inset: 0; width: 100%; height: 100%; }
-  .bxf .bxf-fx--flow rect { fill: none; stroke-width: 1; }
-  .bxf .bxf-fx--flow .bxf-flow-base { stroke: color-mix(in srgb, var(--c) 28%, transparent); }
-  .bxf .bxf-fx--flow .bxf-flow-a { stroke: var(--bxf-fx-special-energy); stroke-width: 1.5; stroke-dasharray: 14 36; animation: bxf-flow-a 6s linear infinite; }
-  .bxf .bxf-fx--flow .bxf-flow-b { stroke: var(--bxf-fx-special-soft); stroke-dasharray: 6 44; animation: bxf-flow-b 9s linear infinite; }
-  .bxf .bxf-card--special .bxf-fx--flow { display: block; }
-  .bxf .bxf-card--special .bxf-card__name { animation: bxf-heart 1.6s ease-in-out infinite; }
-
-  @keyframes bxf-spin { to { transform: rotate(360deg); } }
-  @keyframes bxf-pearl { to { background-position: 300% 0; } }
-  @keyframes bxf-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-  @keyframes bxf-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-520px); opacity: 0; } }
-  @keyframes bxf-drift { from { transform: translate(-6%, -4%); } to { transform: translate(6%, 5%); } }
-  @keyframes bxf-flicker { 0%, 100% { opacity: 1; } 46% { opacity: 0.55; } 48% { opacity: 1; } }
-  @keyframes bxf-flow-a { to { stroke-dashoffset: -100; } }
-  @keyframes bxf-flow-b { to { stroke-dashoffset: 100; } }
-  @keyframes bxf-heart {
-    0%, 100% { text-shadow: 0 0 6px color-mix(in srgb, var(--c) 35%, transparent); }
-    12% { text-shadow: 0 0 14px color-mix(in srgb, var(--c) 85%, transparent); }
-    24% { text-shadow: 0 0 6px color-mix(in srgb, var(--c) 40%, transparent); }
-    36% { text-shadow: 0 0 12px color-mix(in srgb, var(--c) 75%, transparent); }
-  }
   /* Writing the item (items R64-R68, R92; design m2d/Writing). */
-  .bxf .bxf-card__range { font: 500 12px var(--bxf-font-sans); color: var(--bxf-ink-faint); }
-  .bxf .bxf-card__main.is-styled span:not(.bxf-card__range):not(.bxf-tag), .bxf .bxf-line.is-styled > span { color: var(--lc); }
-  .bxf .bxf-card__main .bxf-licon { width: 18px; height: 18px; align-self: center; }
   .bxf .bxf-licon { flex: none; width: 15px; height: 15px; margin-top: 3px; fill: none; stroke: var(--lc, var(--bxf-metal)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .bxf .bxf-line--dice b { font-family: var(--bxf-font-display); }
-  .bxf .bxf-line--dice em { margin-left: 2px; }
   .bxf .bxf-deco { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--dc, var(--bxf-ink-muted)); font: 600 13px/1.3 var(--bxf-font-sans); text-align: center; }
   .bxf .bxf-deco--divider { height: 1px; margin: 4px 12%; background: linear-gradient(90deg, transparent, var(--dc, var(--bxf-line-strong)), transparent); }
   .bxf .bxf-deco--symbols span { letter-spacing: 6px; font-size: 14px; }
@@ -320,24 +231,15 @@
   .bxf .bxf-card__badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); color: var(--n, var(--c)); font: 600 11px/1.4 var(--bxf-font-sans); letter-spacing: 0.04em; vertical-align: 1px; }
   /* Board 90 A: the fields a DNA goes in, as tags beside its DNA badge. */
   .bxf .bxf-card__field { display: inline-block; margin-left: 4px; padding: 1px 6px; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 14%, transparent); color: color-mix(in srgb, var(--n, var(--c)) 70%, var(--bxf-text-strong)); font: 700 10.5px/1.4 var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; vertical-align: 1px; }
-  /* Use section (items R77; design m2d/Charges). */
-  .bxf .bxf-charges__per { font-size: 12px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-charges__methods { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--bxf-ink-muted); }
   /* Rarity look switches (world, decision D9): applied as classes on <body>. */
   .bxf-look-full .bxf .bxf-card, .bxf-look-full .bxf .bxf-card[class*="bxf-card--tint-"] { background: color-mix(in srgb, var(--c) calc(14% * var(--bxf-look-k, 1)), var(--lk-surface)); }
   /* Name colour: templates set --n0; the world switch can replace it (inline values cannot be overridden otherwise). */
   .bxf .bxf-card, .bxf .bxf-itip__body { --n: var(--n0); }
   .bxf-look-plainname .bxf .bxf-card, .bxf-look-plainname .bxf .bxf-itip__body { --n: var(--bxf-text-strong); }
-  .bxf-look-still .bxf .bxf-card .bxf-fx, .bxf-look-still .bxf .bxf-card .bxf-fx::before, .bxf-look-still .bxf .bxf-card .bxf-fx::after { animation: none; }
   /* Items R84: a monochrome icon on a flat dark square — the square disappears on dark Buxa surfaces. */
   .bxf img.bxf-plain-icon { mix-blend-mode: screen; }
   /* Long words with no spaces wrap instead of running off the card (owner 2026-11-14). */
-  .bxf .bxf-card__name, .bxf .bxf-card__meta, .bxf .bxf-card__note, .bxf .bxf-card__warn { min-width: 0; overflow-wrap: anywhere; }
-
-  /* Board 69: one line style. Value first, gains green, losses red (a line with its own colour keeps it). */
-  .bxf .bxf-line:not(.is-styled).is-up b { color: var(--bxf-valid); }
-  .bxf .bxf-line:not(.is-styled).is-down b { color: var(--bxf-penalty); }
-  .bxf .bxf-line > .bxf-giveic { margin-top: 0; align-self: flex-start; }
+  .bxf .bxf-card__name, .bxf .bxf-card__meta, .bxf .bxf-card__warn { min-width: 0; overflow-wrap: anywhere; }
 
   /* Owner 2026-12-05: Show item puts the sheet card in chat, at the chat width. */
   .bxf.bxf-showitem .bxf-card { min-height: 0; }

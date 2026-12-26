@@ -160,10 +160,3 @@ export function canHold(bags, bagId, itemId) {
   if (bagId === itemId) return false;
   return !contentsOf(bags, itemId).includes(bagId);
 }
-
-/** Take items out of bags (they then go to the grid or a slot through the normal plans). */
-export function withoutBags(bags, ids) {
-  const out = { ...bags };
-  for (const id of ids) delete out[id];
-  return out;
-}

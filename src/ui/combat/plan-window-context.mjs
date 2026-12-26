@@ -27,7 +27,7 @@ export function buildPlanWindow(input, { localize: L, format: F }) {
     total += party ? input.party.length : u.spots.length;
     units.push({
       id: u.id, name, img, party, gone: !party && !a, boss: Boolean(a?.boss), copies: u.spots.length, hidden: u.hidden,
-      sub: party ? F("BUXA.Plan.PartySub", { n: input.party.length }) : a ? L(a.npc ? "BUXA.Cp.SubNpc" : "BUXA.Plan.Character") : L("BUXA.Plan.GoneSub"),
+      sub: party ? F("BUXA.Plan.PartySub", { n: input.party.length }) : a ? L(a.npc ? "BUXA.Npc.Kind.npc" : "BUXA.Plan.Character") : L("BUXA.Plan.GoneSub"),
       canLess: !party && u.spots.length > 1, canMore: !party && u.spots.length < PLAN_LIMITS.copies
     });
   }

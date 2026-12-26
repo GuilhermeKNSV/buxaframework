@@ -1,6 +1,6 @@
 import { createNpcTools } from "./npc-tools.mjs"; import { createStatRoll } from "./stat-roll.mjs";
 import { formBarView } from "../forms/form-bar.mjs";
-import { summonSheet, summonParts, isSummon } from "../summons/summon-config.mjs";
+import { summonSheet, summonParts, isSummon } from "../summons/summon-sheet.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -100,7 +100,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         inv: invTab?.context(actor, this),
         fx: fxStrip?.context(actor),
         // Board 95: the forms the character is in (name, turns left, keep-up cost, End).
-        formBar: forms ? formBarView(forms.view(actor), { F, L, canEnd: actor.isOwner }) : null,
+        formBar: forms ? formBarView(forms.view(actor), { F, L, canEnd: actor.isOwner, isGM: env.game.user.isGM }) : null,
         // Board 100: the character's currency balances.
         walletBar: wallet?.context(actor) ?? null,
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects. Every NPC (owner 2026-11-14).
@@ -395,6 +395,18 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       return invTab ? invTab.dropNative(this, event, item) : super._onDropItem(event, item);
     }
 
+    /** GM: a summon's settings are one click away, where every item has its Configure button (board 130 A). */
+    async _renderFrame(options) {
+      const frame = await super._renderFrame(options);
+      if (!env.game.user.isGM || !openSummonConfig || !isSummon(this.actor)) return frame;
+      const button = env.document.createElement("button");
+      Object.assign(button, { type: "button", className: "header-control bxf-configure-btn", textContent: L("BUXA.Config.Configure") });
+      button.dataset.action = "bxfSummonCfg";
+      const toggle = frame.querySelector("[data-action=toggleControls]");
+      toggle ? toggle.before(button) : frame.querySelector(".window-header")?.append(button);
+      return frame;
+    }
+
     _getHeaderControls() {
       // Owner 2026-12-05: a player cannot switch to another sheet (the system's one skips Buxa's rules).
       const controls = super._getHeaderControls().filter((c) => env.game.user.isGM || c.action !== "configureSheet");
@@ -507,7 +519,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           onConfig: (v) => Promise.resolve(v !== (show?.img ?? "") ? showcase.set(actor, { img: v }) : null).then(() => showcase.config(actor))
         })),
         buttons: [
-          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => { const f = button.form.elements; let fit = null; try { fit = JSON.parse(f.trackerFit?.value || "null"); } catch { fit = null; } return { body: f.body.value.trim(), token: f.token.value.trim(), show: f.show?.value.trim(), tracker: f.trackerOn?.checked ? f.tracker.value.trim() : "", trackerFit: fit }; } },
+          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => { const f = button.form.elements; let fit; try { fit = JSON.parse(f.trackerFit?.value || "null"); } catch { fit = null; } return { body: f.body.value.trim(), token: f.token.value.trim(), show: f.show?.value.trim(), tracker: f.trackerOn?.checked ? f.tracker.value.trim() : "", trackerFit: fit }; } },
           { action: "cancel", label: L("BUXA.Common.Cancel") }
         ]
       });

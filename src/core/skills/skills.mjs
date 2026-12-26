@@ -1,4 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
+import { isFormKind } from "../forms/forms.mjs";
 
 /**
  * Skills (board 57 A, owner 2026-11-14). Pure.
@@ -48,6 +49,15 @@ export function readSkillFlag(flag) {
   return { source: okUuid(flag.source) ? flag.source : null, branchOf: typeof flag.branchOf === "string" && flag.branchOf ? flag.branchOf : null };
 }
 
+/**
+ * A skill that works without a slot: a form lends it while on, or the item that gives it says "ready at once". It goes
+ * when the form ends or the item comes off. mod: the item's flags.buxaframework
+ */
+export const readyMade = (mod) => (typeof mod?.formGrant === "string" && mod.formGrant !== "") || mod?.granted?.ready === true;
+
+/** What slottedSkillIds and the use gate need to know of an item. mod: its flags.buxaframework */
+export const skillFacts = (id, mod) => ({ id, branchOf: readSkillFlag(mod?.skill).branchOf, ready: readyMade(mod) });
+
 export function readLoadout(flag) {
   const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []);
   if (!isPlainObject(flag) || flag.schemaVersion !== LOADOUT_VERSION) return { equipped: [], passive: [], open: [] };
@@ -83,7 +93,8 @@ export function loadoutView(skills, loadout, cap) {
   const equipped = loadout.equipped.filter((id) => isTop(id) && byId.get(id).kind !== "passive");
   const passive = loadout.passive.filter((id) => isTop(id) && byId.get(id).kind === "passive");
   const used = new Set([...equipped, ...passive]);
-  return { equipped, passive, unequipped: top.filter((s) => !used.has(s.id)).map((s) => s.id), moves, cap, open: new Set(loadout.open.filter((id) => moves[id])) };
+  const rest = top.filter((s) => !used.has(s.id));
+  return { equipped, passive, ready: rest.filter((s) => s.ready).map((s) => s.id), unequipped: rest.filter((s) => !s.ready).map((s) => s.id), moves, cap, open: new Set(loadout.open.filter((id) => moves[id])) };
 }
 
 /**
@@ -91,6 +102,8 @@ export function loadoutView(skills, loadout, cap) {
  * at: index or null (end) → { ok, loadout: { equipped, passive, open } } | { ok: false, reason: "full" | "wrong-kind" }
  */
 export function moveSkill(view, skill, to, at = null) {
+  // A ready skill (lent by a form, or by an item) works as it is: it never takes a slot.
+  if (skill.ready && to !== "none") return { ok: false, reason: "ready" };
   const equipped = view.equipped.filter((id) => id !== skill.id);
   const passive = view.passive.filter((id) => id !== skill.id);
   const open = [...view.open];
@@ -104,6 +117,18 @@ export function moveSkill(view, skill, to, at = null) {
     passive.splice(at === null ? passive.length : Math.max(0, Math.min(at, passive.length)), 0, skill.id);
   }
   return { ok: true, loadout: { schemaVersion: LOADOUT_VERSION, equipped, passive, open: to === "none" ? open.filter((id) => id !== skill.id) : open } };
+}
+
+/**
+ * Fewer slots than before (the item that gave them is gone, the world limit went down): the last skills over the limit
+ * are unequipped. view: loadoutView → { loadout, dropped: [id] }
+ */
+export function trimLoadout(view) {
+  const cut = (ids, cap) => (cap === null || cap === undefined ? ids : ids.slice(0, cap));
+  const equipped = cut(view.equipped, view.cap.skill);
+  const passive = cut(view.passive, view.cap.passive);
+  const dropped = [...view.equipped.slice(equipped.length), ...view.passive.slice(passive.length)];
+  return { loadout: { schemaVersion: LOADOUT_VERSION, equipped, passive, open: [...view.open].filter((id) => !dropped.includes(id)) }, dropped };
 }
 
 /**
@@ -123,32 +148,34 @@ export function stripForKind(rules) {
 /**
  * Can this item be used now (a hotbar shortcut stays when its skill is unequipped later)? Skills only while equipped,
  * moves only while their branch is equipped; passives and branches are never used; other items always.
- * skill: { id, kind, branchOf } · loadout: readLoadout
+ * A form is used to turn it on and off, slotted or not. A ready skill (readyMade) needs no slot.
+ * skill: { id, kind, branchOf, ready } · loadout: readLoadout
  */
-export function skillUsable({ id, kind, branchOf }, loadout) {
-  if (!isSkillKind(kind)) return true;
+export function skillUsable({ id, kind, branchOf, ready = false }, loadout) {
+  if (!isSkillKind(kind) || isFormKind(kind)) return true;
   if (kind !== "magic") return false;
-  return loadout.equipped.includes(id) || (Boolean(branchOf) && loadout.equipped.includes(branchOf));
+  return ready || loadout.equipped.includes(id) || (Boolean(branchOf) && loadout.equipped.includes(branchOf));
 }
 
 /**
  * The use gate for skills, on every path (sheet, token menu, combat pane, hotbar…): a magic skill is used only while it
  * or its branch is equipped. Passives and branches pass on (the use says "not usable"); NPCs have no Skills panel,
- * so their skills are never blocked. skill: { id, kind, branchOf, npc } · loadout: readLoadout
+ * so their skills are never blocked. skill: { id, kind, branchOf, ready, npc } · loadout: readLoadout
  * → { ok: false, reason: "skill-unequipped" } | null
  */
-export function skillUseBlock({ id, kind, branchOf, npc = false }, loadout) {
+export function skillUseBlock({ id, kind, branchOf, ready = false, npc = false }, loadout) {
   if (npc || kind !== "magic") return null;
-  return skillUsable({ id, kind, branchOf }, loadout) ? null : { ok: false, reason: "skill-unequipped" };
+  return skillUsable({ id, kind, branchOf, ready }, loadout) ? null : { ok: false, reason: "skill-unequipped" };
 }
 
 /**
  * Skills that count as equipped (board 57 A): the equipped and passive slots and the moves of an equipped branch.
- * Their "while equipped" effects and increases are on. loadout: readLoadout · items: [{ id, branchOf }] → Set of ids
+ * Their "while equipped" effects and increases are on. A ready skill (readyMade) counts too.
+ * loadout: readLoadout · items: [{ id, branchOf, ready }] → Set of ids
  */
 export function slottedSkillIds(loadout, items) {
   const ids = new Set([...loadout.equipped, ...loadout.passive]);
-  for (const it of items) if (it.branchOf && loadout.equipped.includes(it.branchOf)) ids.add(it.id);
+  for (const it of items) if (it.ready || (it.branchOf && loadout.equipped.includes(it.branchOf))) ids.add(it.id);
   return ids;
 }
 

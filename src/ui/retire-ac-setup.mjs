@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
+import { renameRarity } from "../core/rarity.mjs";
 import { retireTargets } from "../core/gives/retired.mjs";
 
 /**
@@ -6,7 +7,8 @@ import { retireTargets } from "../core/gives/retired.mjs";
  * Once the world is ready, the active GM rewrites every Buxa flag that still gives armor class so it gives damage
  * reduction: world items, characters and their items and effects, unlinked tokens on scenes, and skill trees
  * (journals). Runs on every start; when nothing says AC it writes nothing. Data read before that (or a compendium item
- * dropped later) already counts as damage reduction (core/gives/retired.mjs). deps: { env, gateway }
+ * dropped later) already counts as damage reduction (core/gives/retired.mjs). The rarities stored as "solid-<id>" for one
+ * day (2026-12-23) get their plain names here too. deps: { env, gateway }
  */
 export function installRetireAc({ env, gateway }) {
   env.Hooks.once("ready", async () => {
@@ -21,14 +23,16 @@ export function installRetireAc({ env, gateway }) {
       let touched = false;
       for (const [key, value] of Object.entries(flags)) {
         if (!value || typeof value !== "object" || Array.isArray(value)) continue;
-        const { value: next, changed } = retireTargets(value);
+        const renamed = renameRarity(value);
+        const { value: next, changed: gives } = retireTargets(renamed);
+        const changed = gives + (renamed === value ? 0 : 1);
         if (!changed) continue;
         const res = await gateway.updateFlag(doc, key, () => next, { context: { action: "retire-armor-class" } });
         if (res?.ok !== false) { n += changed; touched = true; }
       }
       if (touched) docsDone += 1;
     }
-    if (n) console.info(`${MODULE_ID} | armor class → damage reduction: ${n} gives in ${docsDone} documents`);
+    if (n) console.info(`${MODULE_ID} | old data renamed (armor class → damage reduction, solid rarities): ${n} in ${docsDone} documents`);
   });
 }
 

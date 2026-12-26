@@ -1,6 +1,6 @@
 {{!-- Skill Trees tab on the character sheet (board 59). Context `tt`: ui/trees/sheet-trees. --}}
 <div class="bxf-ps__part">
-<section class="bxf-tab-panel bxf-ps__panel bxf-tt" data-bxf-tab-group="sheet" data-bxf-tab="trees">
+<section class="bxf-tab-panel bxf-ps__panel bxf-tt{{#if tt.window}} is-active{{/if}}" data-bxf-tab-group="sheet" data-bxf-tab="trees">
   {{#if tt.none}}
   <p class="bxf-tt__none">{{localize "BUXA.TreeSheet.None"}}</p>
   {{else}}
@@ -9,22 +9,13 @@
     {{#each tt.trees}}<button type="button" class="bxf-tt__tab{{#if on}} is-on{{/if}}{{#if ready}} is-ready{{/if}}" role="tab" aria-selected="{{on}}" data-tt-tree="{{id}}" style="--c: {{color}}"><span class="bxf-tt__chipname">{{name}}</span>{{#if left}}<b>{{left}}</b>{{/if}}</button>{{/each}}
   </div>
   <header class="bxf-tt__bar">
-    {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
+    {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{#if (eq tt.points.left 1)}}{{localize "BUXA.TreeSheet.ToSpendOne"}}{{else}}{{localize "BUXA.TreeSheet.ToSpend"}}{{/if}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
     {{#each tt.currencies}}<span class="bxf-tt__cur" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-gem" inert></i>{{/if}}<b>{{left}}</b><small>{{name}}</small></span>{{/each}}
     {{#if tt.build}}<div class="bxf-tt__build" data-tt-buildbox><button type="button" class="bxf-tt__buildbtn" data-tt="builds" aria-expanded="false" aria-haspopup="true"><span>{{localize "BUXA.TreeSheet.Build"}}</span><b>{{tt.build.name}}</b><i class="fa-solid fa-chevron-down" inert></i></button><div class="bxf-tt__builds" data-tt-builds hidden></div></div>{{/if}}
+    {{#unless tt.window}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="window">{{localize "BUXA.TreeSheet.Window"}}</button>{{/unless}}
     {{#if tt.isGM}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">{{localize "BUXA.TreeSheet.Manage"}}</button>{{/if}}
   </header>
-  <div class="bxf-tt__stage" data-tt-stage>
-    <div class="bxf-tt__tools">
-      <input type="search" class="bxf-tt__search" data-tt-search placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}">
-      <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="{{localize "BUXA.TreeSheet.ZoomOut"}}"><i class="fa-solid fa-minus" inert></i></button>
-      <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="{{localize "BUXA.TreeSheet.ZoomIn"}}"><i class="fa-solid fa-plus" inert></i></button>
-      <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
-      <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="{{localize "BUXA.TreeSheet.Start"}}"><i class="fa-solid fa-location-crosshairs" inert></i></button>
-    </div>
-    <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
-    <div class="bxf-tt__plan" data-tt-planbar hidden></div>
-  </div>
+  {{> bxf-tree-play}}
   {{/if}}
 </section>
 </div>

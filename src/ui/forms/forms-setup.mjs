@@ -24,7 +24,7 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
     env.ChatMessage?.create?.({ content: `<div class="bxf-form-chat">${env.foundry.utils.escapeHTML(text)}</div>`, speaker: { alias: actor.name } }).catch(() => {});
   };
   const svc = createForms({
-    gateway, moduleId: MODULE_ID, resources, effects, skills,
+    gateway, moduleId: MODULE_ID, resources, effects, skills, isGM: () => env.game.user.isGM === true,
     paint: (actor, look) => (looks?.paint ? looks.paint(actor, look) : Promise.resolve({ ok: false })),
     removeItems: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "forms" } }),
     logger: { warn: (...a) => console.warn("Buxa |", ...a), error: (...a) => console.error("Buxa |", ...a) },
@@ -34,7 +34,7 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
     }
   });
 
-  itemUse?.addUseGate?.((item, rules) => svc.gate(item, rules));
+  itemUse?.addUseGate?.((item, rules) => svc.gate(item, rules), { look: (item, rules) => svc.refused(item, rules) });
   itemUse?.addAfterUse?.(async (item, rules) => { if (rules?.kind === "form") await svc.start(item); });
 
   // Turns: the active GM processes them (as for timed effects and DNA).
@@ -44,6 +44,10 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
     const ended = actorOf(end);
     const started = actorOf(start);
     (ended ? svc.turnEnd(ended) : Promise.resolve()).then(() => (started ? svc.turnStart(started) : null)).catch((e) => console.error("Buxa | form turn failed", e));
+  });
+  env.Hooks.on("deleteCombat", (combat) => {
+    if (!env.game.user.isActiveGM) return;
+    for (const c of combat.combatants ?? []) if (c.actor) svc.fightOver(c.actor).catch((e) => console.error("Buxa | form end failed", e));
   });
   // Resource changes and lost form items: the client that made the change checks (one writer).
   env.Hooks.on("updateActor", (actor, changes, _o, userId) => {

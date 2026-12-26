@@ -1,12 +1,16 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { onEscape } from "../base/escape-stack.mjs";
-import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS, folderChoices } from "../../core/directory/model.mjs";
+import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleFlag, MAIN_TAB, SORTS, folderChoices, descendants } from "../../core/directory/model.mjs";
 import { buildDirectoryView, cardOf } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { trimMenu } from "../../core/directory/menu-trim.mjs";
+import { folderMenu, entryMenu, askDeleteFolder } from "./directory-menus.mjs";
+import { pressedIn } from "../base/key-guard.mjs";
+import { codexTabs, openCodexTab } from "../sidebar/codex.mjs";
 import { menuPrefs } from "./menu-hooks.mjs";
+import { readFolderKind, folderKindFlag } from "../../core/directory/folder-kind.mjs";
 
 const T = `${TEMPLATE_ROOT}/directory`;
 
@@ -34,6 +38,7 @@ export function createDirectoryClass(applications, cfg) {
   const prefs = menuPrefs(env);
 
   class BuxaDirectory extends Base {
+    static bxfCodex = Boolean(cfg.makes);
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-dir"],
       actions: {
@@ -58,18 +63,20 @@ export function createDirectoryClass(applications, cfg) {
     #remember() { const { tab, segment, sort, flat, closedGroups } = this.s; write({ tab, segment, sort, flat, closedGroups }); }
 
     /** Every folder of this type the user may see, and the documents of the current segment. */
-    #data() {
+    #data(everything = false) {
       const folders = (env.game.folders?.contents ?? []).filter((f) => f.type === type && (env.game.user.isGM || f.displayed)).map(folderOf);
       const all = this.collection.contents.filter((d) => d.visible).map(docOf);
       const seg = segmentOf(this.s.segment);
-      const docs = seg ? all.filter((d) => seg.test(d)) : all;
+      const docs = seg && !everything ? all.filter((d) => seg.test(d)) : all;
       return { folders, docs, all };
     }
     #ix() { return indexFolders(this.#data().folders, type); }
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      const { folders, docs, all } = this.#data();
+      const { folders, docs: shown, all } = this.#data();
+      // A search looks through items, skills and effects alike.
+      const docs = (this.s.query ?? "").trim() && !segmentOf(this.s.segment)?.view ? all : shown;
       const own = segmentOf(this.s.segment)?.view;
       try {
         // A segment with its own list (board 109 A: Categories) draws it; the rest is the folder view.
@@ -87,11 +94,11 @@ export function createDirectoryClass(applications, cfg) {
       await super._prepareHeaderContext(context, options);
       const seg = segmentOf(this.s.segment)?.id ?? cfg.key;
       Object.assign(context, {
-        segments: cfg.segments.length > 1 ? cfg.segments.map(({ id }) => ({ id, label: L(`BUXA.Dir.Seg.${id}`), on: seg === id })) : [],
+        segments: cfg.makes ? codexTabs(L, seg) : [],
         placeholder: L(`BUXA.Dir.Search.${seg}`),
         sortLabel: L(`BUXA.Dir.Sort.${this.s.sort}`), sortIcon: SORT_ICONS[this.s.sort],
         createLabel: L(`BUXA.Dir.New.${seg}`),
-        canCreateEntry: this._canCreateEntry(), canCreateFolder: this._canCreateFolder() && !segmentOf(this.s.segment)?.view, noSort: Boolean(segmentOf(this.s.segment)?.view)
+        canCreateEntry: this._canCreateEntry(), canCreateFolder: this._canCreateFolder() && !cfg.makes, noSort: Boolean(segmentOf(this.s.segment)?.view)
       });
     }
 
@@ -120,10 +127,13 @@ export function createDirectoryClass(applications, cfg) {
         ], { jQuery: false, fixed: true });
       }
       // A pop-out directory has no folder panels (they live beside the sidebar and would be left behind).
-      if (!this.isPopout) this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, remember: () => this.#remember(), move: (d, to) => this.#moveGroup(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id, card) => this.#select(id, card), selected: () => this.sel });
+      if (!this.isPopout) this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, remember: () => this.#remember(), move: (d, to) => this.#moveGroup(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId, at) => this.#make(folderId, at, folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id, card) => this.#select(id, card), selected: () => this.sel });
     }
 
     async _onRender(context, options) {
+      // Before Foundry binds its search, which reads the box and would empty the query.
+      const find = this.element.querySelector(".bxf-dir__head input[type=search]");
+      if (find && find !== env.document.activeElement) find.value = this.s.query ?? "";
       await super._onRender(context, options);
       // Owner 2026-12-02: other modules add their footer button on every render (dd-import's Universal Battlemap
       // Import appends one in "renderSceneDirectory"). Foundry redraws the whole footer each time; Buxa often redraws
@@ -133,6 +143,7 @@ export function createDirectoryClass(applications, cfg) {
       // Only the sidebar's own directory wires document-wide keys and clicks; a pop-out would leave them behind (leak).
       if (!this.#selWired && !this.isPopout) {
         this.#selWired = true;
+        this.element.dataset.bxfDirOf = type;
         this.element.addEventListener("click", (e) => {
           const card = (e.ctrlKey || e.metaKey || e.shiftKey) && e.target.closest?.("[data-entry-id]");
           if (!card) return;
@@ -148,7 +159,7 @@ export function createDirectoryClass(applications, cfg) {
         // A plain click anywhere outside this list, its panels and Buxa's confirm dialog clears the selection (owner 2026-11-12).
         env.document.addEventListener("pointerdown", (e) => {
           if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-          if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu, .bxf-imenu")) return;
+          if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dir-view, .bxf-dialog, #context-menu, .bxf-imenu")) return;
           this.#clearSelection();
         }, true);
         // Escape clears a selection before anything else closes (ui/base/escape-stack); Delete deletes it.
@@ -156,7 +167,7 @@ export function createDirectoryClass(applications, cfg) {
         env.addEventListener("keydown", (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === "a" && this.#selectAll()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
           // Only while this directory is the open tab: a hidden selection must not swallow Delete meant for the map.
-          if (e.key !== "Delete" || !this.sel.size || this.active === false || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+          if (e.key !== "Delete" || !this.sel.size || !this.#owns(pressedIn()) || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
           e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected();
         }, true);
       }
@@ -187,7 +198,7 @@ export function createDirectoryClass(applications, cfg) {
         el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); } });
       }
       // Only the footer redrawn (picking, tabs bar): the panels keep their lists as they are.
-      if (!options?.parts || options.parts.includes("directory")) this.#panels?.refresh(); else this.#panels?.mark();
+      if (!options?.parts || options.parts.includes("directory")) { this.#panels?.refresh(); if (!this.isPopout) cfg.folderWindow?.View?.refresh(type); } else this.#panels?.mark();
     }
 
     /** Double-click: a scene is viewed (GM, owner 2026-12-05), everything else opens its sheet. */
@@ -218,51 +229,53 @@ export function createDirectoryClass(applications, cfg) {
       this._createContextMenu(this._getEntryContextOptions, ".directory-item[data-entry-id]", { fixed: true, hookName: `get${this.documentName}ContextOptions`, parentClassHooks: false, classes: ["bxf", "bxf-ctx"] });
     }
 
-    /**
-     * Folder menu (spec R34; owner 2026-11-12): Buxa's actions first (open, create here, move to a tab), then
-     * Foundry's Edit and Ownership, then Remove / Delete. Rollable tables and compendium export are not offered.
-     * Main and tabs never offer Remove, Delete or Move (R6, I4).
-     */
+    /** Folder menu (R34; shorter, owner 2026-12-26). Main and tabs never offer Delete (R6, I4). */
     _getFolderContextOptions() {
-      const idOf = (h) => h.closest("[data-folder-id]")?.dataset.folderId;
-      const special = (h) => roleOf(env.game.folders.get(idOf(h))?._source.flags?.[MODULE_ID]?.directory, type);
-      const gm = env.game.user.isGM;
-      const ours = [
-        { group: "bxf", label: "BUXA.Dir.Ctx.Open", icon: '<i class="fa-solid fa-folder-open"></i>', onClick: (_e, h) => this.#toggle(idOf(h), 0) },
-        { group: "bxf", label: `BUXA.Dir.Ctx.CreateHere.${cfg.key}`, icon: '<i class="fa-solid fa-plus"></i>', visible: () => this._canCreateEntry(), onClick: (_e, h) => this.#create(idOf(h)) },
-        { group: "bxf", label: "BUXA.Dir.Ctx.FolderInside", icon: '<i class="fa-solid fa-folder-plus"></i>', visible: () => this._canCreateFolder(), onClick: (_e, h) => this.#createFolder(idOf(h)) },
-        { group: "bxf", label: "BUXA.Dir.Ctx.MoveToTab", icon: '<i class="fa-solid fa-arrow-right-to-bracket"></i>', visible: (h) => gm && !special(h), onClick: (_e, h) => this.#moveFolderToTab(idOf(h)) }
-      ];
-      const keep = super._getFolderContextOptions()
-        .filter((o) => !["FOLDER.CreateTable", "FOLDER.Export"].includes(o.label))
-        .map((o) => (["FOLDER.Remove", "FOLDER.Delete"].includes(o.label) ? { ...o, visible: (h) => gm && !special(h) } : o))
-        // Owner 2026-12-12: Buxa's own folder window edits folders too.
-        .map((o) => (o.label === "FOLDER.Edit" && cfg.folderWindow ? { ...o, onClick: (_e, h) => cfg.folderWindow.open({ type, folder: idOf(h) }) } : o));
-      return trimMenu([...ours, ...keep], prefs);
+      return trimMenu(folderMenu(super._getFolderContextOptions(), {
+        env, type, key: cfg.key, edit: cfg.folderWindow ? (id) => cfg.folderWindow.open({ type, folder: id }) : null,
+        window: cfg.folderWindow?.View ? (id, at) => cfg.folderWindow.View.open(this.#host(), id, at) : null,
+        create: (id, at) => this.#make(id, at), createFolder: (id) => this.#createFolder(id), setKind: (id, k) => this.#setKind(id, k),
+        remove: (id) => { const f = env.game.folders.get(id); if (f) askDeleteFolder(env, f, descendants(this.#ix(), this.#data().all, id).entries.length); },
+        canCreate: () => this._canCreateEntry(), canCreateFolder: () => this._canCreateFolder()
+      }), prefs);
     }
+    /** What a folder window needs from this list (ui/directory/folder-view). */
+    #hostOnce = null;
+    #host() {
+      return this.#hostOnce ??= {
+        directory: this, type, data: () => this.#data(true), state: () => this.s, move: (d, to) => this.#moveGroup(d, to), moveFolder: (id, to) => this.#moveFolder(id, to),
+        create: (id, at) => this.#make(id, at, id), select: (id, card) => this.#select(id, card), selected: () => this.sel,
+        placeholder: () => L(`BUXA.Dir.Search.${cfg.key}`)
+      };
+    }
+    /** The picked entries, when this one is among them (dragging one of several drops them all). */
+    groupOf(entry) { return this.#groupOf(entry); }
 
-    /** GM: move a folder to another tab (or out to the Main tab) without dragging (R34). */
-    async #moveFolderToTab(folderId) {
-      const ix = this.#ix();
-      const here = tabOfFolder(ix, folderId);
-      const choices = [{ id: MAIN_TAB, name: L("BUXA.Dir.Main") }, ...ix.tabs.map((t) => ({ id: t.id, name: t.name }))].filter((t) => t.id !== here);
-      if (!choices.length) return notices.info(L("BUXA.Dir.Ctx.NoOtherTab"));
-      const { DialogV2 } = env.foundry.applications.api;
-      const select = env.document.createElement("select");
-      select.name = "tab";
-      for (const c of choices) { const o = env.document.createElement("option"); o.value = c.id; o.textContent = c.name; select.append(o); }
-      const to = await DialogV2.prompt({
-        window: { title: L("BUXA.Dir.Ctx.MoveToTab") }, classes: ["bxf", "bxf-dialog"], content: select.outerHTML,
-        ok: { label: L("BUXA.Dir.Ctx.Move"), icon: "", callback: (_e, b) => b.form.elements.tab.value }
-      }).catch(() => null);
-      if (to) await this.#moveFolder(folderId, to === MAIN_TAB ? null : to);
+    /** Rarity or plain, keeping the folder's other rarity settings (types, order). */
+    async #setKind(id, kind) {
+      const f = env.game.folders.get(id);
+      if (!f) return;
+      const flag = folderKindFlag({ ...readFolderKind(f._source.flags?.[MODULE_ID]?.folder), kind });
+      const res = await gateway.updateFlag(f, "folder", () => flag ?? undefined, { context: { action: "folder-kind" } });
+      if (!res.ok) notices.warn(L("BUXA.Dir.Ctx.KindFailed"));
     }
 
     // New items and folders land where the user is looking (R7, R46): the open tab, or Main.
     _onCreateEntry(event, target) {
       event.stopPropagation();
       const folderId = target.closest("[data-folder-id]")?.dataset.folderId ?? dropFolder(this.#ix(), { tab: this.s.tab, create: true });
-      return this.#create(folderId);
+      return segmentOf(this.s.segment)?.view ? this.#create(folderId) : this.#make(folderId, target, this.s.tab !== MAIN_TAB ? this.s.tab : null);
+    }
+    /**
+     * + asks what to make (owner 2026-12-26), then its own window opens. at: the button or the pointer's place;
+     * parent: the folder a new folder goes in, undefined where a folder is not offered.
+     */
+    async #make(folderId, at, parent) {
+      if (!cfg.makes || !at) return this.#create(folderId);
+      const folder = parent !== undefined && this._canCreateFolder() ? ["-", { key: "folder", label: L("BUXA.Dir.Make.folder") }] : [];
+      const key = await openItemMenu({ anchor: at, entries: [...cfg.makes().map((id) => ({ key: id, label: L(`BUXA.Dir.Make.${id}`) })), ...folder] });
+      if (!key) return null;
+      return key === "folder" ? this.#createFolder(parent) : cfg.create(key, folderId ?? null, this);
     }
     _onCreateFolder(event, target) {
       event.stopPropagation();
@@ -379,7 +392,8 @@ export function createDirectoryClass(applications, cfg) {
     /** Show one segment (the Effects list now lives here; board 20). */
     showSegment(segment) {
       this.s.segment = segmentOf(segment)?.id ?? this.s.segment;
-      this.s.query = "";
+      // Skills and effects share the Items list: asked for alone, they are searched for.
+      this.s.query = ["skills", "effects"].includes(segment) ? L(`BUXA.Dir.Find.${segment}`) : "";
       this.s.cat = null;
       this.sel.clear();
       this.#panels?.closeAll();
@@ -410,7 +424,10 @@ export function createDirectoryClass(applications, cfg) {
     #markSelection() {
       for (const el of this.element?.querySelectorAll("[data-entry-id]") ?? []) el.classList.toggle("is-selected", this.sel.has(el.dataset.entryId));
       this.#panels?.mark();
+      cfg.folderWindow?.View?.mark(type);
     }
+    /** A press in this list, its panels or its windows: only then are Delete and Ctrl+A its own. */
+    #owns(el) { return el?.dataset?.bxfDirOf === type; }
     /** Selected documents this user may delete (Foundry's own permission check). */
     #deletable() {
       return [...this.sel].map((id) => this.collection.get(id)).filter((d) => d?.canUserModify?.(env.game.user, "delete"));
@@ -439,7 +456,7 @@ export function createDirectoryClass(applications, cfg) {
      * over the directory or its panels and not typing: on the map Ctrl+A stays Foundry's (select every token).
      */
     #selectAll() {
-      if (this.active === false || this.isPopout || env.document.activeElement?.closest?.("input, textarea, select, [contenteditable]")) return false;
+      if (this.isPopout || env.document.activeElement?.closest?.("input, textarea, select, [contenteditable]")) return false;
       const over = [...env.document.querySelectorAll(":hover")].at(-1);
       const list = over?.closest?.("[data-panel-list]") ?? (this.element?.contains(over) ? this.element.querySelector(".directory-list") : null);
       if (!list) return false;
@@ -486,17 +503,13 @@ export function createDirectoryClass(applications, cfg) {
     /** M11b (board 40): the selection opens the batch editor (GM). */
     static #selEdit() { cfg.edit?.([...this.sel].map((id) => this.collection.get(id)).filter(Boolean)); }
 
-    /** M11b (board 40): right-click → Edit opens the same editor for one document (GM). */
+    /** Right-click on an entry (ui/directory/directory-menus): GM edit, what the list adds, duplicate, delete. */
     _getEntryContextOptions() {
-      // Owner 2026-11-14: two entries both said "Edit". Foundry's opens the sheet; Buxa's is the quick field editor.
-      const base = super._getEntryContextOptions().map((o) => (o.label === "SIDEBAR.Edit" ? { ...o, label: "BUXA.Dir.Ctx.OpenSheet" } : o));
-      // Extra entries a directory adds (Actors: add to / remove from battle).
-      const docAt = (li) => this.collection.get((li?.[0] ?? li)?.dataset?.entryId);
-      const out = trimMenu([...(cfg.extraEntries?.(docAt) ?? []), ...base], prefs);
-      if (!cfg.edit) return out;
-      // V14 entry format (label / visible / onClick; the old names are deprecated until v16).
-      return [{ label: "BUXA.Doc.QuickEdit", icon: "fa-solid fa-pen-to-square", visible: () => env.game.user.isGM,
-        onClick: (_e, target) => { const li = target?.[0] ?? target; const d = this.collection.get(li?.dataset?.entryId); if (d) cfg.edit([d]); } }, ...out];
+      const docOf = (el) => this.collection.get(el?.dataset?.entryId);
+      return trimMenu(entryMenu(super._getEntryContextOptions(), {
+        env, extra: cfg.extraEntries?.(docOf) ?? [], edit: cfg.edit ?? null, docOf, group: (d) => this.#groupOf(d),
+        copy: () => BuxaDirectory.#selCopy.call(this), remove: () => this.#deleteSelected()
+      }), prefs);
     }
 
     #toggle(folderId, depth) {
@@ -505,7 +518,7 @@ export function createDirectoryClass(applications, cfg) {
     }
 
     static #segAct(e, el) { return segmentOf(this.s.segment)?.act?.(this, el, e); }
-    static #segment(_e, el) { this.sel.clear(); this.s.segment = el.dataset.segment; this.s.query = ""; this.s.cat = null; this.#panels?.closeAll(); this.#remember(); this.render(); }
+    static #segment(_e, el) { return cfg.makes ? openCodexTab(env, el.dataset.segment, this) : this.showSegment(el.dataset.segment); }
     static #sort(_e, target) { return this.pickSort(target); }
     /** One sort for the whole directory and every open folder panel (owner 2026-11-24): a short menu of the choices. */
     async pickSort(anchor) {

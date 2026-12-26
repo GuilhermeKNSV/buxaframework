@@ -47,6 +47,7 @@
   .bxf .bxf-set__main--editor > .bxf-embedded > .window-header, .bxf .bxf-set__main--editor > .bxf-embedded > .window-resize-handle { display: none; }
   .bxf .bxf-set__main--editor.is-section > .bxf-embedded .bxf-pset__side { display: none; }
   .bxf .bxf-set__title { margin: 0; padding: 0; border: none; color: var(--bxf-text-strong); font: 700 22px var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf .bxf-set__title + .bxf-set__card { margin-top: 12px; }
   .bxf .bxf-set__desc { margin: 0 0 8px; color: var(--bxf-ink-muted); font: 400 13px var(--bxf-font-sans); }
   .bxf .bxf-set__card { padding: 0; }
   .bxf .bxf-set__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 14px; border-top: 1px solid var(--bxf-line); }

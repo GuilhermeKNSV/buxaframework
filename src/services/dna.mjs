@@ -2,8 +2,10 @@ import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readDna, isDnaKind, DNA_VERSION } from "../core/dna/dna.mjs";
 import { readForms, activeFormIds } from "../core/forms/forms.mjs";
 import { useGrants, addSource, endSources, tickTurns, wantedHeld, heldNow, evolveIn, takeOut } from "../core/dna/grants.mjs";
-import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
+import { readLoadout, slottedSkillIds, skillFacts } from "../core/skills/skills.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
+import { settleClash, mutates, mutations } from "../core/dna/special.mjs";
+import { ownedDna } from "./dna-live.mjs";
 
 /**
  * DNA grants at play time (ADR 0017 phase 2). Items and skills give, evolve and lend DNA:
@@ -14,10 +16,13 @@ import { readItemRules } from "../core/items/rules.mjs";
  * temporary source ends is deleted; a field a temporary DNA took goes back to what was there before.
  * Every change is one actor at a time (queue), flag first then documents; nothing is written for other actors.
  *
+ * Special rules (owner 2026-12-22): a DNA another active one rejects is owned but stays out of its field; a DNA with a
+ * random evolution evolves into one of its own list.
+ *
  * deps: { gateway, moduleId, getFieldIds() → [fieldId], resolve(uuid) → Promise<doc|null>, docs: { create(actor, data[]), remove(actor, ids) }, logger }
  * → results carry { gained: [name], ended: [name], restored: [{ field, name }] } for the caller's notices.
  */
-export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs, logger }) {
+export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs, logger, random = Math.random }) {
   const flagOf = (actor) => readDna(actor._source?.flags?.[moduleId]?.dna ?? { schemaVersion: DNA_VERSION });
   const rulesOf = (doc) => readItemRules(doc?._source?.flags?.[moduleId]?.item);
   const originOf = (actor) => (id) => actor.items.get(id)?._source?.flags?.[moduleId]?.origin ?? null;
@@ -63,25 +68,37 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
     if (!own) return { ok: false };
     const dnaRules = rulesOf(own.item);
     let activated = null;
+    let clash = null;
     const id = own.item.id;
     const res = await write(actor, (d) => {
       // Owned before with no source recorded (owned for good): seed a permanent source, so this new (maybe
       // temporary) source ending later never takes away a DNA the character already had (same idea as evolveIn).
       const base = !own.made && !d.sources[id]?.length ? { ...d, sources: { ...d.sources, [id]: [{ id: `own${id}`, kind: "permanent" }] } } : d;
-      const r = addSource(base, id, source, { dnaRules, fieldIds: getFieldIds(), grant }); activated = r.activated; return r.dna;
+      const r = addSource(base, id, source, { dnaRules, fieldIds: getFieldIds(), grant });
+      const fit = r.activated ? settleClash(r.dna, id, ownedDna(actor, moduleId)) : null;
+      clash = fit?.clash ?? null;
+      if (clash) return addSource(base, id, source, { dnaRules, fieldIds: getFieldIds(), grant: { ...grant, activate: "no" } }).dna;
+      activated = r.activated; return r.dna;
     }, "dna-grant");
     if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); return { ok: false }; }
-    return { ok: true, name: own.item.name, made: own.made, activated };
+    return { ok: true, name: own.item.name, made: own.made, activated, clash };
   }
 
-  /** The DNA from `from` becomes the one from `to` (same fields, same sources). → { from, to } names | null */
-  async function evolveOne(actor, from, to) {
+  /**
+   * The DNA from `from` becomes the one from `to` (same fields, same sources), or one its own rules pick at random
+   * (exact: never; an undo goes back to a certain one). → { from, to } names | null
+   */
+  async function evolveOne(actor, from, target, { exact = false } = {}) {
+    const rolled = exact ? null : mutates(rulesOf(findOwned(actor, from)), random);
+    const to = rolled ?? target;
+    // Into itself: nothing to do (it used to be deleted).
+    if (from === to) return null;
     const ids = dnaItems(actor).map((i) => i.id);
     if (!ids.some((id) => originOf(actor)(id) === from)) return null;
     const own = await ensureOwned(actor, to);
     if (!own) return null;
     let old = null;
-    const res = await write(actor, (d) => { const r = evolveIn(d, ids, originOf(actor), from, own.item.id); old = r?.oldId ?? null; return r ? r.dna : d; }, "dna-evolve");
+    const res = await write(actor, (d) => { const r = evolveIn(d, ids, originOf(actor), from, own.item.id, { owned: !own.made }); old = r?.oldId ?? null; return r ? settleClash(r.dna, own.item.id, ownedDna(actor, moduleId).filter((x) => x.id !== old)).dna : d; }, "dna-evolve");
     if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); return null; }
     const oldName = old ? actor.items.get(old)?.name : null;
     if (old) await removeItems(actor, [old]);
@@ -100,7 +117,7 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
         return r ? { ok: true, gained: [], evolved: [r] } : { ok: false };
       }
       const r = await giveOne(actor, g, { id: sourceId, kind: "permanent", from: sourceId });
-      return r.ok ? { ok: true, gained: [{ name: r.name, field: r.activated }], evolved: [] } : { ok: false };
+      return r.ok ? { ok: true, gained: [{ name: r.name, field: r.activated, clash: r.clash }], evolved: [] } : { ok: false };
     });
   }
 
@@ -108,7 +125,11 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
   function release(actor, g, sourceId) {
     if (!actor) return Promise.resolve({ ended: [], restored: [] });
     return serial(actor.uuid, async () => {
-      if (g.mode === "evolve") { const r = await evolveOne(actor, g.dna, g.from); return { ended: [], restored: [], evolved: r ? [r] : [] }; }
+      if (g.mode === "evolve") {
+        // It may have become another one than the grant names (a random evolution).
+        const into = mutations(rulesOf(await resolve(g.from))).find((u) => findOwned(actor, u));
+        const r = await evolveOne(actor, into ?? g.dna, g.from, { exact: true }); return { ended: [], restored: [], evolved: r ? [r] : [] };
+      }
       return endIds(actor, [sourceId]);
     });
   }
@@ -144,7 +165,7 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
         const stamp = `${item.id}:${g.id}:${Date.now().toString(36)}`;
         const source = g.lasts === "turns" ? { id: `t:${stamp}`, kind: "timed", left: g.turns, from: item.uuid } : { id: `p:${stamp}`, kind: "permanent", from: item.uuid };
         const r = await giveOne(actor, g, source);
-        if (r.ok) gained.push({ name: r.name, turns: g.lasts === "turns" ? g.turns : null, field: r.activated });
+        if (r.ok) gained.push({ name: r.name, turns: g.lasts === "turns" ? g.turns : null, field: r.activated, clash: r.clash });
       }
       return { ok: true, gained, evolved, ended, restored };
     });
@@ -152,9 +173,9 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
 
   /** "While worn / carried" grants follow the actor's items now. */
   function sync(actor) {
-    if (!actor || actor.type !== "character") return Promise.resolve({ ok: true, gained: [], ended: [] });
+    if (!actor || !["character", "npc"].includes(actor.type)) return Promise.resolve({ ok: true, gained: [], ended: [] });
     return serial(actor.uuid, async () => {
-      const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills), [...actor.items].map((i) => ({ id: i.id, branchOf: i._source?.flags?.[moduleId]?.skill?.branchOf })));
+      const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills), [...actor.items].map((i) => skillFacts(i.id, i._source?.flags?.[moduleId])));
       // Board 95: a form's "while the form is on" DNA follows the forms flag.
       const formsOn = activeFormIds(readForms(actor._source?.flags?.[moduleId]?.forms));
       const items = [...actor.items].filter((i) => !isDnaKind(rulesOf(i)?.kind)).map((i) => ({
@@ -166,7 +187,7 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
       for (const w of want) {
         if (have.has(w.sourceId)) continue;
         const r = await giveOne(actor, w.grant, { id: w.sourceId, kind: "item", from: w.sourceId });
-        if (r.ok) gained.push({ name: r.name, field: r.activated });
+        if (r.ok) gained.push({ name: r.name, field: r.activated, clash: r.clash });
       }
       const extra = [...have.keys()].filter((id) => !want.some((w) => w.sourceId === id));
       const ended = extra.length ? await endIds(actor, extra) : { ended: [], restored: [] };
@@ -177,7 +198,12 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
   /** End sources by id; delete DNA no longer held. → { ended: [name], restored: [{ field, name }] } */
   async function endIds(actor, ids) {
     let plan = null;
-    const res = await write(actor, (d) => { plan = endSources(d, ids, [...actor.items].map((i) => i.id)); return plan.dna; }, "dna-end");
+    const res = await write(actor, (d) => {
+      plan = endSources(d, ids, [...actor.items].map((i) => i.id));
+      // What comes back may be rejected by one that was made active meanwhile.
+      for (const back of plan.restored) if (back.itemId) { const s = settleClash(plan.dna, back.itemId, ownedDna(actor, moduleId)); if (s.clash) { plan.dna = s.dna; back.itemId = null; } }
+      return plan.dna;
+    }, "dna-end");
     if (!res.ok || !plan) return { ended: [], restored: [] };
     const ended = plan.removeIds.map((id) => actor.items.get(id)?.name).filter(Boolean);
     const restored = plan.restored.map((r) => ({ field: r.field, name: r.itemId ? actor.items.get(r.itemId)?.name ?? null : null }));

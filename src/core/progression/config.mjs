@@ -5,7 +5,7 @@
  */
 import { validateHolders } from "./holders.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
-import { RARITIES } from "../rarity.mjs";
+import { RARITIES, isRarity } from "../rarity.mjs";
 
 export const PROGRESSION_CONFIG_VERSION = 1;
 export const ABILITIES = Object.freeze(["str", "dex", "con", "int", "wis", "cha"]);
@@ -47,7 +47,7 @@ export const defaultTiers = () => Array.from({ length: 20 }, (_, i) => ({
 export function defaultProgressionConfig() {
   return {
     schemaVersion: PROGRESSION_CONFIG_VERSION,
-    general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], svgIcons: true, dnaTab: "everyone" },
+    general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], dnaTab: "everyone" },
     fields: [{ id: "name", label: "Name", width: 12, locked: true }],
     level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm",
       // ADR 0018: a progression of the world's own (Power Level, Rank…) shown instead of the Level; set by the GM or a formula.
@@ -199,7 +199,7 @@ export function normalizeProgressionConfig(stored) {
     err("rebirthTiers", `1 to ${LIMITS.tiers} tiers`);
   } else {
     cfg.rebirthTiers.forEach((t, i) => {
-      if (!RARITIES.includes(t?.rarity)) err(`rebirthTiers[${i}].rarity`, "one of the 12 rarities");
+      if (!isRarity(t?.rarity)) err(`rebirthTiers[${i}].rarity`, "one of the 12 rarities");
       if (!isStr(t?.tag) || t.tag.length > LIMITS.tag) err(`rebirthTiers[${i}].tag`, `up to ${LIMITS.tag} characters`);
     });
   }
