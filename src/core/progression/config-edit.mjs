@@ -84,6 +84,12 @@ export function moveEntry(cfg, key, id, delta) {
   });
 }
 
+/** Put a list in the order of `ids` (dragged in the settings); an id it does not know is skipped, a missing one stays last. */
+export function reorderEntries(cfg, key, ids) {
+  const at = (e) => { const i = ids.indexOf(e.id); return i < 0 ? ids.length : i; };
+  return withList(cfg, key, (list) => [...list].sort((a, b) => at(a) - at(b)));
+}
+
 /** dnd5e links already used by another resource (R56): offered greyed out. */
 export function takenLinks(cfg, exceptId) {
   return new Set(cfg.resources.filter((r) => r.id !== exceptId && r.link !== "buxa").map((r) => r.link));

@@ -17,8 +17,9 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
 
   /** Whether a record stands in a shop zone of its scene. */
   function inShop(scene, rec) {
+    if (rec.pinned) return false; // storage fixed to the map is furniture, not goods
     const c = centerOf(rec);
-    return [...(scene?.regions ?? [])].some((r) => kindOfRegion(r._source?.flags?.buxaframework) === "shop" && r.testPoint({ x: c.x, y: c.y, elevation: r.elevation?.bottom ?? 0 }));
+    return [...(scene?.regions ?? [])].some((r) => kindOfRegion(r._source?.flags?.buxaframework) === "shop" && (!rec.level || !r.levels?.size || r.levels.has(rec.level)) && r.testPoint({ x: c.x, y: c.y, elevation: r.elevation?.bottom ?? 0 }));
   }
 
   /** Items of an actor that are this world item (copied from it, or the same name and type). */

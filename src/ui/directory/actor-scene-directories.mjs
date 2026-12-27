@@ -1,3 +1,4 @@
+import { sceneEntries } from "../mapping/mapping.mjs";
 import { createDirectoryClass } from "./directory-class.mjs";
 import { actorPresets } from "../../core/creation/new-document.mjs";
 import { battleEntries } from "./battle-menu.mjs";
@@ -85,6 +86,7 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
 export function createSceneDirectoryClass(applications, { env, gateway, folderWindow = null }) {
   return createDirectoryClass(applications, {
     env, gateway, type: "Scene", key: "scenes", folderWindow,
+    extraEntries: sceneEntries(env),
     Base: (apps) => apps.sidebar.tabs.SceneDirectory,
     segments: [{ id: "scenes", test: () => true }],
     sorts: ["manual", "name", "newest"],

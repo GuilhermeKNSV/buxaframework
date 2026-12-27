@@ -1,0 +1,28 @@
+{{!-- The maps index, a slim row at the top (ui/scene/map-index). Foundry's ids and data attributes stay: drag, menu and hooks use them. --}}
+<nav id="scene-navigation" aria-label="{{localize "BUXA.MapIndex.Title"}}">
+  <div class="bxf-nav__bar">
+    <button type="button" class="bxf-nav__open" data-action="toggleExpand" aria-expanded="false" aria-controls="bxf-nav-all" aria-label="{{localize "BUXA.MapIndex.All"}}"><i class="fa-solid fa-chevron-down" inert></i></button>
+    <menu id="scene-navigation-inactive" class="bxf-nav__tabs">
+      {{#each tabs as |s|}}<li class="scene{{#if s.isView}} view{{/if}}{{#if s.active}} is-active{{/if}}{{#if s.hidden}} is-hidden{{/if}}" data-scene-id="{{s.id}}" data-action="viewScene" role="button" tabindex="0"{{#if s.isView}} aria-current="true"{{/if}}><span>{{s.name}}</span>{{> ".pips" users=s.pips}}</li>{{/each}}
+    </menu>
+    <section class="bxf-nav__all" id="bxf-nav-all">
+      <input type="search" name="bxfMapFind" data-bxf-map-find placeholder="{{localize "BUXA.MapIndex.Find"}}" aria-label="{{localize "BUXA.MapIndex.Find"}}" autocomplete="off" spellcheck="false">
+      <menu>
+        {{#each all as |s|}}<li class="scene{{#if s.isView}} view{{/if}}{{#if s.active}} is-active{{/if}}{{#if s.hidden}} is-hidden{{/if}}" data-scene-id="{{s.id}}" data-action="viewScene" data-find="{{s.find}}" role="button" tabindex="0"><span>{{s.name}}</span>{{> ".pips" users=s.users}}{{#if s.folder}}<small>{{s.folder}}</small>{{/if}}</li>{{/each}}
+      </menu>
+      <p hidden>{{localize "BUXA.MapIndex.None"}}</p>
+    </section>
+  </div>
+  {{#if groups}}
+  <div class="scene-levels">
+    {{#each groups as |g|}}
+    <div class="bxf-nav__group">
+      {{#if g.name}}<div class="bxf-nav__map scene{{#if g.on}} is-on{{/if}}" data-scene-id="{{g.sceneId}}" data-level-id="{{g.ground}}" data-action="viewLevel" role="button" tabindex="0"><span>{{g.name}}</span>{{#unless g.levels}}{{> ".pips" users=g.users}}{{/unless}}</div>{{/if}}
+      {{#each g.levels as |l|}}<div class="scene scene-level{{#if l.on}} view{{/if}}" data-scene-id="{{l.sceneId}}" data-level-id="{{l.id}}" data-action="viewLevel" role="button" tabindex="0"{{#if l.on}} aria-current="true"{{/if}}><span>{{l.name}}</span>{{> ".pips" users=l.users}}</div>{{/each}}
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+</nav>
+
+{{#*inline ".pips"}}{{#if users}}<span class="bxf-nav__pips">{{#each users as |u|}}<i style="--pip: {{u.border}}" data-tooltip aria-label="{{u.name}}">{{u.letter}}</i>{{/each}}</span>{{/if}}{{/inline}}

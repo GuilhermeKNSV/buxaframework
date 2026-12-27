@@ -1,326 +1,175 @@
-<div class="bxf-pset">
-  <aside class="bxf-pset__side">
-    <nav class="bxf-pset__nav" data-bxf-tab-group="ps" role="tablist" aria-orientation="vertical">
-      {{#each nav}}<button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="{{id}}">{{label}}{{#if count}}<span class="bxf-pset__badge">{{count}}</span>{{/if}}</button>{{/each}}
-    </nav>
-    <p class="bxf-pset__note">{{localize "BUXA.PS.SaveNote"}}</p>
-  </aside>
-  <main class="bxf-pset__main">
-    {{#if errorCount}}<div class="bxf-pset__errors" role="alert"><b>{{localize "BUXA.PS.FixFirst"}}</b>{{#each errorList}}<span>{{this}}</span>{{/each}}</div>{{/if}}
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="general">
-      <h2>{{localize "BUXA.PS.Section.general"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.TabName"}}</span><input type="text" data-path="general.tabLabel" value="{{d.general.tabLabel}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.NumberDisplay"}}</span><select data-path="general.numberDisplay">{{#each numberDisplay}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DnaTab"}}</span><select data-path="general.dnaTab">{{#each dnaTabs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+{{!-- Character sheet rules (spec progression R44-R64) as sections of the Buxa settings window: which ones show is the window's choice (apps/settings-nav). Context: ui/apps/progression-settings-context. --}}
+<div class="bxf-secs">
+{{#> bxf-set-sec secId="ps-general" secLabel=(localize "BUXA.Set.Sec.ps-general") secSub=sub.general}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.TabName") rowOne=true rowErr=errTab}}<input type="text" data-path="general.tabLabel" value="{{d.general.tabLabel}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.NumberDisplay")}}{{> bxf-set-seg segPath="general.numberDisplay" segOptions=numberDisplay segName=(localize "BUXA.PS.NumberDisplay")}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.DnaTab")}}{{> bxf-set-seg segPath="general.dnaTab" segOptions=dnaTabs segName=(localize "BUXA.PS.DnaTab")}}{{/bxf-set-row}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-fields" secLabel=(localize "BUXA.Set.Sec.ps-fields") secSub=sub.fields}}
+  <div class="bxf-slist" data-slist="fields">
+    {{#each fields}}<div class="bxf-slist__row" data-sid="{{id}}">
+      <button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><input type="text" maxlength="40" data-path="fields.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">
+      <i>{{localize "BUXA.PS.WidthWord"}}</i><input type="number" min="2" max="12" data-path="fields.{{i}}.width" data-type="int" value="{{width}}" aria-label="{{localize "BUXA.PS.Width"}}">
+      {{#if isName}}<span class="bxf-slist__say">{{localize "BUXA.PS.NameField"}}</span>{{else}}<select data-path="fields.{{i}}.type" aria-label="{{localize "BUXA.PS.FieldType"}}">{{#each types}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if isDna}}<select data-path="fields.{{i}}.switch" aria-label="{{localize "BUXA.PS.FieldSwitch"}}">{{#each switches}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}{{/if}}
+      <span class="bxf-slist__end">{{#if canRemove}}<button type="button" class="bxf-slist__del" data-action="remove" data-list="fields" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button>{{/if}}</span>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}{{#if errWidth}}<em class="bxf-srow__err">{{errWidth}}</em>{{/if}}
+    </div>{{/each}}
+  </div>
+  <div class="bxf-secs__bar" aria-hidden="true">{{#each fieldBar}}<span class="{{#if isName}}is-name{{/if}}" style="grid-column: span {{width}}">{{label}}</span>{{/each}}</div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="fields">+ {{localize "BUXA.PS.AddField"}}</button>
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-level" secLabel=(localize "BUXA.Set.Sec.ps-level") secSub=sub.level}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.LevelOn") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="level.enabled" data-type="bool" {{#if d.level.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.level.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.LevelName") rowOne=true rowErr=errLevel}}<input type="text" data-path="level.label" value="{{d.level.label}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.StartingLevel") rowOne=true}}<input type="number" min="0" data-path="level.startingLevel" data-type="int" value="{{d.level.startingLevel}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.LevelPermission")}}{{> bxf-set-seg segPath="level.permission" segOptions=permission segName=(localize "BUXA.PS.LevelPermission")}}{{/bxf-set-row}}
+  {{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Custom.On") rowOne=true rowHint=(localize "BUXA.PS.Custom.Hint")}}<span class="bxf-switch"><input type="checkbox" data-path="level.custom.enabled" data-type="bool" {{#if d.level.custom.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.level.custom.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Custom.Name") rowOne=true rowErr=errCustomLabel}}<input type="text" maxlength="40" data-path="level.custom.label" value="{{d.level.custom.label}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.SetBy")}}{{> bxf-set-seg segPath="level.custom.source" segOptions=customSource segName=(localize "BUXA.PS.SetBy")}}{{/bxf-set-row}}
+  {{#if customFormula}}{{#> bxf-set-row rowName=(localize "BUXA.PS.Formula") rowErr=errCustom}}<div class="bxf-fbox" data-fbox data-fpath="level.custom.formula" data-fself="lv" data-value="{{d.level.custom.formula}}" data-label="{{d.level.custom.label}}"></div>{{/bxf-set-row}}{{/if}}
+  {{/if}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-effects" secLabel=(localize "BUXA.Set.Sec.ps-effects") secSub=sub.effects}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.FxLevel") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="fx.levelUp" data-type="bool" {{#if d.fx.levelUp}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.FxRebirth") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="fx.rebirth" data-type="bool" {{#if d.fx.rebirth}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.FxPulses") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="fx.pulses" data-type="bool" {{#if d.fx.pulses}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-resources" secLabel=(localize "BUXA.Set.Sec.ps-resources") secSub=sub.resources}}
+  <div class="bxf-slist" data-slist="resources">
+    {{#each resources}}<div class="bxf-slist__item{{#if open}} is-open{{/if}}" data-sid="{{id}}" style="--c: {{color}}">
+      <div class="bxf-slist__row">
+        <button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><input type="color" data-path="resources.{{i}}.color" value="{{color}}" aria-label="{{localize "BUXA.PS.Color"}}"><input type="text" maxlength="40" data-path="resources.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">
+        {{#if fixed}}<span class="bxf-slist__say">{{linkText}}</span>{{else}}<select data-path="resources.{{i}}.link" aria-label="{{localize "BUXA.A11y.Link"}}">{{#each links}}<option value="{{value}}"{{#if selected}} selected{{/if}}{{#if disabled}} disabled{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+        <span class="bxf-slist__say">{{who.summary}}</span>
+        <span class="bxf-slist__end"><button type="button" class="bxf-slist__open" data-action="open" data-list="resources" data-id="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{#if open}}{{localize "BUXA.Set.Less"}}{{else}}{{localize "BUXA.Set.More"}}{{/if}}</button>{{#if canRemove}}<button type="button" class="bxf-slist__del" data-action="remove" data-list="resources" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button>{{/if}}</span>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}{{#if errLink}}<em class="bxf-srow__err">{{errLink}}</em>{{/if}}
       </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="fields">
-      <h2>{{localize "BUXA.PS.Section.fields"}}</h2>
-      <div class="bxf-pset__card">
-        <div class="bxf-pset__row bxf-pset__row--field is-head"><span></span><span>{{localize "BUXA.PS.Label"}}</span><span>{{localize "BUXA.PS.Width"}}</span><span></span></div>
-        {{#each fields}}
-        <div class="bxf-pset__row bxf-pset__row--field">
-          <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="1" aria-label="↓">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="fields.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if isName}}<small>{{localize "BUXA.PS.NameField"}}</small>{{/if}}{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-          <input type="number" min="2" max="12" data-path="fields.{{i}}.width" data-type="int" value="{{width}}" aria-label="{{localize "BUXA.A11y.Width"}}">
-          {{!-- ADR 0017 / board 86: Text or DNA; a DNA field says who may change it from the sheet. --}}
-          {{#unless isName}}<select data-path="fields.{{i}}.type" aria-label="{{localize "BUXA.PS.FieldType"}}">{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-          {{#if isDna}}<select data-path="fields.{{i}}.switch" aria-label="{{localize "BUXA.PS.FieldSwitch"}}">{{#each switches}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}{{/unless}}
-          {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="fields" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
-        </div>
-        {{/each}}
-        <div class="bxf-pset__fieldbar">{{#each fieldBar}}<i class="{{#if isName}}is-name{{/if}}" style="grid-column: span {{width}}"></i>{{/each}}</div>
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="fields">+ {{localize "BUXA.PS.AddField"}}</button>
+      {{#if open}}<div class="bxf-slist__more">
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Who.title") rowHint=who.hint}}{{#if who.fixed}}<span class="bxf-slist__say">{{who.summary}}</span>{{else}}<span class="bxf-seg bxf-seg--sm">{{#each who.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="who" data-i="{{../i}}" data-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span>{{/if}}{{#if who.some}}<span class="bxf-secs__chips">{{#each who.chosen}}<span class="bxf-secs__chip">{{name}}<button type="button" data-action="whoRemove" data-i="{{../i}}" data-actor="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{name}}">✕</button></span>{{/each}}{{#if who.groups.length}}<select data-who-add="{{i}}" aria-label="{{localize "BUXA.PS.Who.add"}}"><option value="">{{localize "BUXA.PS.Who.add"}}</option>{{#each who.groups}}<optgroup label="{{label}}">{{#each options}}<option value="{{value}}">{{label}}</option>{{/each}}</optgroup>{{/each}}</select>{{/if}}</span>{{/if}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.MaxFrom")}}{{> bxf-set-seg segPath=(concat "resources." i ".maxSource") segOptions=maxSourceOpts segName=(localize "BUXA.PS.MaxFrom")}}{{/bxf-set-row}}
+      {{#if maxIsFormula}}{{#> bxf-set-row rowName=(localize "BUXA.PS.Formula") rowErr=errMax}}<div class="bxf-fbox" data-fbox data-fpath="resources.{{i}}.maxFormula" data-value="{{maxFormula}}" data-label="{{label}}"></div>{{/bxf-set-row}}{{else}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.StartMax") rowOne=true}}<input type="number" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}">{{/bxf-set-row}}
+      {{/if}}
+      {{#if maxIsAttr}}{{#> bxf-set-row rowName=(localize "BUXA.PS.MaxPer") rowErr=errMaxAttr}}<input type="number" data-path="resources.{{i}}.maxAttr.gain" data-type="int" value="{{maxGain}}" aria-label="{{localize "BUXA.PS.MaxAttr.Gain"}}"><i>{{localize "BUXA.PS.MaxAttr.Every"}}</i><input type="number" min="1" data-path="resources.{{i}}.maxAttr.per" data-type="int" value="{{maxPer}}" aria-label="{{localize "BUXA.PS.MaxAttr.Every"}}"><select data-path="resources.{{i}}.maxAttr.id" aria-label="{{localize "BUXA.PS.MaxAttr.Attr"}}"><option value="">{{localize "BUXA.PS.MaxAttr.Pick"}}</option>{{#each maxAttrOpts}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/bxf-set-row}}{{/if}}
+      {{#unless maxFollows}}{{#> bxf-set-row rowName=(localize "BUXA.PS.MaxGain")}}<input type="number" min="0" data-path="resources.{{i}}.levelUp.maxGain" data-type="int" value="{{levelUp.maxGain}}" aria-label="{{localize "BUXA.PS.MaxGain"}}"><i>{{localize "BUXA.PS.EveryWord"}}</i><input type="number" min="1" data-path="resources.{{i}}.levelUp.maxEvery" data-type="int" value="{{levelUp.maxEvery}}" aria-label="{{localize "BUXA.PS.EveryLevels"}}"><i>{{localize "BUXA.PS.LevelsWord"}}</i>{{/bxf-set-row}}{{/unless}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Restore")}}{{> bxf-set-seg segPath=(concat "resources." i ".levelUp.restore") segOptions=restore segName=(localize "BUXA.PS.Restore")}}{{#if restoreAmounts}}<input type="number" min="0" data-path="resources.{{i}}.levelUp.restoreAmount" data-type="int" value="{{levelUp.restoreAmount}}" aria-label="{{localize "BUXA.PS.RestoreAmount"}}">{{#if restorePercent}}<i>%</i>{{/if}}{{/if}}{{#if restores}}<i>{{localize "BUXA.PS.EveryWord"}}</i><input type="number" min="1" data-path="resources.{{i}}.levelUp.restoreEvery" data-type="int" value="{{levelUp.restoreEvery}}" aria-label="{{localize "BUXA.PS.EveryLevels"}}"><i>{{localize "BUXA.PS.LevelsWord"}}</i>{{/if}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.RefillOnMax") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="resources.{{i}}.refillOnMax" data-type="bool" {{#if refillOnMax}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+      </div>{{/if}}
+    </div>{{/each}}
+  </div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="resources">+ {{localize "BUXA.PS.AddResource"}}</button>
+  <p class="bxf-secs__say">{{localize "BUXA.PS.ResourceHint"}}</p>
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-attributes" secLabel=(localize "BUXA.Set.Sec.ps-attributes") secSub=sub.attributes}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.AttrPoints") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="attributePoints.enabled" data-type="bool" {{#if d.attributePoints.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.attributePoints.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PointsLabel") rowOne=true}}<input type="text" data-path="attributePoints.label" value="{{d.attributePoints.label}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Starting") rowOne=true}}<input type="number" min="0" data-path="attributePoints.starting" data-type="int" value="{{d.attributePoints.starting}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PointsGain")}}<input type="number" min="0" data-path="attributePoints.grant" data-type="int" value="{{d.attributePoints.grant}}" aria-label="{{localize "BUXA.PS.Gain"}}"><i>{{localize "BUXA.PS.EveryWord"}}</i><input type="number" min="1" data-path="attributePoints.every" data-type="int" value="{{d.attributePoints.every}}" aria-label="{{localize "BUXA.PS.EveryLevels"}}"><i>{{localize "BUXA.PS.LevelsWord"}}</i>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PlayersRefund") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="attributePoints.playersCanRefund" data-type="bool" {{#if d.attributePoints.playersCanRefund}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Collapse") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="collapse" data-type="bool" {{#if d.collapse}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  <div class="bxf-slist" data-slist="attributes">
+    {{#each attributes}}<div class="bxf-slist__item{{#if open}} is-open{{/if}}" data-sid="{{id}}" style="--c: {{accentShown}}">
+      <div class="bxf-slist__row">
+        <button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><input type="color" data-path="attributes.{{i}}.accent" value="{{accentShown}}" aria-label="{{localize "BUXA.PS.Color"}}"><input type="text" maxlength="40" data-path="attributes.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}"><select data-path="attributes.{{i}}.ability" aria-label="{{localize "BUXA.A11y.Ability"}}">{{#each abilities}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <span class="bxf-slist__say">{{modText}}</span>
+        <span class="bxf-slist__end"><button type="button" class="bxf-slist__open" data-action="open" data-list="attributes" data-id="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{#if open}}{{localize "BUXA.Set.Less"}}{{else}}{{localize "BUXA.Set.More"}}{{/if}}</button><button type="button" class="bxf-slist__del" data-action="remove" data-list="attributes" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button></span>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}
       </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="level">
-      <h2>{{localize "BUXA.PS.Section.level"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="level.enabled" data-type="bool" {{#if d.level.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LevelOn"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Label"}}</span><input type="text" data-path="level.label" value="{{d.level.label}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartingLevel"}}</span><input type="number" min="0" data-path="level.startingLevel" data-type="int" value="{{d.level.startingLevel}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LevelPermission"}}</span><select data-path="level.permission">{{#each permission}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      {{#if open}}<div class="bxf-slist__more">
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Tag") rowOne=true rowErr=errTag}}<input type="text" maxlength="10" data-path="attributes.{{i}}.tag" value="{{tag}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.MaxValue") rowOne=true}}<input type="number" min="0" data-path="attributes.{{i}}.maxValue" data-type="int" value="{{maxValue}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Modifier")}}<span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.modifier.enabled" data-type="bool" {{#if modifier.enabled}}checked{{/if}} aria-label="{{localize "BUXA.PS.HasModifier"}}"><span></span></span>{{#if modifier.enabled}}<i>{{localize "BUXA.PS.ModEveryWord"}}</i><input type="number" min="1" data-path="attributes.{{i}}.modifier.every" data-type="int" value="{{modifier.every}}" aria-label="{{localize "BUXA.PS.ModEvery"}}"><i>{{localize "BUXA.PS.PointsWord"}}</i>{{/if}}{{/bxf-set-row}}
+      </div>{{/if}}
+    </div>{{/each}}
+  </div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="attributes">+ {{localize "BUXA.PS.AddAttribute"}}</button>
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-calculated" secLabel=(localize "BUXA.Set.Sec.ps-calculated") secSub=sub.calculated}}
+  <p class="bxf-secs__say">{{localize "BUXA.PS.CalcHint"}}</p>
+  <div class="bxf-slist" data-slist="calculated">
+    {{#each calculated}}<div class="bxf-slist__item" data-sid="{{id}}">
+      <div class="bxf-slist__row">
+        <button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><input type="text" maxlength="40" data-path="calculated.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}"><input type="text" maxlength="10" data-path="calculated.{{i}}.tag" value="{{tag}}" aria-label="{{localize "BUXA.PS.Tag"}}" class="is-short" placeholder="{{localize "BUXA.PS.Tag"}}">
+        <label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="calculated.{{i}}.show" data-type="bool" {{#if show}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.CalcShow"}}</span></label>
+        <span class="bxf-slist__end"><button type="button" class="bxf-slist__del" data-action="remove" data-list="calculated" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button></span>
+        <div class="bxf-fbox" data-fbox data-fpath="calculated.{{i}}.formula" data-fself="c:{{id}}" data-value="{{formula}}" data-label="{{label}}"></div>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}{{#if errFormula}}<em class="bxf-srow__err">{{errFormula}}</em>{{/if}}
       </div>
-      {{!-- ADR 0018: a progression of the world's own, shown instead of the Level. --}}
-      <h3 class="bxf-pset__sub">{{localize "BUXA.PS.Custom.Title"}}</h3>
-      <p class="bxf-pset__hint">{{localize "BUXA.PS.Custom.Hint"}}</p>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="level.custom.enabled" data-type="bool" {{#if d.level.custom.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Custom.On"}}</span></label>
-        {{#if d.level.custom.enabled}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Custom.Name"}}</span><input type="text" maxlength="40" data-path="level.custom.label" value="{{d.level.custom.label}}">{{#if errCustomLabel}}<em>{{errCustomLabel}}</em>{{/if}}</label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.SetBy"}}</span><select data-path="level.custom.source">{{#each customSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        {{#if customFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="level.custom.formula" data-fself="lv" data-value="{{d.level.custom.formula}}" data-label="{{d.level.custom.label}}"></div>{{#if errCustom}}<p class="bxf-field-error bxf-pset__full">{{errCustom}}</p>{{/if}}{{/if}}
-        {{/if}}
+    </div>{{/each}}
+  </div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="calculated">+ {{localize "BUXA.PS.AddCalc"}}</button>
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-proficiencies" secLabel=(localize "BUXA.Set.Sec.ps-proficiencies") secSub=sub.proficiencies}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ProfOn") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="proficiencies.enabled" data-type="bool" {{#if d.proficiencies.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.proficiencies.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ProfTabName") rowOne=true}}<input type="text" data-path="proficiencies.label" value="{{d.proficiencies.label}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Mode")}}{{> bxf-set-seg segPath="proficiencies.mode" segOptions=profMode segName=(localize "BUXA.PS.Mode")}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ProfPoints") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="proficiencies.points.enabled" data-type="bool" {{#if d.proficiencies.points.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.proficiencies.points.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PointsLabel") rowOne=true}}<input type="text" data-path="proficiencies.points.label" value="{{d.proficiencies.points.label}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Starting") rowOne=true}}<input type="number" min="0" data-path="proficiencies.points.starting" data-type="int" value="{{d.proficiencies.points.starting}}">{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PointsGain")}}<input type="number" min="0" data-path="proficiencies.points.grant" data-type="int" value="{{d.proficiencies.points.grant}}" aria-label="{{localize "BUXA.PS.Gain"}}"><i>{{localize "BUXA.PS.EveryWord"}}</i><input type="number" min="1" data-path="proficiencies.points.every" data-type="int" value="{{d.proficiencies.points.every}}" aria-label="{{localize "BUXA.PS.EveryLevels"}}"><i>{{localize "BUXA.PS.LevelsWord"}}</i>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.PlayersRefund") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="proficiencies.points.playersCanRefund" data-type="bool" {{#if d.proficiencies.points.playersCanRefund}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ProfGroups")}}<span class="bxf-secs__groups" data-slist="profGroups">{{#each profGroups}}<span class="bxf-secs__group" data-sid="{{id}}"><button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><input type="text" maxlength="40" data-path="proficiencies.groups.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}"><button type="button" class="bxf-slist__del" data-action="remove" data-list="profGroups" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}</span>{{/each}}</span><button type="button" class="bxf-btn bxf-btn--quiet" data-action="add" data-list="profGroups">+ {{localize "BUXA.PS.AddProfGroup"}}</button>{{/bxf-set-row}}
+  {{#if profGroups.length}}{{#> bxf-set-row rowName=(localize "BUXA.PS.ProfGroupsAs")}}{{> bxf-set-seg segPath="proficiencies.groupsAs" segOptions=profGroupsAs segName=(localize "BUXA.PS.ProfGroupsAs")}}{{/bxf-set-row}}{{/if}}
+  <div class="bxf-slist" data-slist="proficiencies">
+    {{#each proficiencies}}<div class="bxf-slist__item{{#if open}} is-open{{/if}}{{#unless enabled}} is-off{{/unless}}" data-sid="{{id}}">
+      <div class="bxf-slist__row">
+        <button type="button" class="bxf-slist__grip" data-sgrip aria-label="{{localize "BUXA.Set.Move"}}: {{label}}"></button><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.enabled" data-type="bool" {{#if enabled}}checked{{/if}} aria-label="{{localize "BUXA.PS.Enabled"}}"><span></span></span><input type="text" maxlength="40" data-path="proficiencies.entries.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}"><select data-path="proficiencies.entries.{{i}}.attributeId" aria-label="{{localize "BUXA.A11y.Attribute"}}">{{#each attrs}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if hasGroups}}<select data-path="proficiencies.entries.{{i}}.group" aria-label="{{localize "BUXA.PS.A11yGroup"}}">{{#each groupOpts}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+        <span class="bxf-slist__end"><button type="button" class="bxf-slist__open" data-action="open" data-list="proficiencies" data-id="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{#if open}}{{localize "BUXA.Set.Less"}}{{else}}{{localize "BUXA.Set.More"}}{{/if}}</button><button type="button" class="bxf-slist__del" data-action="remove" data-list="proficiencies" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{label}}">✕</button></span>{{#if errLabel}}<em class="bxf-srow__err">{{errLabel}}</em>{{/if}}
       </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="resources">
-      <h2>{{localize "BUXA.PS.Section.resources"}}</h2>
-      <div class="bxf-pset__card">
-        {{#each resources}}
-        <div class="bxf-pset__entry{{#if open}} is-open{{/if}}">
-          <div class="bxf-pset__row bxf-pset__row--res">
-            <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="{{id}}" data-delta="1">↓</button></span>
-            <input type="color" data-path="resources.{{i}}.color" value="{{color}}" aria-label="{{localize "BUXA.PS.Color"}}">
-            <span class="bxf-pset__in"><input type="text" data-path="resources.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-            {{#if fixed}}<span class="bxf-pset__pill">🔗 {{linkText}}</span>
-            {{else}}<span class="bxf-pset__in"><select data-path="resources.{{i}}.link" aria-label="{{localize "BUXA.A11y.Link"}}">{{#each links}}<option value="{{value}}" {{#if selected}}selected{{/if}} {{#if disabled}}disabled{{/if}}>{{label}}</option>{{/each}}</select>{{#if errLink}}<em>{{errLink}}</em>{{/if}}</span>{{/if}}
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
-            {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
-          </div>
-          {{#if open}}
-          <div class="bxf-pset__who">
-            <span class="bxf-pset__lbl">{{localize "BUXA.PS.Who.title"}}</span>
-            {{#if who.fixed}}<span class="bxf-pset__pill">{{who.summary}}</span>
-            {{else}}<div class="bxf-seg bxf-seg--sm">{{#each who.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="who" data-i="{{../i}}" data-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>{{/if}}
-            <span class="bxf-pset__whohint">{{who.hint}}</span>
-            {{#if who.some}}
-            <div class="bxf-pset__whochips">
-              {{#each who.chosen}}<span class="bxf-pset__whochip">{{name}}<button type="button" data-action="whoRemove" data-i="{{../i}}" data-actor="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button></span>{{/each}}
-              {{#if who.groups.length}}<select data-who-add="{{i}}" aria-label="{{localize "BUXA.PS.Who.add"}}"><option value="">{{localize "BUXA.PS.Who.add"}}</option>{{#each who.groups}}<optgroup label="{{label}}">{{#each options}}<option value="{{value}}">{{label}}</option>{{/each}}</optgroup>{{/each}}</select>{{/if}}
-            </div>
-            {{/if}}
-          </div>
-          <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxFrom"}}</span><select data-path="resources.{{i}}.maxSource">{{#each maxSourceOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            {{#if maxIsAttr}}
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartMax"}}</span><input type="number" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}"></label>
-            <div class="bxf-pset__full bxf-pset__maxattr"><span>{{localize "BUXA.PS.MaxAttr.Gain"}}</span><input type="number" data-path="resources.{{i}}.maxAttr.gain" data-type="int" value="{{maxGain}}" aria-label="{{localize "BUXA.PS.MaxAttr.Gain"}}"><span>{{label}} {{localize "BUXA.PS.MaxAttr.Every"}}</span><input type="number" min="1" data-path="resources.{{i}}.maxAttr.per" data-type="int" value="{{maxPer}}" aria-label="{{localize "BUXA.PS.MaxAttr.Every"}}"><select data-path="resources.{{i}}.maxAttr.id" aria-label="{{localize "BUXA.PS.MaxAttr.Attr"}}"><option value="">{{localize "BUXA.PS.MaxAttr.Pick"}}</option>{{#each maxAttrOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-            {{#if errMaxAttr}}<p class="bxf-field-error bxf-pset__full">{{errMaxAttr}}</p>{{/if}}
-            {{else}}{{#if maxIsFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="resources.{{i}}.maxFormula" data-value="{{maxFormula}}" data-label="{{label}}"></div>{{#if errMax}}<p class="bxf-field-error bxf-pset__full">{{errMax}}</p>{{/if}}
-            {{else}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartMax"}}</span><input type="number" min="0" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}"></label>{{/if}}{{/if}}
-            {{#unless maxFollows}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxGain"}}</span><input type="number" min="0" data-path="resources.{{i}}.levelUp.maxGain" data-type="int" value="{{levelUp.maxGain}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.EveryLevels"}}</span><input type="number" min="1" data-path="resources.{{i}}.levelUp.maxEvery" data-type="int" value="{{levelUp.maxEvery}}"></label>{{/unless}}
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Restore"}}</span><select data-path="resources.{{i}}.levelUp.restore">{{#each restore}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.RestoreAmount"}}</span><input type="number" min="0" data-path="resources.{{i}}.levelUp.restoreAmount" data-type="int" value="{{levelUp.restoreAmount}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.EveryLevels"}}</span><input type="number" min="1" data-path="resources.{{i}}.levelUp.restoreEvery" data-type="int" value="{{levelUp.restoreEvery}}"></label>
-            <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="resources.{{i}}.refillOnMax" data-type="bool" {{#if refillOnMax}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.RefillOnMax"}}</span></label>
-          </div>
-          {{/if}}
-        </div>
-        {{/each}}
-        <p class="bxf-pset__hint">{{localize "BUXA.PS.ResourceHint"}}</p>
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="resources">+ {{localize "BUXA.PS.AddResource"}}</button>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="attributes">
-      <h2>{{localize "BUXA.PS.Section.attributes"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="attributePoints.enabled" data-type="bool" {{#if d.attributePoints.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.AttrPoints"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Label"}}</span><input type="text" data-path="attributePoints.label" value="{{d.attributePoints.label}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Starting"}}</span><input type="number" min="0" data-path="attributePoints.starting" data-type="int" value="{{d.attributePoints.starting}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Gain"}}</span><input type="number" min="0" data-path="attributePoints.grant" data-type="int" value="{{d.attributePoints.grant}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.EveryLevels"}}</span><input type="number" min="1" data-path="attributePoints.every" data-type="int" value="{{d.attributePoints.every}}"></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributePoints.playersCanRefund" data-type="bool" {{#if d.attributePoints.playersCanRefund}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.PlayersRefund"}}</span></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="collapse" data-type="bool" {{#if d.collapse}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Collapse"}}</span></label>
-      </div>
-      <div class="bxf-pset__card">
-        <div class="bxf-pset__row bxf-pset__row--attr is-head"><span></span><span>{{localize "BUXA.PS.Label"}}</span><span>{{localize "BUXA.PS.Ability"}}</span><span>{{localize "BUXA.PS.Modifier"}}</span><span></span><span></span></div>
-        {{#each attributes}}
-        <div class="bxf-pset__entry{{#if open}} is-open{{/if}}">
-          <div class="bxf-pset__row bxf-pset__row--attr">
-            <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="{{id}}" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-            <select data-path="attributes.{{i}}.ability" aria-label="{{localize "BUXA.A11y.Ability"}}">{{#each abilities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-            <span class="bxf-pset__muted">{{modText}}</span>
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
-            <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
-          </div>
-          {{#if open}}
-          <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Tag"}}</span><input type="text" maxlength="10" data-path="attributes.{{i}}.tag" value="{{tag}}">{{#if errTag}}<em>{{errTag}}</em>{{/if}}</label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Color"}}</span><input type="color" data-path="attributes.{{i}}.accent" value="{{accentShown}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxValue"}}</span><input type="number" min="0" data-path="attributes.{{i}}.maxValue" data-type="int" value="{{maxValue}}"></label>
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.modifier.enabled" data-type="bool" {{#if modifier.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.HasModifier"}}</span></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ModEvery"}}</span><input type="number" min="1" data-path="attributes.{{i}}.modifier.every" data-type="int" value="{{modifier.every}}"></label>
-          </div>
-          {{/if}}
-        </div>
-        {{/each}}
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="attributes">+ {{localize "BUXA.PS.AddAttribute"}}</button>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="calculated">
-      <h2>{{localize "BUXA.PS.Section.calculated"}}</h2>
-      <p class="bxf-pset__hint">{{localize "BUXA.PS.CalcHint"}}</p>
-      <div class="bxf-pset__card">
-        {{#each calculated}}
-        <div class="bxf-pset__calc">
-          <span class="bxf-pset__in"><input type="text" maxlength="40" data-path="calculated.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-          <input type="text" class="bxf-pset__calctag" maxlength="10" data-path="calculated.{{i}}.tag" value="{{tag}}" placeholder="{{localize "BUXA.PS.Tag"}}" aria-label="{{localize "BUXA.PS.Tag"}}">
-          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="calculated.{{i}}.show" data-type="bool" {{#if show}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.CalcShow"}}</span></label>
-          <button type="button" class="bxf-pset__del" data-action="remove" data-list="calculated" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
-          <div class="bxf-fbox" data-fbox data-fpath="calculated.{{i}}.formula" data-fself="c:{{id}}" data-value="{{formula}}" data-label="{{label}}"></div>
-          {{#if errFormula}}<p class="bxf-field-error">{{errFormula}}</p>{{/if}}
-        </div>
-        {{/each}}
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="calculated">+ {{localize "BUXA.PS.AddCalc"}}</button>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="proficiencies">
-      <h2>{{localize "BUXA.PS.Section.proficiencies"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.enabled" data-type="bool" {{#if d.proficiencies.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.ProfOn"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ProfTabName"}}</span><input type="text" data-path="proficiencies.label" value="{{d.proficiencies.label}}"></label>
-        {{#if profGroups.length}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ProfGroupsAs"}}</span><select data-path="proficiencies.groupsAs">{{#each profGroupsAs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Mode"}}</span><select data-path="proficiencies.mode">{{#each profMode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.points.enabled" data-type="bool" {{#if d.proficiencies.points.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.ProfPoints"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.PointsLabel"}}</span><input type="text" data-path="proficiencies.points.label" value="{{d.proficiencies.points.label}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Starting"}}</span><input type="number" min="0" data-path="proficiencies.points.starting" data-type="int" value="{{d.proficiencies.points.starting}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Gain"}}</span><input type="number" min="0" data-path="proficiencies.points.grant" data-type="int" value="{{d.proficiencies.points.grant}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.EveryLevels"}}</span><input type="number" min="1" data-path="proficiencies.points.every" data-type="int" value="{{d.proficiencies.points.every}}"></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.points.playersCanRefund" data-type="bool" {{#if d.proficiencies.points.playersCanRefund}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.PlayersRefund"}}</span></label>
-      </div>
-      {{!-- Board 118 A: groups (Combat, Knowledge…) and how the sheet shows them. --}}
-      <div class="bxf-pset__card">
-        <p class="bxf-pset__hint"><b>{{localize "BUXA.PS.ProfGroups"}}</b></p>
-        {{#each profGroups}}
-        <div class="bxf-pset__row bxf-pset__row--pgroup">
-          <span class="bxf-pset__move"><button type="button" data-action="move" data-list="profGroups" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="profGroups" data-id="{{id}}" data-delta="1">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="proficiencies.groups.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-          <button type="button" class="bxf-pset__del" data-action="remove" data-list="profGroups" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
-        </div>
-        {{/each}}
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="profGroups">+ {{localize "BUXA.PS.AddProfGroup"}}</button>
-      </div>
-      <div class="bxf-pset__card">
-        {{#each proficiencies}}
-        <div class="bxf-pset__entry{{#if open}} is-open{{/if}}">
-          <div class="bxf-pset__row bxf-pset__row--prof{{#if hasGroups}} has-group{{/if}}">
-            <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="{{id}}" data-delta="1">↓</button></span>
-            <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.enabled" data-type="bool" {{#if enabled}}checked{{/if}} aria-label="{{localize "BUXA.PS.Enabled"}}"><span></span></span>
-            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-            <select data-path="proficiencies.entries.{{i}}.attributeId" aria-label="{{localize "BUXA.A11y.Attribute"}}">{{#each attrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-            {{#if hasGroups}}<select class="bxf-pset__pgsel" data-path="proficiencies.entries.{{i}}.group" aria-label="{{localize "BUXA.PS.A11yGroup"}}">{{#each groupOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
-            <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
-          </div>
-          {{#if open}}
-          <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ModEvery"}}</span><input type="number" min="1" data-path="proficiencies.entries.{{i}}.modEvery" data-type="int" value="{{modEvery}}"></label>
-            {{!-- ADR 0018: the bonus from points (as before) or from a formula. --}}
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ProfFrom"}}</span><select data-path="proficiencies.entries.{{i}}.modSource">{{#each modSourceOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            {{#if modIsFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="proficiencies.entries.{{i}}.modFormula" data-fself="p:{{id}}" data-value="{{modFormula}}" data-label="{{label}}"></div>{{#if errMod}}<p class="bxf-field-error bxf-pset__full">{{errMod}}</p>{{/if}}{{/if}}
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.dice" data-type="bool" {{#if features.dice}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.dice"}}</span></label>
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.rollModes" data-type="bool" {{#if features.rollModes}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.rollModes"}}</span></label>
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.number" data-type="bool" {{#if features.number}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.number"}}</span></label>
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.modifier" data-type="bool" {{#if features.modifier}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.modifier"}}</span></label>
-          </div>
-          {{/if}}
-        </div>
-        {{else}}<p class="bxf-pset__hint">{{localize "BUXA.PS.NoProficiencies"}}</p>
-        {{/each}}
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="proficiencies">+ {{localize "BUXA.PS.AddProficiency"}}</button>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="rebirths">
-      <h2>{{localize "BUXA.PS.Section.rebirths"}}</h2>
-      <div class="bxf-pset__card">
-        {{#each rebirthAttrs}}
-        <div class="bxf-pset__rebirth">
-          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.rebirth.enabled" data-type="bool" {{#if rebirth.enabled}}checked{{/if}}><span></span></span><span><b>{{label}}</b></span></label>
-          {{#if rebirth.enabled}}
-          <div class="bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxPoints"}}</span><input type="number" min="1" data-path="attributes.{{i}}.rebirth.maxPoints" data-type="int" value="{{rebirth.maxPoints}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DieEvery"}}</span><input type="number" min="1" data-path="attributes.{{i}}.rebirth.dieEvery" data-type="int" value="{{rebirth.dieEvery}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.BaseCap"}}</span><input type="number" min="0" data-path="attributes.{{i}}.rebirth.baseCap" data-type="int" value="{{rebirth.baseCap}}"></label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.CapPer"}}</span><input type="number" min="0" data-path="attributes.{{i}}.rebirth.capPer" data-type="int" value="{{rebirth.capPer}}"></label>
-            <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.rebirth.lockModifier" data-type="bool" {{#if rebirth.lockModifier}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LockModifier"}}</span></label>
-          </div>
-          {{/if}}
-        </div>
-        {{/each}}
-      </div>
-      <h3 class="bxf-pset__sub">{{localize "BUXA.PS.TierStyles"}}</h3>
-      <div class="bxf-pset__card">
-        {{#each tiers}}
-        <div class="bxf-pset__row bxf-pset__row--tier">
-          <b>{{n}}</b>
-          <select data-path="rebirthTiers.{{i}}.rarity" aria-label="{{localize "BUXA.A11y.Rarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each animated}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup></select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.{{i}}.tag" value="{{tag}}" aria-label="{{localize "BUXA.A11y.Tag"}}">
-          <span class="bxf-pset__badge-preview" style="--c: {{color}}">{{n}}</span>
-          {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="{{i}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
-        </div>
-        {{/each}}
-        <button type="button" class="bxf-pset__add" data-action="add" data-list="tiers">+ {{localize "BUXA.PS.AddTier"}} <span class="bxf-pset__hint">{{localize "BUXA.PS.TierRepeat"}}</span></button>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="other">
-      <h2>{{localize "BUXA.PS.Section.other"}}</h2>
-      {{!-- Owner 2026-11-28: one card each, its switch first, its choices only when it is on. --}}
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" {{#if d.otherStats.damageReduction.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.DR"}}</span></label>
-        {{#if d.otherStats.damageReduction.enabled}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DRResource"}}</span><select data-path="otherStats.damageReduction.resourceId">{{#each drResources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.SetBy"}}</span><select data-path="otherStats.damageReduction.source">{{#each drSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        {{#if drFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.damageReduction.formula" data-value="{{d.otherStats.damageReduction.formula}}" data-label="{{localize "BUXA.PS.DR"}}"></div>{{#if errDr}}<p class="bxf-field-error bxf-pset__full">{{errDr}}</p>{{/if}}{{/if}}
-        {{/if}}
-      </div>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" {{#if d.otherStats.initiative.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Initiative"}}</span></label>
-        {{#if d.otherStats.initiative.enabled}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InitFrom"}}</span><select data-path="otherStats.initiative.source">{{#each initSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        {{#if initFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.initiative.formula" data-value="{{d.otherStats.initiative.formula}}" data-label="{{localize "BUXA.PS.Initiative"}}"></div>{{#if errInit}}<p class="bxf-field-error bxf-pset__full">{{errInit}}</p>{{/if}}
-        {{else}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InitAttr"}}</span><select data-path="otherStats.initiative.attributeId">{{#each initAttrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
-        {{/if}}
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="effects">
-      <h2>{{localize "BUXA.PS.Section.effects"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="fx.levelUp" data-type="bool" {{#if d.fx.levelUp}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.FxLevel"}}</span></label>
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="fx.rebirth" data-type="bool" {{#if d.fx.rebirth}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.FxRebirth"}}</span></label>
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="fx.pulses" data-type="bool" {{#if d.fx.pulses}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.FxPulses"}}</span></label>
-      </div>
-    </section>
-
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="inventory">
-      <h2>{{localize "BUXA.PS.Section.inventory"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__wide"><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvModeLabel"}}</span><select data-path="inv.mode">{{#each invModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        {{!-- Board 85: only the size fields of the chosen mode. --}}
-        {{#if invComplex}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvColumns"}}</span><input type="number" min="2" max="20" data-path="inv.columns" data-type="int" value="{{inv.columns}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvRows"}}</span><input type="number" min="1" max="40" data-path="inv.rows" data-type="int" value="{{inv.rows}}"></label>
-        {{else}}
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvSlots"}}</span><input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="{{inv.slots}}"></label>
-        {{/if}}
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="inv.weight.enabled" data-type="bool" {{#if inv.weight.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.InvWeight"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvCapacity"}}</span><input type="number" min="0" data-path="inv.weight.capacity" data-type="number" value="{{inv.weight.capacity}}"></label>
-        <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.InvHint"}}</p>
-      </div>
-    </section>
-
-    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="loot">
-      <h2>{{localize "BUXA.PS.Section.loot"}}</h2>
-      <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="loot.looting" data-type="bool" {{#if loot.looting}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LootOn"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.lootDistance" data-type="number" value="{{loot.lootDistance}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootLookLabel"}}</span><select data-path="loot.look">{{#each lootLooks}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.BeamFrom"}}</span><select data-path="loot.beamFrom">{{#each lootBeamFrom}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.BeamHeight"}}</span><input type="number" min="1" max="30" data-path="loot.beamHeight" data-type="number" value="{{loot.beamHeight}}"></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootNamesLabel"}}</span><select data-path="loot.names">{{#each lootNames}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="loot.dropRange.enabled" data-type="bool" {{#if loot.dropRange.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.DropRange"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DropDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.dropRange.distance" data-type="number" value="{{loot.dropRange.distance}}"></label>
-        <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.LootHint"}}</p>
-      </div>
-    </section>
-    <footer class="bxf-pset__foot">
-      {{#if dirty}}<span class="bxf-pset__dirty">● {{localize "BUXA.PS.Unsaved"}}</span>{{/if}}
-      <button type="button" class="bxf-btn bxf-btn--quiet" data-action="reset">{{localize "BUXA.PS.Reset"}}</button>
-      <button type="button" class="bxf-btn" data-action="discard">{{localize "BUXA.Common.Cancel"}}</button>
-      <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.PS.Save"}}</button>
-    </footer>
-  </main>
+      {{#if open}}<div class="bxf-slist__more">
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ProfFrom")}}{{> bxf-set-seg segPath=(concat "proficiencies.entries." i ".modSource") segOptions=modSourceOpts segName=(localize "BUXA.PS.ProfFrom")}}{{/bxf-set-row}}
+      {{#if modIsFormula}}{{#> bxf-set-row rowName=(localize "BUXA.PS.Formula") rowErr=errMod}}<div class="bxf-fbox" data-fbox data-fpath="proficiencies.entries.{{i}}.modFormula" data-fself="p:{{id}}" data-value="{{modFormula}}" data-label="{{label}}"></div>{{/bxf-set-row}}{{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Modifier")}}<i>{{localize "BUXA.PS.ModEveryWord"}}</i><input type="number" min="1" data-path="proficiencies.entries.{{i}}.modEvery" data-type="int" value="{{modEvery}}" aria-label="{{localize "BUXA.PS.ModEvery"}}"><i>{{localize "BUXA.PS.PointsWord"}}</i>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.ShowsWord")}}<label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.dice" data-type="bool" {{#if features.dice}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.dice"}}</span></label><label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.rollModes" data-type="bool" {{#if features.rollModes}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.rollModes"}}</span></label><label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.number" data-type="bool" {{#if features.number}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.number"}}</span></label><label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.modifier" data-type="bool" {{#if features.modifier}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.modifier"}}</span></label>{{/bxf-set-row}}
+      </div>{{/if}}
+    </div>{{/each}}
+  </div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="proficiencies">+ {{localize "BUXA.PS.AddProficiency"}}</button>
+  {{/if}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-rebirths" secLabel=(localize "BUXA.Set.Sec.ps-rebirths") secSub=sub.rebirths}}
+  <h4 class="bxf-sgroup">{{localize "BUXA.PS.RebirthOf"}}</h4>
+  <div class="bxf-slist">
+    {{#each rebirthAttrs}}<div class="bxf-slist__item{{#if rebirth.enabled}} is-open{{/if}}">
+      <label class="bxf-slist__row"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.rebirth.enabled" data-type="bool" {{#if rebirth.enabled}}checked{{/if}}><span></span></span><b>{{label}}</b></label>
+      {{#if rebirth.enabled}}<div class="bxf-secs__cells"><label><i>{{localize "BUXA.PS.MaxPoints"}}</i><input type="number" min="1" data-path="attributes.{{i}}.rebirth.maxPoints" data-type="int" value="{{rebirth.maxPoints}}"></label><label><i>{{localize "BUXA.PS.DieEvery"}}</i><input type="number" min="1" data-path="attributes.{{i}}.rebirth.dieEvery" data-type="int" value="{{rebirth.dieEvery}}"></label><label><i>{{localize "BUXA.PS.BaseCap"}}</i><input type="number" min="0" data-path="attributes.{{i}}.rebirth.baseCap" data-type="int" value="{{rebirth.baseCap}}"></label><label><i>{{localize "BUXA.PS.CapPer"}}</i><input type="number" min="0" data-path="attributes.{{i}}.rebirth.capPer" data-type="int" value="{{rebirth.capPer}}"></label><label class="bxf-slist__sw"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.rebirth.lockModifier" data-type="bool" {{#if rebirth.lockModifier}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LockModifier"}}</span></label></div>{{/if}}
+    </div>{{/each}}
+  </div>
+  <h4 class="bxf-sgroup">{{localize "BUXA.PS.TierStyles"}}</h4>
+  <div class="bxf-secs__tiers">
+    {{#each tiers}}<div class="bxf-secs__tier" style="--c: {{color}}"><b>{{n}}</b><select data-path="rebirthTiers.{{i}}.rarity" aria-label="{{localize "BUXA.A11y.Rarity"}}">{{#each rarities}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each animated}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</optgroup></select><input type="text" maxlength="10" data-path="rebirthTiers.{{i}}.tag" value="{{tag}}" aria-label="{{localize "BUXA.A11y.Tag"}}">{{#if canRemove}}<button type="button" class="bxf-slist__del" data-action="remove" data-list="tiers" data-id="{{i}}" aria-label="{{localize "BUXA.PS.Remove"}}: {{n}}">✕</button>{{/if}}</div>{{/each}}
+  </div>
+  <button type="button" class="bxf-slist__add" data-action="add" data-list="tiers">+ {{localize "BUXA.PS.AddTier"}} <small>{{localize "BUXA.PS.TierRepeat"}}</small></button>
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-other" secLabel=(localize "BUXA.Set.Sec.ps-other") secSub=sub.other}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.DR") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" {{#if d.otherStats.damageReduction.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.otherStats.damageReduction.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.DRResource") rowOne=true}}<select data-path="otherStats.damageReduction.resourceId">{{#each drResources}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.SetBy")}}{{> bxf-set-seg segPath="otherStats.damageReduction.source" segOptions=drSource segName=(localize "BUXA.PS.SetBy")}}{{/bxf-set-row}}
+  {{#if drFormula}}{{#> bxf-set-row rowName=(localize "BUXA.PS.Formula") rowErr=errDr}}<div class="bxf-fbox" data-fbox data-fpath="otherStats.damageReduction.formula" data-value="{{d.otherStats.damageReduction.formula}}" data-label="{{localize "BUXA.PS.DR"}}"></div>{{/bxf-set-row}}{{/if}}
+  {{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.Initiative") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" {{#if d.otherStats.initiative.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if d.otherStats.initiative.enabled}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.InitFrom")}}{{> bxf-set-seg segPath="otherStats.initiative.source" segOptions=initSource segName=(localize "BUXA.PS.InitFrom")}}{{/bxf-set-row}}
+  {{#if initFormula}}{{#> bxf-set-row rowName=(localize "BUXA.PS.Formula") rowErr=errInit}}<div class="bxf-fbox" data-fbox data-fpath="otherStats.initiative.formula" data-value="{{d.otherStats.initiative.formula}}" data-label="{{localize "BUXA.PS.Initiative"}}"></div>{{/bxf-set-row}}{{else}}{{#> bxf-set-row rowName=(localize "BUXA.PS.InitAttr") rowOne=true}}<select data-path="otherStats.initiative.attributeId">{{#each initAttrs}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/bxf-set-row}}{{/if}}
+  {{/if}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-inventory" secLabel=(localize "BUXA.Set.Sec.ps-inventory") secSub=sub.inventory}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.InvModeLabel")}}{{> bxf-set-seg segPath="inv.mode" segOptions=invModes segName=(localize "BUXA.PS.InvModeLabel")}}{{/bxf-set-row}}
+  {{#if invComplex}}{{#> bxf-set-row rowName=(localize "BUXA.PS.InvSize") rowErr=errInvSize rowHint=(localize "BUXA.PS.InvHint")}}<input type="number" min="2" max="20" data-path="inv.columns" data-type="int" value="{{inv.columns}}" aria-label="{{localize "BUXA.PS.InvColumns"}}"><i>{{localize "BUXA.PS.InvColumns"}}</i><input type="number" min="1" max="40" data-path="inv.rows" data-type="int" value="{{inv.rows}}" aria-label="{{localize "BUXA.PS.InvRows"}}"><i>{{localize "BUXA.PS.InvRows"}}</i>{{/bxf-set-row}}{{else}}{{#> bxf-set-row rowName=(localize "BUXA.PS.InvSlots") rowOne=true rowErr=errInvSize rowHint=(localize "BUXA.PS.InvHint")}}<input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="{{inv.slots}}">{{/bxf-set-row}}{{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.InvWeight") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="inv.weight.enabled" data-type="bool" {{#if inv.weight.enabled}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if inv.weight.enabled}}{{#> bxf-set-row rowName=(localize "BUXA.PS.InvCapacity") rowOne=true rowErr=errInvCap}}<input type="number" min="0" data-path="inv.weight.capacity" data-type="number" value="{{inv.weight.capacity}}">{{/bxf-set-row}}{{/if}}
+{{/bxf-set-sec}}
+{{#> bxf-set-sec secId="ps-loot" secLabel=(localize "BUXA.Set.Sec.ps-loot") secSub=sub.loot}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.LootOn") rowOne=true}}<span class="bxf-switch"><input type="checkbox" data-path="loot.looting" data-type="bool" {{#if loot.looting}}checked{{/if}}><span></span></span>{{/bxf-set-row}}
+  {{#if loot.looting}}{{#> bxf-set-row rowName=(localize "BUXA.PS.LootDistance") rowOne=true rowErr=errLootDist}}<input type="number" min="0" max="10000" data-path="loot.lootDistance" data-type="number" value="{{loot.lootDistance}}">{{/bxf-set-row}}{{/if}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.DropRange") rowErr=errDropDist rowHint=(localize "BUXA.PS.LootHint")}}<span class="bxf-switch"><input type="checkbox" data-path="loot.dropRange.enabled" data-type="bool" {{#if loot.dropRange.enabled}}checked{{/if}} aria-label="{{localize "BUXA.PS.DropRange"}}"><span></span></span>{{#if loot.dropRange.enabled}}<input type="number" min="0" max="10000" data-path="loot.dropRange.distance" data-type="number" value="{{loot.dropRange.distance}}" aria-label="{{localize "BUXA.PS.DropDistance"}}"><i>{{localize "BUXA.PS.DropDistance"}}</i>{{/if}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.LootNamesLabel")}}{{> bxf-set-seg segPath="loot.names" segOptions=lootNames segName=(localize "BUXA.PS.LootNamesLabel")}}{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.BeamFrom") rowOne=true}}<select data-path="loot.beamFrom">{{#each lootBeamFrom}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>{{/bxf-set-row}}
+  {{#> bxf-set-row rowName=(localize "BUXA.PS.BeamHeight") rowOne=true rowErr=errBeamH}}<input type="number" min="1" max="30" data-path="loot.beamHeight" data-type="number" value="{{loot.beamHeight}}">{{/bxf-set-row}}
+{{/bxf-set-sec}}
 </div>

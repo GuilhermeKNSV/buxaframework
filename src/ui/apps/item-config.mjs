@@ -15,21 +15,20 @@ import { isSkillKind, stripForKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { editableRules, clearedRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs"; import { askClear, clearedTypeChange } from "./item-config-clear.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
-import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
+import { ITEM_RULES_VERSION, validateItemRules, readItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wirePreviewEdit } from "./preview-edit.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
 import { wireWritingEditor } from "./writing-editor.mjs"; import { worldAttributes, formulaWords } from "../base/formula-context.mjs";
 import { wireLiveEdits } from "./item-live.mjs"; import { groupTabFor, groupEdit, wireGroupConfig } from "./group-config.mjs";
-import { buildDiscoveryView } from "./discovery-context.mjs";
+import { buildDiscoveryView, withLineLooks } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
-import { wireConfigFind } from "./config-find.mjs";
+import { wireConfigFind } from "./config-find.mjs"; import { wireConfigWindow, foldsOf } from "./config-window.mjs"; import { stepValue } from "./config-pages.mjs";
 import { chargeEdit } from "./charges-context.mjs"; import { limitsConfigView, limitsEdit } from "./limits-config.mjs"; import { plusPage, plusEdit, wirePlus } from "../options/plus-page.mjs"; import { dnaEdit } from "./dna-grant-config.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonBodyOf, summonRuleView, summonRuleEdit } from "../summons/summon-rule.mjs"; import { linkOf } from "../base/links.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { usedOf } from "../../core/items/uses.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
@@ -65,7 +64,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
         giveTarget: BuxaItemConfig.#giveTarget,
         addEffect: BuxaItemConfig.#addEffect,
         removeRow: BuxaItemConfig.#removeRow,
-        gotoAccess: BuxaItemConfig.#gotoAccess, ownership: BuxaItemConfig.#ownership,
+        ownership: BuxaItemConfig.#ownership,
         previewViewer: BuxaItemConfig.#previewViewer,
         togglePreview: BuxaItemConfig.#togglePreview,
         save: BuxaItemConfig.#save,
@@ -131,7 +130,23 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
 
     #remember() {
       this.dirty = true;
+      // After a refused Save, each edit checks again: what was fixed leaves the footer without another Save.
+      if (Object.keys(this.errors).length) this.errors = errorsByPath(this.#problems());
       drafts.set(this.draftKey, { draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true, cleared: this.cleared === true, manyClear: this.manyClear ?? null });
+    }
+
+    /** What keeps this draft from being saved. */
+    #problems() {
+      const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
+      return this.draftName.trim() ? problems : [...problems, "name: the item needs a name"];
+    }
+
+    /** A refused Save opens the first problem. */
+    async #refuse(problems) {
+      this.errors = errorsByPath(problems);
+      notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
+      await this.render({ parts: ["body", "preview"] });
+      this.element?.querySelector("[data-cfg-problem]")?.click();
     }
 
     evoUi = { e: 0, q: 0 };
@@ -173,8 +188,9 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       Object.assign(out, groupTabFor(env, this.draft, { effects, resources: resourceChoices?.() ?? [], items: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })), sel: this.cmbSel ?? 0, errors: this.errors, postWords: formulaWords }, out));
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
-      // Board 84 A: the left list from what this item uses.
-      out.nav = buildConfigNav(out, this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors });
+      const open = foldsOf(this.draftKey);
+      out.disc.entries = withLineLooks(out.disc.entries, out.accessLines, open);
+      out.nav = buildConfigNav({ ...out, many: Boolean(this.many) }, this.draft, { open, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors });
       return out;
     }
 
@@ -234,7 +250,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       this.bxfScope.listen(this.element, "change", onEdit);
       this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
       // Board 84 A: Find a setting (Ctrl F in this window).
-      wireConfigFind(this.element, this.bxfScope, { L: (k) => env.game.i18n.localize(k) });
+      const { go, here } = this.bxfNav = wireConfigWindow(this.element, { scope: this.bxfScope, open: () => foldsOf(this.draftKey) }); here();
+      wireConfigFind(this.element, this.bxfScope, { L: (k) => env.game.i18n.localize(k), go });
       const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
@@ -287,7 +304,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       // Board 118 A: write, move and unbox right on the live preview.
       if (!this.many) {
         this.bxfPe = wirePreviewEdit(this.element, { scope: this.bxfScope, get: () => this.draft, set, refresh: () => this.render({ parts: ["body", "preview"] }),
-          openPage: (tab) => this.element.querySelector(`.bxf-config__nav [data-bxf-tab="${tab}"]`)?.click(), newId: () => env.foundry.utils.randomID(), L: (k) => env.game.i18n.localize(k), doc: this.element.ownerDocument });
+          openPage: (tab) => go(tab), newId: () => env.foundry.utils.randomID(), L: (k) => env.game.i18n.localize(k), doc: this.element.ownerDocument });
         this.bxfPe.useName(() => this.draftName ?? this.item.name);
       }
       wireWritingEditor(this.element, {
@@ -306,9 +323,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       const step = event.target.closest?.("[data-step-path]");
       if (step && this.element.contains(step)) {
         const path = step.dataset.stepPath;
-        const current = Number(getPath(this.draft, path));
-        const next = (Number.isFinite(current) ? current : 0) + Number(step.dataset.step);
-        return this.#apply(path, String(next), "int", true);
+        return this.#apply(path, String(stepValue(path, Number(getPath(this.draft, path)), Number(step.dataset.step))), "int", true);
       }
       return undefined;
     }
@@ -386,7 +401,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       this.#previewTimer = this.bxfScope?.timeout(() => this.render({ parts: ["preview"] }), 200) ?? null;
     }
 
-    async _onRender(context, options) { await super._onRender(context, options); this.bxfPe?.after(); }
+    async _onRender(context, options) { await super._onRender(context, options); this.bxfPe?.after(); this.bxfNav?.here(); }
 
     async _preparePartContext(partId, context, options) {
       const part = await super._preparePartContext(partId, context, options);
@@ -422,8 +437,9 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
     }
 
     #markDirty() {
-      const status = this.element.querySelector("[data-bxf-status]");
-      if (status && !Object.keys(this.errors).length) status.textContent = env.game.i18n.localize("BUXA.Config.Status.dirty");
+      const status = this.element.querySelector("[data-bxf-status]"), n = Object.keys(this.errors).length;
+      if (status) status.textContent = n ? `${env.game.i18n.localize("BUXA.Config.Status.errors")} (${n})` : env.game.i18n.localize("BUXA.Config.Status.dirty");
+      if (!n) this.element.querySelector("[data-cfg-problem]")?.remove();
     }
 
     #newId() {
@@ -478,11 +494,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
       this.render({ parts: ["body", "preview"] });
     }
 
-    /** A "Players see" chip jumps to the Access group. */
     // Owner 2026-12-12: Configure Ownership left the right-click menu; it is here, on the world item.
     static #ownership() { const t = this.#templateFor(); if (t) new env.foundry.applications.apps.DocumentOwnershipConfig({ document: t }).render({ force: true }); else notices.info(env.game.i18n.localize("BUXA.Config.OwnershipNone")); }
-    static #gotoAccess() { this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click(); }
-    /** Board 94: a world item and its Buxa rules (what an evolution turns this one into). */
 
     static #previewViewer(event, target) { const v = target.dataset.viewer; this.previewViewer = v === "gm" ? "gm" : "player"; this.render({ parts: ["preview"] }); }
 
@@ -494,13 +507,9 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
     }
 
     static async #save() {
-      const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
-      if (!this.draftName.trim()) problems.push("name: the item needs a name");
-      this.errors = errorsByPath(problems);
-      if (problems.length) {
-        notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
-        return this.render({ parts: ["body", "preview"] });
-      }
+      const problems = this.#problems();
+      if (problems.length) return this.#refuse(problems);
+      this.errors = {};
       // Owner 2026-12-13 ("Items list always wins"): the GM saving a copy saves its Items-list item and every copy.
       const linked = this.item.parent && env.game.user.isGM ? this.#templateFor() : null; if (linked) return this.#pushAll(linked, true);
       this.draftName = this.draftName.trim();
@@ -541,13 +550,9 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
     static async #saveForAll() {
       const template = this.#templateFor();
       if (!template || !env.game.user.isGM) return;
-      const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
-      if (!this.draftName.trim()) problems.push("name: the item needs a name");
-      this.errors = errorsByPath(problems);
-      if (problems.length) {
-        notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
-        return this.render({ parts: ["body", "preview"] });
-      }
+      const problems = this.#problems();
+      if (problems.length) return this.#refuse(problems);
+      this.errors = {};
       const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
       const pick = await askSaveForAll(env, { name: this.draftName, where: findCopies(env, template.uuid, oldRules) });
       if (pick) return this.#pushAll(template, pick.force);

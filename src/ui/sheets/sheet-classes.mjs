@@ -58,7 +58,7 @@ import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
-export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, createSummonPictures = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null, follow = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, openSlots = null, createSummonPictures = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null, follow = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   let itemSpecial = null;
@@ -416,7 +416,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   wireActorRowDrops({ env, invTab, actionsTab, skillsPanel, fxStrip, played: (it) => { const r = playedRulesOf(it); return !!r && (isSkillKind(r.kind) || groupsOf(r).length > 0); } });
   const companions = progression && gateway ? createCompanions({ env, authority, progression, gateway, summons }) : null;
   companions?.register();
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { companions, actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { openSlots, companions, actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     tokenStamps, showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {

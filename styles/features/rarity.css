@@ -8,40 +8,18 @@
 
   .bxf .bxf-matframe { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; border: none; pointer-events: none; }
 
-  /* ---- the item sheet ---- */
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) { border: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, var(--bxf-line-strong)); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__body { padding: 20px 20px 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 8px rgba(5, 7, 12, 0.55); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__name { padding-right: 4px; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9), 0 0 12px rgba(4, 6, 11, 0.95), 0 0 4px rgba(4, 6, 11, 0.8); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__kind { color: color-mix(in srgb, var(--n) 78%, white); text-shadow: 0 1px 2px black, 0 0 8px rgba(5, 7, 12, 0.9); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__facts { color: color-mix(in srgb, var(--bxf-ink-muted) 60%, var(--bxf-text-strong)); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__art { right: 0; top: 0; width: 88px; height: 88px; outline: 1px solid var(--c); outline-offset: 0; box-shadow: 0 0 0 3px rgba(5, 7, 12, 0.62), 0 6px 18px rgba(0, 0, 0, 0.65); }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__art:not(.is-framed) img { inset: 0; width: 88px; height: 88px; object-fit: cover; filter: none; }
-  /* Each rarity has its own mark on the dividers. */
-  .bxf .bxf-card:where(:not(.is-solid)) .bxf-rule { --l: color-mix(in srgb, var(--c) 62%, transparent); background: linear-gradient(90deg, transparent, var(--l) 16%, var(--l) calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), var(--l) calc(50% + 16px), var(--l) 84%, transparent); }
-  .bxf .bxf-card:where(:not(.is-solid)) .bxf-rule::after { left: 50%; top: -6px; width: 20px; height: 12px; margin-left: -10px; transform: none; border: none; background: var(--c); -webkit-mask: var(--mk) center / contain no-repeat; mask: var(--mk) center / contain no-repeat; }
-  .bxf .bxf-card--rusted { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6h5M13 6h5M9 4l2 4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--polished { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M8 6h4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--verdant { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 11C5 8 6 3 10 1c4 2 5 7 0 10zM10 11V4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--superior { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6c2-5 5-5 7 0s5 5 7 0' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--crystalline { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M5 6l5-5 5 5-5 5zM5 6h10' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--arcane { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 6l3-3 3 3-3 3zM10 6l3-3 3 3-3 3z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--exotic { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6c2-4 4-4 5 0s3 4 5 0 3-4 5-1M17 5l2-1M17 5l1 2' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--gilded { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 0l2 4 6 2-6 2-2 4-2-4-6-2 6-2z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--royal { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 10h12M4 10L3 3l4 4 3-6 3 6 4-4-1 7' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--ancient { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 10V2h10v6H7V5h3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--opaline { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 1c3 0 5 2 5 5s-2 5-5 5-5-2-5-5 2-5 5-5zM7 6c0-2 1-3 3-3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--hallowed { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 6c-3-1-3-5 0-5s3 4 0 5c1-3 5-3 5 0s-4 3-5 0c3 1 3 5 0 5s-3-4 0-5c-1 3-5 3-5 0s4-3 5 0' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--molten { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M6 2h8l-2 3v2l2 3H6l2-3V5z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--cursed { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6l4 1 2-5 2 8 2-5 4 1' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--spectral { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 11c-3 0-4-2-4-4 0-3 3-3 3-6 3 1 5 4 5 6s-1 4-4 4zM10 11c-1-1-1-3 0-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--veiled { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 6c4-5 10-5 14 0-4 5-10 5-14 0zM10 4v4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--chaotic { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 4h6l-2 4h6M12 3h5M3 9h3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--void { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M1 8c4 1 14-1 18-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--astral { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M4 9l5-6 3 5 5-5M4 9h.1M9 3h.1M12 8h.1M17 3h.1' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--celestial { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 3v6M7 6h6M10 1a5 5 0 1 0 0 10a5 5 0 1 0 0-10' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--bloodbound { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 6h4l2-5 3 10 2-5h5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-  .bxf .bxf-card--eternal { --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M6 1h8L6 11h8z' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
-
+  /* ---- the item sheet: the material is the stage and, under it, the frame round a calm ground (board 136 A) ---- */
+  .bxf .bxf-card > bxf-material { z-index: -2; }
+  .bxf .bxf-card:where(:not(.is-solid)) { padding-bottom: 6px; }
+  .bxf .bxf-card:where(:not(.is-solid)) > .bxf-card__body { overflow: clip; }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__stage::before { content: ""; position: absolute; z-index: -1; left: 6px; right: 6px; top: 100%; height: 400vh; background: var(--lk-surface); }
+  .bxf-look-full .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__stage::before { opacity: 0.72; }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__foot { margin-inline: -12px; padding-inline: 12px 6px; }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__stage::after { content: ""; position: absolute; inset: 0 40% 0 0; mask: linear-gradient(90deg, black 45%, transparent); background: linear-gradient(to top right, rgba(5, 7, 12, 0.7), transparent 72%); }
+  .bxf .bxf-card.bxf-card--eternal .bxf-card__stage::after { background: linear-gradient(to top right, rgba(255, 250, 236, 0.75), transparent 72%); }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__art.is-fill { right: 6px; top: 6px; }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__head { z-index: 1; }
+  .bxf .bxf-card:where(:not(.is-solid)) .bxf-card__name { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9), 0 0 12px rgba(4, 6, 11, 0.95), 0 0 4px rgba(4, 6, 11, 0.8); }
   /* From Legendary up the name is made of something too. */
   .bxf .bxf-card:is(.bxf-card--gilded, .bxf-card--royal, .bxf-card--opaline, .bxf-card--spectral, .bxf-card--void, .bxf-card--astral, .bxf-card--celestial) .bxf-card__name { color: transparent; -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 7px rgba(4, 6, 11, 0.95)); }
   .bxf .bxf-card--gilded .bxf-card__name { background-image: linear-gradient(180deg, color-mix(in srgb, var(--n) 35%, white) 8%, color-mix(in srgb, var(--c) 72%, var(--n)) 48%, color-mix(in srgb, var(--c) 78%, var(--bxf-rarity-molten)) 56%, var(--n) 96%); }
@@ -55,18 +33,14 @@
   .bxf .bxf-card--ancient .bxf-card__name { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 color-mix(in srgb, var(--n) 30%, transparent), 0 0 10px black; }
   .bxf .bxf-card--bloodbound .bxf-card__name { text-shadow: 0 0 12px color-mix(in srgb, var(--c) 75%, transparent), 0 1px 2px black; }
   .bxf .bxf-card--cursed .bxf-card__name { text-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent), 0 1px 2px black, 0 0 6px black; }
-  .bxf .bxf-card--ancient .bxf-card__body { padding: 24px 26px; }
   .bxf .bxf-card--rusted .bxf-card__art img { filter: saturate(0.45) brightness(0.85); }
   /* Eternal: ink on ivory. Only while the plate is really there, so the name is never dark on dark. */
-  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__name { color: color-mix(in srgb, var(--c) 22%, black); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
-  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) :is(.bxf-card__kind, .bxf-card__facts, .bxf-card__granted) { color: color-mix(in srgb, var(--c) 42%, black); text-shadow: none; font-weight: 600; }
-  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__tags > span { color: color-mix(in srgb, var(--t) 45%, black); background: color-mix(in srgb, var(--t) 26%, white); text-shadow: none; }
-  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__badge, .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__field { color: color-mix(in srgb, var(--c) 35%, black); border-color: color-mix(in srgb, var(--c) 55%, black); }
-  .bxf .bxf-card--eternal .bxf-card__head + .bxf-rule { visibility: hidden; }
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__name { color: color-mix(in srgb, var(--c) 22%, black); text-shadow: 0 0 3px var(--bxf-rarity-eternal-name), 0 0 6px var(--bxf-rarity-eternal-name), 0 0 12px var(--bxf-rarity-eternal-name); }
+  .bxf .bxf-card--eternal:has(> bxf-material.is-painted) .bxf-card__kind { color: color-mix(in srgb, var(--c) 34%, black); text-shadow: 0 0 2px var(--bxf-rarity-eternal-name), 0 0 5px var(--bxf-rarity-eternal-name), 0 0 9px var(--bxf-rarity-eternal-name); font-weight: 600; }
   /* Out of charges: the name goes cold with the material. */
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))[charges="0"]):not(.bxf-card--eternal) .bxf-card__name { color: var(--bxf-ink); background-image: none; filter: none; text-shadow: 0 1px 2px black; }
-  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))[charges="0"]) :is(.bxf-rule, .bxf-card__art) { --c: var(--bxf-ink-faint); }
-  .bxf-look-plainname .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid))) .bxf-card__name { color: var(--bxf-text-strong); background-image: none; filter: none; }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid, [mode="front"]))[charges="0"]):not(.bxf-card--eternal) .bxf-card__name { color: var(--bxf-ink); background-image: none; filter: none; text-shadow: 0 1px 2px black; }
+  .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid, [mode="front"]))[charges="0"]) .bxf-card__art { --c: var(--bxf-ink-faint); }
+  .bxf-look-plainname .bxf .bxf-card:has(> bxf-material:where(:not(.is-solid, [mode="front"]))) .bxf-card__name { color: var(--bxf-text-strong); background-image: none; filter: none; }
 
   /* ---- choosing one: each button is made of what it gives ---- */
   .bxf .bxf-config__rarity:has(> bxf-material:where(:not(.is-solid))) { position: relative; overflow: hidden; }

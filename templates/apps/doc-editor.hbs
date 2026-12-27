@@ -8,7 +8,7 @@
     <div class="bxf-doced__fields">
       {{#each fields}}
       <div class="bxf-doced__row{{#if checked}} is-checked{{/if}}">
-        <button type="button" class="bxf-doced__tick{{#if checked}} is-on{{/if}}" data-action="bxfDocTick" data-id="{{id}}" aria-pressed="{{checked}}" aria-label="{{localize "BUXA.Doc.Tick"}} {{label}}"><i class="fa-solid fa-check" inert></i></button>
+        <button type="button" class="bxf-doced__tick{{#if checked}} is-on{{/if}}" data-action="bxfDocTick" data-id="{{id}}" aria-pressed="{{this.checked}}" aria-label="{{localize "BUXA.Doc.Tick"}} {{label}}"><i class="fa-solid fa-check" inert></i></button>
         <label class="bxf-doced__lbl" for="bxf-doc-{{id}}">{{label}}</label>
         <span class="bxf-doced__in">
           {{#if (eq kind "image")}}<input id="bxf-doc-{{id}}" class="bxf-input" type="text" data-doc-field="{{id}}" value="{{value}}" placeholder="{{#if mixed}}{{localize "BUXA.Doc.Mixed"}}{{/if}}"><button type="button" class="bxf-doced__pick" data-action="bxfDocPic" data-id="{{id}}" aria-label="{{localize "BUXA.Doc.Browse"}}"><i class="fa-solid fa-folder-open" inert></i></button>{{/if}}

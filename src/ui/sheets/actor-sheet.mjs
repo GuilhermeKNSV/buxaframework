@@ -17,6 +17,7 @@ import { wireThumbEditor } from "../apps/thumb-editor.mjs";
 import { readTracker, withTracker } from "../../core/looks/looks.mjs";
 import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { createActorCategories } from "./actor-categories.mjs";
+import { createSheetFrame, sheetArtView } from "./sheet-frame.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -24,7 +25,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, tokenStamps = null, companions = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, tokenStamps = null, companions = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null, openSlots = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -35,11 +36,14 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
   // Board 109 A: the actor's own categories under the name.
   const actorCats = gateway ? createActorCategories({ env, gateway }) : null;
 
+  // Board 136 A: the pictures of the column, placed by hand on the sheet itself.
+  const frame = gateway ? createSheetFrame({ env, gateway, pickImage }) : null;
+
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
-      classes: ["bxf", "bxf-player-sheet"],
-      // One size for every tab (owner 2026-11-09): equipment above the inventory, both visible.
-      position: { width: 620, height: 940 },
+      classes: ["bxf", "bxf-player-sheet", "bxf-char"],
+      // One size for every tab (owner 2026-11-09). Board 136 A: the character's column beside the page.
+      position: { width: 980, height: 740 },
       window: { resizable: true },
       actions: {
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
@@ -55,7 +59,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       }
     };
     static PARTS = {
-      header: { template: `${T}/header.hbs` },
+      header: { template: `${T}/header.hbs`, scrollable: [".bxf-ps__info"] },
       // Each tab panel keeps its scroll position when the sheet redraws (owner 2026-11-09: no jump to the top).
       basic: { template: `${T}/basic.hbs`, scrollable: [".bxf-ps__panel"] },
       stats: { template: `${T}/stats.hbs`, scrollable: [".bxf-ps__panel"] },
@@ -77,6 +81,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     /** Board 118 A: the proficiency group shown when groups are tabs (this window only). */
     bxfProfTab = null;
     get actor() { return this.document; }
+    /** The part that shows this actor's inventory (an NPC has it on Basic). */
+    get bxfInvPart() { return this.actor.type === "npc" ? "basic" : "inventory"; }
     get #uiKey() { return `${env.game.world.id}:${env.game.user.id}:${this.actor.uuid}`; }
 
     async _prepareContext(options) {
@@ -120,6 +126,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       };
       // Owner 2026-11-28: on Basic a DNA field reads like the others, a small picture and the name of the active DNA.
       for (const f of out.fields ?? []) if (f.isDna) f.dna = dna?.header?.[f.id] ?? null;
+      out.art = sheetArtView(actor, { panel: out.inv?.eq?.bg ?? "", dim: out.inv?.eq?.dim ?? 0, gear: actor.type !== "npc", canSlots: env.game.user.isGM && Boolean(openSlots) });
       // Board 100: a Summon shows only what the GM turned on.
       summonSheet(out, actor, { env, L, F });
       return out;
@@ -140,6 +147,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       fxStrip?.wire(this);
       this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); if (e.target.closest?.("[data-summon-cfg]")) openSummonConfig?.(this.document); });
       npcTools?.wire(this);
+      frame?.wire(this);
+      this.bxfScope.listen(this.element, "click", (e) => { if (e.target.closest?.("[data-ps-slots]")) openSlots?.(this); });
       actorCats?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);
@@ -159,13 +168,14 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (rp) this.element.dataset.rpText = L("BUXA.Area.RoleplaySheet");
       this.#pulse(context);
       this.element.classList.toggle("is-npc", this.actor.type === "npc");
+      frame?.afterRender(this);
       invTab?.afterRender(this);
       fxStrip?.afterRender(this);
       skillsPanel?.afterRender(this);
       treesTab?.afterRender(this);
     }
 
-    async _onClose(options) { treesTab?.close?.(this); return super._onClose?.(options); }
+    async _onClose(options) { await frame?.done(this); treesTab?.close?.(this); return super._onClose?.(options); }
 
     /** The effect cards beside the sheet follow it: moved, resized, minimised, brought to the front (M5-7). */
     _onPosition(position) { super._onPosition(position); fxStrip?.place(this); }
@@ -218,12 +228,12 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       }
       if (t.dataset.bxfResource) {
         // A cleared field is not 0 (that would empty the bar, or hit for all of it): put the number back.
-        if (!String(t.value).trim()) return this.render({ parts: ["basic"] });
+        if (!String(t.value).trim()) return this.render({ parts: ["header"] });
         const res = t.dataset.field === "value"
           ? await setResourceValue({ env, progression, actor, id: t.dataset.bxfResource, value: Number(t.value) })
           : await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, Number(t.value));
         if (res && res.ok === false) this.#explain(res);
-        else if (res?.changed === false) this.render({ parts: ["basic"] });
+        else if (res?.changed === false) this.render({ parts: ["header"] });
       }
       if ("bxfDr" in t.dataset) {
         const v = Math.max(0, Math.trunc(Number(t.value) || 0));

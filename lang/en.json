@@ -452,6 +452,11 @@
       "BorrowedWarning": "{n} of these points come from items. If they are removed, this rebirth is revoked.",
       "Current": "Current",
       "DR": "Damage reduction",
+      "Reduction": "Reduction",
+      "Looks": "Looks",
+      "Tier": "Tier",
+      "EditSlots": "Edit slots",
+      "Frame": { "Open": "Adjust picture", "Pick": "Change picture", "Flip": "Flip", "Zoom": "Zoom", "Turn": "Turn", "Reset": "Reset", "Done": "Done", "Hint": "Drag to move, scroll to zoom" },
       "FromItems": "{n} from items",
       "HowMany": "How many points to add",
       "Initiative": "Initiative",
@@ -587,7 +592,7 @@
     "Settings": {
       "TokenImageMode": {
         "Name": "Token picture",
-        "Hint": "Where a token's picture comes from. From the full body: click the token in Character images to place it. Own picture: the token has a picture of its own. One picture: a single picture is the full body, the showcase and the token.",
+        "Hint": "One picture: the same image is the full body, the showcase and the token.",
         "body": "From the full body",
         "own": "Own picture",
         "single": "One picture"
@@ -598,7 +603,7 @@
       },
       "Debug": {
         "Name": "Debug logging",
-        "Hint": "Print detailed Buxa Framework messages to the browser console on this device."
+        "Hint": "Detailed messages in the browser console."
       },
       "FrameItemImages": {
         "Name": "Frame item images",
@@ -609,20 +614,20 @@
         "Hint": "Show the lowest and highest possible result under dice (for example Range 5–15). Each dice entry can override this in the item configuration."
       },
       "DragGhost": {
-        "Name": "Lifted item when dragging from Foundry",
-        "Hint": "Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character's inventory. Turn off to keep Foundry's own drag picture."
+        "Name": "Lifted item while dragging",
+        "Hint": "The same lifted item as in the inventory. Off: Foundry's own drag picture."
       },
       "GmTags": {
         "Name": "GM tags on item sheets",
-        "Hint": "Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs."
+        "Hint": "Locked, Hidden and GM only. Other GMs keep their own choice."
       },
       "PlayersRemoveHarmful": {
         "Name": "Players can remove harmful effects",
-        "Hint": "Off: only the GM removes effects marked harmful. Players can always remove helpful effects on their own characters."
+        "Hint": "They can always remove helpful ones from their own characters."
       },
       "EffectsShow": {
         "Name": "Show effects as",
-        "Hint": "How active effects show on Buxa character sheets, on this device. Automatic: cards beside the sheet when there is room, a strip under the sheet header when there is not.",
+        "Hint": "Automatic: cards beside the sheet, or a strip when there is no room.",
         "auto": "Automatic",
         "cards": "Cards beside the sheet",
         "strip": "Strip under the header",
@@ -631,14 +636,14 @@
       },
       "EffectsCardsSide": {
         "Name": "Effect cards: side",
-        "Hint": "Which side of the sheet the effect cards sit on. Automatic: the right, or the left when the right has no room.",
+        "Hint": "",
         "auto": "Automatic",
         "left": "Left",
         "right": "Right"
       },
       "EffectsCardsSize": {
         "Name": "Effect cards: size",
-        "Hint": "Full cards show the name and time left; compact cards show the picture only. Automatic: compact when there is little room.",
+        "Hint": "Compact shows only the picture.",
         "auto": "Automatic",
         "full": "Full",
         "compact": "Compact"
@@ -648,53 +653,55 @@
         "Hint": "When off (default), an effect a player uses on someone else waits in the chat card until the GM clicks Apply or Missed. Effects on the user's own character always apply at once."
       },
       "MenuHideExport": { "Name": "Hide Export and Import", "Hint": "Right-click menus of items, actors, scenes, journals and folders leave out Export Data and Import Data." },
-      "MenuArt": { "Name": "Show the art views", "Hint": "Right-click menus offer View Item Artwork, View Character Artwork and View Token Artwork." },
-      "MenuOwnership": { "Name": "Show Configure Ownership", "Hint": "Right-click menus offer Configure Ownership. It is always in each sheet's ⋮ menu and on the Configure window's Access page." },
-      "MenuClearFolder": { "Name": "Show Clear Folder", "Hint": "Right-click menus offer taking a document out of its folder. Dragging it out does the same." },
-      "MenuSceneExtras": { "Name": "Show Preload and Generate Thumbnail", "Hint": "Scene and playlist menus offer Preload, and scenes Generate Thumbnail Image." },
+      "MenuArt": { "Name": "Artwork", "Hint": "View Item, Character and Token Artwork." },
+      "MenuOwnership": { "Name": "Configure Ownership", "Hint": "Always in a sheet's ⋮ menu too." },
+      "MenuClearFolder": { "Name": "Clear Folder", "Hint": "Dragging it out of the folder does the same." },
+      "MenuSceneExtras": { "Name": "Preload and Generate Thumbnail", "Hint": "" },
+      "MapIndex": { "Name": "Maps side by side at the top", "Hint": "Off brings back Foundry's scene list." },
+      "ToolButtons": { "Name": "Map tools in two buttons", "Hint": "Off brings back Foundry's column of tools." },
       "ComplexFolders": {
         "Name": "Complex folders",
-        "Hint": "Open several folders at the same time: two folders side by side, their subfolders too, and folders from Items, Actors and Scenes together. Off: opening a folder closes the one beside it."
+        "Hint": "Several folders open at once, side by side."
       },
       "BuxaDirectories": {
         "Name": "Buxa directories",
-        "Hint": "Use Buxa's Items, Actors and Scenes directories (cards, tabs, Main folder, folders as panels). Off: Foundry's own tabs. Your documents and folders are not changed either way."
+        "Hint": "Off: Foundry's own Items, Actors and Scenes tabs."
       },
       "AutoKill": {
         "Name": "NPCs die at 0 HP",
-        "Hint": "Off: the GM presses Kill. On: an NPC in combat that drops to 0 HP is killed by itself (drops rolled, corpse left)."
+        "Hint": "Drops are rolled and the corpse stays. Off: the GM presses Kill."
       },
       "BossLook": {
         "Name": "Bosses stand out",
-        "Hint": "A Boss gets a red frame in the turn tracker, a bigger card on its turn, and a red, thicker turn marker on the map."
+        "Hint": "Red frame, bigger card on their turn, thicker marker on the map."
       },
       "LootBeams": {
         "Name": "Beams",
-        "Hint": "The rarity beam of light over items on the map. Off: no beam ever, not even on right-click."
+        "Hint": "Off: no light over items, not even on right-click."
       },
       "LootNameTags": {
         "Name": "Name tags",
-        "Hint": "The item's name banner over items on the map (on right-click, hover or always, as set in the loot rules). Off: no names."
+        "Hint": "When they show is set in Picking up and dropping."
       },
       "LootShadows": {
         "Name": "Shadows",
-        "Hint": "The soft shadow under items on the map."
+        "Hint": ""
       },
       "LootFxOn": {
         "Name": "Sequencer animations",
-        "Hint": "Play a short Sequencer animation when an item lands, is picked up, or a bag on the ground is opened. Needs the Sequencer module; nothing happens without it."
+        "Hint": "Needs the Sequencer module."
       },
       "LootFxPlaced": {
         "Name": "When an item lands",
-        "Hint": "A video or image file inside your Foundry data, like modules/JB2A_DnD5e/…/glint.webm. Empty: none."
+        "Hint": "A video or image in your Foundry data. Empty: none."
       },
       "LootFxLooted": {
         "Name": "When it is picked up",
-        "Hint": "Played where the item was. Empty: none."
+        "Hint": "Plays where the item was."
       },
       "LootFxOpened": {
         "Name": "When a bag is opened",
-        "Hint": "Played on the bag. Empty: none."
+        "Hint": "Plays on the bag."
       },
       "VisionDefaults": {
         "Name": "Default vision",
@@ -702,93 +709,93 @@
       },
       "PauseBanner": {
         "Name": "Pause banner",
-        "Hint": "Buxa: a small \"Game paused\" tag at the top, the map stays clear. Foundry: the system's big banner across the middle.",
+        "Hint": "Buxa's is a small tag at the top, so the map stays clear.",
         "buxa": "Buxa (top)",
         "foundry": "Foundry's own"
       },
       "PlayersItemsTab": {
         "Name": "Players see the Items sidebar",
-        "Hint": "Off: only the GM has the Items tab (players still see the items they carry on their own sheets)."
+        "Hint": "They always see the items they carry."
       },
       "PlayersRemove": {
         "Name": "Players delete items and forget skills",
-        "Hint": "Off: only the GM deletes items, forgets skills and refunds skill tree points. Using up an item still removes it."
+        "Hint": "Off: only the GM. Using up an item still removes it."
       },
       "PlayersNpcSheets": {
-        "Name": "Players open NPC sheets they can see",
-        "Hint": "Off: a player opens an NPC, mob or boss sheet only if they own it (their summon). On: Limited or Observer access is enough."
+        "Name": "Players open NPC sheets",
+        "Hint": "Off: only the ones they own, like their summons."
       },
       "CombatPane": {
         "Name": "Buxa combat pane",
-        "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way."
+        "Hint": "Off: the system's own combat tracker."
       },
       "CarouselOn": {
-        "Name": "Combat carousel",
-        "Hint": "Portraits above the map while a combat runs, for everyone: who acts now, bars and effects."
+        "Name": "Show the carousel",
+        "Hint": "Everyone sees whose turn it is, above the map."
       },
       "CarouselBars": {
         "Name": "Bars under each portrait",
-        "Hint": "HP and the first Buxa resources of the character.",
+        "Hint": "",
         "hp": "HP only",
         "hp1": "HP + first resource",
         "hp2": "HP + first two resources"
       },
       "CarouselEnemies": {
         "Name": "What players see of enemies",
-        "Hint": "Enemies' initiative is never shown to players.",
+        "Hint": "Enemies' initiative is never shown.",
         "bars": "Health bar only, no numbers",
         "none": "Nothing",
         "exact": "Exact values"
       },
       "CarouselEffects": {
         "Name": "Effects on portraits",
-        "Hint": "Effect icons with turns left; hover one for its name."
+        "Hint": ""
       },
       "CarouselBeforeStart": {
         "Name": "Hide until combat starts",
-        "Hint": "On: nobody sees the order while the GM prepares the encounter."
+        "Hint": "Nobody sees the order while the GM prepares."
       },
       "CarouselDefeated": {
         "Name": "Defeated combatants",
-        "Hint": "How the carousel shows those at 0 HP or killed.",
+        "Hint": "",
         "fade": "Greyed, then gone at the end of the round",
         "stay": "Stay grey"
       },
       "MovementRuler": {
         "Name": "Buxa movement ruler",
-        "Hint": "Dragging or selecting a token shows one green line and how far it moved this turn against its speed, without coloured squares. Off: the system ruler."
+        "Hint": "One line, with how far the token moved against its speed. Off: the system's ruler."
       },
       "TurnMarker": {
         "Name": "Buxa turn marker",
-        "Hint": "A gold ring under the token whose turn it is, instead of Foundry's spinning image. Off: Foundry's marker."
+        "Hint": "Off: Foundry's spinning image."
       },
       "TokenHudLean": {
-        "Name": "Simpler token right-click menu",
-        "Hint": "Leaves out elevation, lock, status effects and movement action. Off: Foundry's full menu (close and reopen it)."
+        "Name": "Short right-click menu on tokens",
+        "Hint": "Leaves out elevation, lock, status effects and movement action."
       },
       "PlayerStrip": {
         "Name": "Player list on the map",
-        "Hint": "The players' characters with their resources, over the Party button.",
+        "Hint": "The players' characters with their resources, above the Party button.",
         "gm": "Only the GM",
         "all": "Everyone",
         "off": "Nobody"
       },
       "TurnCameraGm": {
         "Name": "For the GM",
-        "Hint": "Glides to whoever's turn it is.",
+        "Hint": "",
         "no": "No",
         "yes": "Yes"
       },
       "TurnCameraPlayers": {
         "Name": "For players",
-        "Hint": "In view: only when their linked character can see that unit.",
+        "Hint": "In view: only when their character can see that unit.",
         "no": "No",
         "yes": "Yes",
         "view": "In view"
       },
       "TurnMarkerStyle": {
-        "Name": "Turn marker style",
-        "Hint": "What shows on the map for whoever's turn it is.",
+        "Name": "Marker style",
+        "Hint": "",
         "pointer": "Arrow above the token",
         "brackets": "Corner brackets",
         "bar": "Bar under the token",
@@ -796,46 +803,46 @@
       },
       "NpcInventoryDrops": {
         "Name": "NPCs drop what they carry",
-        "Hint": "On KILL, copies of the NPC's inventory go on the corpse with the drop table's roll (bags that hold something stay)."
+        "Hint": "Kill puts copies of their inventory on the corpse, with the drop table's roll."
       },
       "BossShowcase": {
         "Name": "Boss showcase",
-        "Hint": "Right-click a boss in the combat pane to give it an entrance: a big animation for everyone on its first turn. Off: never plays."
+        "Hint": "A big entrance on the boss's first turn. Pick it by right-clicking a boss in the combat pane."
       },
       "DeathMarks": {
         "Name": "dnd5e and Foundry death marks",
-        "Hint": "The Bloodied effect (with its floating text) at half health, dnd5e's automatic Dead effect, and Foundry's skull on defeated creatures. Off: none of them; Buxa's corpse look shows who is dead."
+        "Hint": "Bloodied, Dead and the skull. Off: only Buxa's corpse look."
       },
       "TokenNumbersEnemies": {
         "Name": "Players see HP numbers on enemies",
-        "Hint": "Off: on tokens a player cannot observe, the chip shows that a hit or a heal landed, without the number."
+        "Hint": "Off: they see that a hit landed, not how much."
       },
       "TokenNumbers": {
         "Name": "Buxa numbers over tokens",
-        "Hint": "Damage, healing, temp HP and effects show as small chips over the token. Off: dnd5e's floating numbers and Foundry's effect names."
+        "Hint": "Damage, healing and effects rise from the token. Off: dnd5e's own numbers."
       },
       "RollCards": {
         "Name": "Buxa roll cards",
-        "Hint": "Rolls in the chat show each die, the bonuses and the total in a box; the GM can drag a total onto a creature to deal it as damage, or hold a moment and drop it in the green slot to heal. Off: Foundry's roll cards."
+        "Hint": "Each die, the bonuses and the total. The GM drags a total onto a creature to damage or heal it."
       },
       "SkillSlots": {
         "Name": "Skill slots",
-        "Hint": "How many skills a character can have equipped. 0 = unlimited. Items can give more (item config → Skills)."
+        "Hint": "How many skills a character can equip. 0 is no limit; items can give more."
       },
       "PassiveSlots": {
         "Name": "Passive slots",
-        "Hint": "How many passive skills a character can have on. 0 = unlimited. Items can give more."
+        "Hint": "How many passive skills can be on. 0 is no limit; items can give more."
       },
       "TreeLearnChat": {
-        "Name": "Chat line when a skill tree node is learned",
-        "Hint": "Who sees a short line in chat when someone learns a node.",
+        "Name": "Chat line when a node is learned",
+        "Hint": "Who sees it.",
         "all": "Everyone",
         "gm": "Only the GM",
         "off": "Nobody"
       },
       "TreeLearnSound": {
-        "Name": "Sound when a skill tree node is learned",
-        "Hint": "Plays for the one who learned it. Leave empty for no sound."
+        "Name": "Sound when a node is learned",
+        "Hint": "Plays for whoever learned it. Empty: no sound."
       },
       "TreeTemplates": {
         "Name": "Skill tree node templates",
@@ -843,11 +850,11 @@
       },
       "StackBadges": {
         "Name": "Show stacks on tokens",
-        "Hint": "A small badge with the count of each stack under its token (Bleed 3, Combo 4), and “+1 Bleed” rising when it changes. What players may not see stays hidden from them."
+        "Hint": "Bleed 3, Combo 4… Players only see the ones they may know about."
       },
       "HpDropIsDamage": {
         "Name": "Lowering HP by hand counts as a hit",
-        "Hint": "On: typing a lower HP on the sheet, the token card or the GM shortcut is damage, so damage reduction and temporary HP apply. Off: the number is set as typed."
+        "Hint": "Damage reduction and temporary HP apply. Off: the number is set as typed."
       }
     },
     "SafeMode": {
@@ -1072,6 +1079,12 @@
       "WhenUsedLine": "when used"
     },
     "Config": {
+      "Words": { "form": "turns keep-up cost token art animation transform", "skills": "learn teach moves slots passive", "overview": "kind type name picture image rarity animated level requirement", "dna": "race fields level lock", "categories": "tags groups", "description": "flavor text lore pieces quote", "fn-powers": "unique ability line", "decorations": "divider symbols spacer text", "roleplay": "journal letter book map photo handout", "fn-dice": "damage healing roll advantage cost mana crit range formula target trigger steal", "charges": "uses recharge rest refill turns material drain pool break empty limited", "limits": "cooldown combat condition health", "onuse": "restore resource hp mana heal", "fn-bonuses": "stat attribute flat percent worn carried resource item", "effects": "attach condition chance hit equipped status", "fn-stacks": "needs use up give if chance", "dnagrants": "give evolve take", "summons": "creature token upkeep", "equipment": "slot worn wear hidden cells", "shape": "cells size grid turn offset", "stack": "quantity amount max", "storage": "bag container compartment key lock open", "visuals": "tint display weight icons frame subtitle", "thumb": "zoom crop tile icon", "stacklook": "quantity pile", "map": "ground beam size opacity name loot", "discovery": "hidden locked secret reveal gm placeholder", "ownership": "permissions players", "evolutions": "quest awaken evolve goal counter", "plus": "ammo set combo synergy curse durability upgrade mix clash unidentified" },
+      "Page": { "form": "Form", "moves": "Moves", "basics": "Basics", "text": "Text", "dice": "Dice", "use": "Use", "gives": "Gives", "summon": "Summon", "gear": "Gear", "look": "Look", "secrets": "Players see", "quests": "Quests", "rules": "Special rules" },
+      "Sec": { "overview": "Name and rarity", "roleplay": "Journal and picture", "skills": "Skills it teaches", "shape": "Shape and picture", "stack": "Stacking", "card": "Card", "map": "On the map", "discovery": "Line by line" },
+      "OwnersRow": "World item",
+      "Written": "Written as",
+      "LooksLike": "Style",
       "Title": "Configure · {name}",
       "Configure": "Configure",
       "Group": {
@@ -1245,7 +1258,7 @@
         "ownership": "Which players can see or change the world item (Foundry's ownership).",
         "framedArt": "A framed square instead of free art with a glow.",
         "plainIcon": "Removes the flat dark square behind a monochrome icon on Buxa sheets, tiles and tooltips.",
-        "giveIcons": "Stat lines (+2 Wisdom…) show the icon of what they give. Off: text only, the name in that stat's colour."
+        "giveIcons": "Off: text only, in that stat's colour."
       },
       "ShortMode": {
         "flat": "Flat",
@@ -1431,8 +1444,19 @@
       "ShowOnly": "Show only"
     },
     "PS": {
+      "LevelName": "Name on the sheet",
+      "PointsGain": "Points gained",
+      "EveryWord": "every",
+      "LevelsWord": "levels",
+      "WidthWord": "width",
+      "Formula": "Formula",
+      "MaxPer": "From the attribute",
+      "InvSize": "Grid size",
+      "ModEveryWord": "+1 every",
+      "PointsWord": "points",
+      "ShowsWord": "Shows",
+      "RebirthOf": "Attributes that rebirth",
       "Title": "Player Sheet settings",
-      "Ability": "D&D ability",
       "AddAttribute": "Add attribute",
       "AddField": "Add field",
       "AddProficiency": "Add proficiency",
@@ -1456,7 +1480,6 @@
       "DieEvery": "+1 die every … rebirths",
       "Enabled": "Enabled",
       "EveryLevels": "Every … levels",
-      "FixFirst": "Fix these before saving:",
       "FxLevel": "Level-up effect on the scene",
       "FxPulses": "Small change labels on sheets (+1, LEVEL 12)",
       "FxRebirth": "Rebirth effect on the scene",
@@ -1468,58 +1491,40 @@
       "InitAttr": "Initiative attribute",
       "Initiative": "Initiative bonus",
       "Label": "Label",
-      "LevelOn": "Enable level",
+      "LevelOn": "Characters have a level",
       "LevelPermission": "Who can level up",
       "LockModifier": "Lock modifier by rebirth",
-      "MaxGain": "Max + on level up",
+      "MaxGain": "Maximum gained",
       "MaxPoints": "Points per cycle",
       "MaxValue": "Maximum value (0 = none)",
       "ModEvery": "+1 modifier every … points",
       "Mode": "Type",
       "Modifier": "Modifier",
-      "NameField": "actor name · always shown",
+      "NameField": "the actor's name, always shown",
       "NoModifier": "No modifier",
-      "NoProficiencies": "No proficiencies yet.",
       "None": "None",
       "NumberDisplay": "Number display",
       "PlayersRefund": "Players can refund",
       "PointsLabel": "Points label",
-      "ProfOn": "Enable proficiencies",
+      "ProfOn": "Characters have proficiencies",
       "ProfPoints": "Proficiency points",
       "RefillOnMax": "Changing max refills current",
       "Remove": "Remove",
       "Reset": "Reset this window…",
-      "ResetText": "Put every Player Sheet setting back to its default? Nothing is saved until you press Save.",
-      "ResetTitle": "Reset Player Sheet settings",
-      "ResourceHint": "Health and Mana are built in. Each dnd5e slot (primary, secondary, tertiary) can link one resource; taken slots are greyed. Names are copied to dnd5e's resource labels.",
+      "ResourceHint": "Each dnd5e slot (primary, secondary, tertiary) links to one resource.",
       "RestoreAmount": "Amount / %",
       "Save": "Save",
       "SaveFailed": "Could not save the settings.",
-      "SaveNote": "Saving recalculates every character and refreshes open sheets. You see who is affected first.",
       "Saved": "Player Sheet settings saved.",
       "StartMax": "Starting max",
       "Starting": "Starting points",
       "StartingLevel": "Starting level",
       "TabName": "First tab name",
       "Tag": "Tag",
-      "TierRepeat": "The last tier repeats after the list ends",
-      "TierStyles": "Tier styles (one of the 12 rarities each)",
+      "TierRepeat": "The last one repeats after the list ends",
+      "TierStyles": "Look of each rebirth",
       "Unsaved": "Unsaved changes",
       "Width": "Width (2–12)",
-      "Section": {
-        "general": "General",
-        "fields": "Header fields",
-        "level": "Level",
-        "resources": "Resources",
-        "attributes": "Attributes",
-        "proficiencies": "Proficiencies",
-        "rebirths": "Rebirths",
-        "other": "Other stats",
-        "effects": "Effects",
-        "inventory": "Inventory",
-        "loot": "Loot",
-        "calculated": "Calculated values"
-      },
       "Feature": {
         "dice": "d20 roll",
         "rollModes": "Roll modes",
@@ -1562,30 +1567,22 @@
         "full": "Full"
       },
       "Restore": "Restore on level up",
-      "MenuLabel": "Player Sheet settings",
-      "MenuName": "Buxa Player Sheet",
-      "MenuHint": "Fields, resources, level, attributes, proficiencies, rebirths and effects of the Buxa player sheet.",
       "InvModeLabel": "Inventory mode",
       "InvMode": {
-        "simple": "Simple · one slot per item",
-        "complex": "Complex · shaped items on a grid"
+        "simple": "One slot per item",
+        "complex": "Shaped items on a grid"
       },
       "InvSlots": "Slots",
       "InvColumns": "Columns",
       "InvRows": "Rows",
       "InvWeight": "Track weight",
       "InvCapacity": "Carry capacity",
-      "InvHint": "Changing the mode or size never moves items by itself: items that no longer fit wait in the \"Needs a place\" tray.",
+      "InvHint": "Items that no longer fit wait in the “Needs a place” tray.",
       "LootOn": "Players can pick up loot",
       "LootDistance": "Pick-up distance (scene units)",
-      "LootLookLabel": "Loot beams",
-      "LootLook": {
-        "pillar": "Pillar of light",
-        "off": "No beams"
-      },
       "DropRange": "Limit how far players may drop",
       "DropDistance": "Drop distance (scene units)",
-      "LootHint": "A GM must be online for anything that touches the scene. The GM is never limited by distance.",
+      "LootHint": "The GM is never limited.",
       "BeamFrom": "Beams always on",
       "BeamHeight": "Beam height (squares)",
       "LootNamesLabel": "Item names",
@@ -1596,6 +1593,7 @@
       },
       "BeamNever": "Never (right-click only)",
       "Who": {
+        "count": "chosen",
         "title": "Who has it",
         "all": "Everyone",
         "some": "Chosen",
@@ -1610,7 +1608,7 @@
           "none": "No one"
         },
         "hint": {
-          "all": "Every character and NPC has it.",
+          "all": "",
           "some": "Only the chosen ones, and anyone whose item or skill enables it.",
           "none": "Only someone whose item or skill enables it (Configure → Function → Things)."
         }
@@ -1632,8 +1630,8 @@
         "everyone": "Everyone",
         "gm": "GM only"
       },
-      "DnaTabHint": "Who sees the DNA tab on character sheets. Active DNA works either way.",
-      "CalcHint": "Named formulas, like Ki Efetivo = Ki × (Controle ÷ 100). The sheet can show them, and every other formula can use them.",
+      "DnaTabHint": "Active DNA works either way.",
+      "CalcHint": "Named formulas, like Ki Efetivo = Ki × (Controle ÷ 100). Every other formula can use them.",
       "CalcShow": "Show on the sheet",
       "AddCalc": "Add a calculated value",
       "BuxaOnly": "Buxa only (not D&D)",
@@ -1654,7 +1652,6 @@
         "formula": "A formula"
       },
       "Custom": {
-        "Title": "Your own progression",
         "Hint": "Power Level, Rank, Hunter Rank… shown on the sheet instead of the Level. Levels and points keep working on their own.",
         "On": "Use a progression of my own",
         "Name": "Name",
@@ -2217,6 +2214,7 @@
         "cursed": "It is cursed: it can't be taken off.",
         "evolving": "This has quest progress: it can only move as a whole stack.",
         "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
+        "pinned": "It is fixed to the map.", "not-a-bag": "Only storage can be fixed to the map.",
         "locked": "That item is locked in place.",
         "for-sale": "Buy it first (right-click).",
         "invisible": "That is not there any more."
@@ -2252,51 +2250,33 @@
     },
     "IDS": {
       "Title": "Item display defaults",
-      "MenuName": "Item display defaults",
-      "MenuLabel": "Open item display defaults",
-      "MenuHint": "How every item looks unless that item says otherwise: subtitle, flavor, weight, tint, dice line, ranges, bonus lines, new items, units.",
-      "World": "World",
-      "Section": {
-        "item": "Item sheet",
-        "line": "Bonus & effect lines",
-        "newItem": "New items",
-        "units": "Units",
-        "look": "Rarity look"
-      },
-      "ItemHint": "The gold note says how many items have their own choice.",
-      "RestyleNote": "Changing a default restyles every item that has no choice of its own. Nothing on the items is rewritten.",
       "DifferItems": "{n} items differ",
       "DifferLines": "{n} lines differ",
-      "TintHint": "How strongly the sheet takes the rarity colour.",
-      "MainDiceHint": "Which dice entry is the big line under the title.",
+      "TintHint": "",
+      "MainDiceHint": "The big line under the title.",
       "RollNoteHint": "“Rolled with advantage” under a dice line.",
       "Ranges": "Dice ranges",
-      "RangesHint": "“[5–15]” after a dice line. On by default (the legacy module had it off).",
-      "LockedHint": "Locked lines: show the value, or “?” for players.",
-      "HiddenHint": "Hidden lines: a placeholder, or nothing at all.",
-      "PlaceholderHint": "Text shown for a hidden line. Empty: “Unknown property”.",
-      "ConditionHint": "The “while carried” style note after a line.",
+      "RangesHint": "“[5–15]” after a dice line.",
+      "LockedHint": "What players see on a locked line.",
+      "HiddenHint": "",
+      "ConditionHint": "The note after a line, like “while carried”.",
       "NewRarity": "Rarity",
       "NewDescription": "Description",
-      "NewDescriptionHint": "Off, one text, or pieces (pieces arrive with the description builder).",
       "DescMode": {
         "off": "Off",
         "standard": "Standard",
         "modular": "Modular"
       },
       "NewStack": "Stack size",
-      "NewStackHint": "The max per stack when an item is made stackable (1–999,999).",
+      "NewStackHint": "When an item is made stackable.",
       "WeightUnit": "Weight unit",
-      "WeightUnitHint": "Used on every item sheet and tooltip in this world.",
-      "GmTagsNote": "GM tags on item sheets are each GM's own choice: Configure Settings → Buxa Framework → GM tags on item sheets.",
-      "Saved": "Item display defaults saved.",
       "DifferItemsOne": "1 item differs",
       "DifferLinesOne": "1 line differs",
       "Animated": "Animated rarity effects",
-      "AnimatedHint": "Legendary and higher move (comet, pearl, rays…). Off: they stay still. Reduced motion always stills them.",
+      "AnimatedHint": "Legendary and higher move. Off: they stay still.",
       "NameColor": "Item names in rarity colour",
       "BackgroundStyle": "Background style",
-      "BackgroundHint": "Glint: the rarity fades down the sheet. Full: an even tint.",
+      "BackgroundHint": "Glint fades down the sheet; Full is an even tint.",
       "Background": {
         "glint": "Glint",
         "full": "Full"
@@ -2304,17 +2284,17 @@
       "BgStrength": "Background strength",
       "BgBrightness": "Background brightness",
       "BeamOpacity": "Beam opacity per rarity",
-      "BeamOpacityHint": "How strong each rarity's loot beam is on the map (0 = no beam).",
+      "BeamOpacityHint": "0 is no beam.",
       "TreeIcons": "Icons on skill tree nodes",
-      "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it.",
+      "TreeIconsHint": "Off: what the node gives as short text (+2 STR).",
       "DamageColors": "Damage types",
-      "DamageColorsHint": "The colour of the damage type written under a roll on item cards (Piercing, Fire…). Recognised from the dice line's text, in any language.",
+      "DamageColorsHint": "Piercing, Fire… under a roll on item cards.",
       "DicePaint": "Dice line colour paints",
-      "DicePaintHint": "For dice lines that don't pick their own in Line style. Uses the line's colour, else its damage type's.",
+      "DicePaintHint": "For lines that don't pick their own in Line style.",
       "DiceSize": "Dice size",
       "DiceGlow": "Dice glow",
       "PowerForm": "Power style",
-      "PowerFormHint": "How ★ powers are drawn on items, unless a power picks its own."
+      "PowerFormHint": "For powers that don't pick their own."
     },
     "Writing": {
       "ShowType": "Show the type label",
@@ -2410,6 +2390,7 @@
       "LookLabel": "How the description looks"
     },
     "Disc": {
+      "More": "What players see",
       "Group": "Discovery",
       "RevealAll": "Reveal all",
       "LockAll": "Lock all",
@@ -2446,8 +2427,8 @@
       "WorldItem": "World item: changes reach every copy that follows it.",
       "CopyChip": "{actor}'s copy",
       "CopyFollows": "This copy follows the world item.",
-      "CopyOwn": "This copy has its own rules for {n} things and no longer follows the world item for those.",
-      "CopyOwnOne": "This copy has its own rule for 1 thing and no longer follows the world item for it.",
+      "CopyOwn": "{n} things here are this copy's own; the rest follows the world item.",
+      "CopyOwnOne": "1 thing here is this copy's own; the rest follows the world item.",
       "CopyNoTemplate": "This copy did not come from a world item (or it was deleted).",
       "Follow": "Follow the world item again",
       "CopiesUpdated": "{n} copies on characters were brought up to date.",
@@ -2541,6 +2522,7 @@
       "Empty": "Nothing configured on this item yet."
     },
     "Looks": {
+      "OwnMap": "Its own look on the map",
       "Stack": "Stack artwork",
       "From": "×{n}+",
       "FromQty": "From",
@@ -2632,7 +2614,7 @@
         "ResetAll": "All back to built-in",
         "Failed": "That icon could not be saved.",
         "Empty": "Nothing to show yet: add attributes or resources in the player sheet settings.",
-        "Say": "Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in · the swatch under it sets its colour. Shown on item cards, Gives rows and skill tree nodes."
+        "Say": "Right-click a picture to bring the built-in one back."
       },
       "NoAmount": "No amount"
     },
@@ -2826,6 +2808,7 @@
       "PushedOut": "{actor}: {n} worn item(s) no longer fit their slot and went back to the inventory."
     },
     "EqD": {
+      "Around": "Around the character",
       "Title": "Equipment layout",
       "MenuName": "Equipment layout",
       "MenuLabel": "Design the layout",
@@ -3252,21 +3235,120 @@
       }
     },
     "Set": {
+      "Title": "Buxa settings",
+      "MenuName": "Buxa settings",
+      "MenuLabel": "Open Buxa settings",
+      "MenuHint": "Every Buxa setting, for the world and for you, in one window.",
+      "World": "World",
+      "Reload": "Needs a reload.",
+      "Invalid": "That value is not allowed.",
+      "Search": "Search settings",
+      "SearchHits": "{n} found",
+      "SearchNone": "Nothing matches. Try another word.",
+      "SearchClear": "Clear search",
+      "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
+      "BadSound": "Not used: it must be a sound file inside your Foundry data (no web address, no \"..\").",
+      "Changed": "{n} changed",
+      "Off": "Off",
+      "More": "More",
+      "Less": "Less",
+      "Move": "Move",
+      "Discard": "Discard",
+      "ResetOne": "Reset",
+      "ResetPage": "Reset page…",
+      "ResetPageAsk": "Put everything on the “{name}” page back to its default?",
+      "CloseAsk": "Close the settings without saving these changes?",
+      "Page": {
+        "sheet": "Character sheet",
+        "stats": "Attributes & resources",
+        "items": "Items & skills",
+        "icons": "Icons",
+        "money": "Money",
+        "inventory": "Inventory & loot",
+        "equipment": "Equipment slots",
+        "combat": "Combat & effects",
+        "turns": "Turns & camera",
+        "tokens": "Tokens & vision",
+        "players": "Players",
+        "sidebar": "Sidebar & menus",
+        "mine": "This computer"
+      },
+      "Sec": {
+        "ps-general": "Names and numbers",
+        "ps-fields": "Header fields",
+        "ps-level": "Level",
+        "ps-effects": "Animations",
+        "ps-resources": "Resources",
+        "ps-attributes": "Attributes",
+        "ps-calculated": "Calculated values",
+        "ps-proficiencies": "Proficiencies",
+        "ps-rebirths": "Rebirths",
+        "ps-other": "Initiative and damage reduction",
+        "ps-inventory": "Inventory",
+        "ps-loot": "Picking up and dropping",
+        "ids-item": "Item sheet",
+        "ids-line": "Locked and hidden lines",
+        "ids-look": "Rarity, dice and damage colours",
+        "ids-newItem": "New items",
+        "skills": "Skills and skill trees",
+        "allItems": "All items",
+        "mapItems": "Items on the map",
+        "lootFx": "Loot animations",
+        "damage": "Damage and death",
+        "effectRules": "Effects",
+        "numbers": "Numbers and roll cards",
+        "bosses": "Bosses",
+        "turnMap": "Combat pane, marker and ruler",
+        "camera": "Camera follows the turn",
+        "carousel": "Turn carousel",
+        "tokenPicture": "Token pictures",
+        "tokenLooks": "Token groups",
+        "vision": "Starting vision",
+        "playerCan": "What players can do",
+        "playerDefaults": "Starting preferences",
+        "directories": "Directories and pause",
+        "menus": "Right-click menus",
+        "effectCards": "Active effects on sheets",
+        "device": "Item sheets and dragging"
+      },
+      "Note": {
+        "playerDefaults": "Each player can change these in My settings."
+      },
+      "Find": {
+        "icons": "icon picture attribute proficiency resource stat gives",
+        "money": "money economy coin currency gold silver copper price shop change",
+        "equipment": "equipment slots layout paper doll weapon armour ring tab party"
+      },
       "Action": {
         "Run": "Running…",
         "reloadAllItems": {
           "Name": "Reload all items",
-          "Hint": "Saves every item in the Items list for all of its copies: inventories, skills from DNA, item gives and skill trees, loot on the map, corpses, and effects running on characters. Copies with their own changes are overwritten too. Each copy keeps its quantity, charges used, discovery and skill progress.",
-          "Button": "Reload all items",
+          "Hint": "Brings every copy up to date: inventories, DNA, skill trees, loot and corpses. Quantity, charges and progress stay; a copy's own changes are overwritten.",
+          "Button": "Reload",
           "Confirm": "Save every item for all of its copies now? Copies that were changed on their own are overwritten.",
           "Done": "{items} items reloaded: {changed} copies updated, {failed} could not be written."
         },
         "fixPastTokens": {
           "Name": "Fix past tokens",
-          "Hint": "Every actor with no Buxa token yet gets one made from its full body, with its group's ring, like a new actor. Tokens already on scenes that still show the old picture change too. Old files are kept; actors that already have a Buxa token are left alone.",
-          "Button": "Fix past tokens",
+          "Hint": "Every actor without a Buxa token gets one made from its full body, on the scenes too. Old files are kept.",
+          "Button": "Fix tokens",
           "Confirm": "Make new tokens from the full body for every actor that has no Buxa token yet? Their current token pictures are replaced (the old files stay in the world folder).",
           "Done": "Tokens fixed: {done} made, {failed} could not be made, {skipped} left alone."
+        },
+        "openCategories": {
+          "Name": "Categories",
+          "Hint": "Tags such as Sword, Fire or Magic. A bonus can point at a whole category instead of one item.",
+          "Button": "Open"
+        },
+        "openEffects": {
+          "Name": "Effects list",
+          "Hint": "Opens in the Codex.",
+          "Button": "Open"
+        },
+        "mySettings": {
+          "Name": "My settings",
+          "Hint": "Carousel, hotbar, notices and motion, for you.",
+          "Button": "Open"
         }
       },
       "TokenGroups": {
@@ -3276,153 +3358,21 @@
         "Add": "Add group",
         "Starts": "New tokens start in",
         "Sample": "Try on another picture",
-        "Kind": { "player": "Players", "npc": "NPCs", "mob": "Mobs", "boss": "Bosses", "summon": "Summons" }
+        "Kind": {
+          "player": "Players",
+          "npc": "NPCs",
+          "mob": "Mobs",
+          "boss": "Bosses",
+          "summon": "Summons"
+        }
       },
-      "Title": "Buxa settings",
-      "MenuName": "Buxa settings",
-      "MenuLabel": "Open Buxa settings",
-      "MenuHint": "Every Buxa setting, for the world and for you, in one window.",
-      "World": "World",
-      "JustMe": "Just me",
-      "Reload": "Needs a reload.",
-      "Invalid": "That value is not allowed.",
-      "Nothing": "Nothing here for you.",
-      "Search": "Search every setting…",
-      "SearchHits": "{n} found",
-      "SearchNone": "Nothing matches. Try another word.",
-      "SearchClear": "Clear search",
-      "Tab": {
-        "sheet": "Character sheet",
-        "items": "Items",
-        "inventory": "Inventory",
-        "effects": "Effects",
-        "combat": "Combat",
-        "map": "Map & tokens",
-        "players": "Players",
-        "advanced": "Advanced"
-      },
-      "Page": {
-        "invGrid": "Grid & bags",
-        "sheetEffects": "On the sheet",
-        "skills": "Skills & trees",
-        "itemSheets": "Item sheets",
-        "dragging": "Dragging",
-        "effectRules": "Rules",
-        "dice": "Dice rules",
-        "damage": "Damage & death",
-        "turns": "Turns & map",
-        "camera": "Camera",
-        "carousel": "Turn carousel",
-        "bosses": "Bosses",
-        "numbers": "Numbers & roll cards",
-        "vision": "Vision",
-        "tokens": "Tokens",
-        "mapItems": "Items on the map",
-        "playerCan": "What players can do",
-        "playerDefaults": "Player defaults",
-        "directories": "Directories",
-        "menus": "Right-click menus",
-        "debug": "Safe mode & debug"
-      },
-      "PageNote": { "playerDefaults": "Each player can change these in My settings." },
-      "PageDesc": {
-        "skills": "How many skills a character can equip, and what happens when a skill tree node is learned.",
-        "itemSheets": "What you see on item sheets.",
-        "dragging": "How items look while you drag them.",
-        "effectRules": "Who applies effects, who can remove them and how they show.",
-        "dice": "Basic dice, or combat attacks with a test and what each result does.",
-        "damage": "What counts as a hit, and what happens when someone drops.",
-        "turns": "The combat pane, the pause banner, the movement ruler and the turn marker.",
-        "camera": "Move the camera to whoever's turn it is, in combat.",
-        "carousel": "The row of portraits that shows whose turn it is.",
-        "bosses": "How bosses stand out on the map and when they enter.",
-        "numbers": "Damage and healing numbers over tokens, and Buxa's roll cards.",
-        "vision": "How far each kind of token sees by default.",
-        "tokens": "Where token pictures come from, and the colour groups the token stamper starts from.",
-        "mapItems": "Items lying on the map: beams, names, shadows and effects.",
-        "playerCan": "What players may open, see and delete.",
-        "playerDefaults": "Where players' own windows start; each player can change these in My settings.",
-        "directories": "Buxa's Items, Actors and Scenes sidebars, or Foundry's own.",
-        "menus": "What the right-click menus of the sidebar lists offer. Rarely used entries are hidden; switch one on to bring it back.",
-        "debug": "Extra logging for finding problems."
-      },
-      "Group": {
-        "tokens": "Tokens",
-        "sheet": "Character sheet",
-        "items": "Items",
-        "equipment": "Inventory & equipment",
-        "effects": "Effects",
-        "directories": "Directories",
-        "advanced": "Safe mode & debug",
-        "combat": "Combat & death",
-        "players": "Player defaults"
-      },
-      "Desc": {
-        "tokens": "How tokens are made: where their picture comes from and the colour groups for each kind of sheet.",
-        "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
-        "items": "How items look and what the GM sees on them.",
-        "equipment": "Equipment slots and their layout.",
-        "effects": "How effects are applied, removed and shown.",
-        "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
-        "advanced": "Help when something goes wrong.",
-        "combat": "The pause banner, default vision, the combat pane, the carousel above the map, and what happens at 0 HP.",
-        "players": "What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here."
+      "MenuExport": {
+        "Name": "Export and Import",
+        "Hint": "Items, actors, scenes, journals and folders."
       },
       "EffectsWaitForGm": {
         "Name": "Effects on others wait for the GM",
         "Hint": "An effect used on someone else waits in the chat card until the GM clicks Apply or Missed. Off: it lands at once. Effects on yourself always land at once."
-      },
-      "Editor": {
-        "playerSheet": {
-          "Name": "Player sheet",
-          "Hint": "Attributes, points per level, resources, rebirth and the sheet's fields.",
-          "Button": "Open player sheet settings"
-        },
-        "itemDisplay": {
-          "Name": "Item display",
-          "Hint": "World defaults for how items look: rarity look, frames, dice ranges.",
-          "Button": "Open item display"
-        },
-        "giveIcons": {
-          "Name": "Icons",
-          "Hint": "A picture for every attribute, proficiency, resource and combat stat that items, skills and skill trees give.",
-          "Button": "Open icons"
-        },
-        "equipmentLayout": {
-          "Name": "Equipment layout",
-          "Hint": "The equipment slots, their tabs and sizes.",
-          "Button": "Design the layout"
-        },
-        "effects": {
-          "Name": "Effects list",
-          "Hint": "Every effect template, in the Items directory (Effects side).",
-          "Button": "Show the effects"
-        },
-        "categories": {
-          "Name": "Categories",
-          "Hint": "Your own tags (Sword, Fire, Magic…). Bonuses can point at a whole category instead of one item.",
-          "Button": "Open categories"
-        },
-        "economy": {
-          "Name": "Economy",
-          "Hint": "Your coin ladder (5 Copper = 1 Silver…). Shop zones sell for these coins and give change.",
-          "Button": "Open economy"
-        }
-      },
-      "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
-      "BadSound": "Not used: it must be a sound file inside your Foundry data (no web address, no \"..\").",
-      "CombatDice": {
-        "Name": "Combat dice",
-        "Hint": "Basic keeps the Dice and Usage pages. Combat gives items attacks: a test, what each result does, and what it costs. The rules below are what every attack follows unless it picks its own.",
-        "Mode": {
-          "basic": "Basic",
-          "combat": "Combat"
-        },
-        "OverTokens": "Dice over tokens",
-        "Linger": "Seconds a die stays (0 = until the turn ends)",
-        "Rule": {
-          "tie": "On a tie"
-        }
       }
     },
     "Fw": {
@@ -3652,7 +3602,7 @@
       "RepairDetail": "It works again.",
       "Broken": "Broken",
       "UnlockWith": "Unlock with {key}",
-      "OpenBag": "Open bag",
+      "OpenBag": "Open bag", "TurnIntoItem": "Turn into item", "FixToMap": "Fix to the map",
       "OnGround": "on the ground",
       "DragHint": "Drag it to your token to pick it up"
     },
@@ -4913,12 +4863,8 @@
         "stars": "Constellation"
       },
       "Menu": {
-        "Edit": "Edit tree",
-        "Settings": "Settings",
-        "Assign": "Assign to characters…",
         "Duplicate": "Duplicate",
         "Delete": "Delete",
-        "Overview": "Overview and history",
         "GiveTable": "Give points to the table",
         "Export": "Export as a file"
       },
@@ -5459,16 +5405,17 @@
     },
     "TreeNew": {"Title": "New skill tree", "Name": "Name of the tree", "Import": "Import a file", "branches": "Branches", "nodes": "Nodes each", "Tiers": {"branches": "Nodes a row", "nodes": "Rows"}, "Web": {"branches": "Nodes in the first ring", "nodes": "Rings"}, "Ladder": {"nodes": "Nodes"}, "Shape": {"class": "Class", "tiers": "Tiers", "web": "Web", "crossroads": "Crossroads", "ladder": "Ladder", "blank": "Empty"}},
     "TreeTab": {
-      "Find": "Find a tree…",
+      "Find": "Tree or character…",
       "NoMatch": "No tree matches.",
       "Recent": "Recent",
-      "Edit": "Edit",
-      "Assign": "Assign",
-      "Overview": "Overview",
-      "PartyPoints": "party: {n} pts",
-      "NoOne": "not assigned yet",
-      "WithPoints": "{n} with points",
-      "NoPoints": "nobody has points"
+      "Node1": "1 node",
+      "Add": "+ Character",
+      "AddTo": "Add a character",
+      "Everyone": "Everyone else…",
+      "More": "{n} more",
+      "TakeOut": "Take {name} out",
+      "OnlyCharacters": "Only a character of this world can have a skill tree.",
+      "Ago": {"now": "now", "min": "{n}m", "hour": "{n}h", "day": "{n}d"}
     },
     "PlayerStrip": {
       "Title": "Players",
@@ -5744,7 +5691,7 @@
         "hit": "on hit",
         "win": "on a win"
       },
-      "Lbl": { "who": "Who", "has": "Has", "ifNot": "If not", "take": "Use up", "from": "From", "give": "Give", "to": "To", "chance": "Chance", "when": "When", "then": "Then" },
+      "Lbl": { "who": "Who", "has": "Has", "ifNot": "If not", "take": "How many", "from": "From", "give": "How many", "to": "To", "chance": "Chance", "when": "When", "then": "Then" },
       "Then": {
         "damage": "+ damage",
         "give": "give",
@@ -6038,9 +5985,9 @@
         "custom": "Custom"
       },
       "Card": "Players can see the item card",
-      "CardHint": "An Item button flips to the card. The GM always can.",
+      "CardHint": "An Item button flips to it.",
       "Table": "Show to the table",
-      "TableHint": "Whoever has the item can put the picture on everyone's screen. Each player closes it.",
+      "TableHint": "Its holder can put it on every screen.",
       "ShowTable": "Show to the table",
       "Item": "Item",
       "Picture": "Picture",
@@ -6052,7 +5999,7 @@
       "ShownByNoTitle": "{name} shows a picture",
       "ShownNotice": "Shown to the table.",
       "Journal": "Opens a journal",
-      "JournalHint": "Double-click opens this journal instead of the item card: a book (Writing), a photograph (Image), a map (Map). Whoever holds the item can read it.",
+      "JournalHint": "Double-click opens it instead of the card.",
       "NoJournal": "No journal (shows the item card)"
     },
     "Claim": {
@@ -6101,10 +6048,9 @@
       "FitsField": "Fits {field}",
       "FieldsCap": "Fields",
       "InField": "in",
-      "ActiveTag": "active",
+      "ActiveTag": "Active",
       "Empty1": "Empty {field}",
-      "PickHint": "Click a field, then a DNA to put it there. Or drag a DNA onto a field.",
-      "Fits1": "fits",
+      "Fits1": "Use",
       "Empty": "No DNA yet. The GM drags a DNA onto this character to give it.",
       "NoMatch": "No DNA by that name.",
       "Fits": "{n} owned fit",
@@ -6308,8 +6254,9 @@
     "Zone": {
       "Unnamed": "Unnamed region",
       "Type": {
-        "ask": "Ask when entering",
-        "button": "Button over the token"
+        "instant": "At once",
+        "ask": "Ask",
+        "button": "Button"
       },
       "Text": "Question",
       "Button": "Button",
@@ -6879,6 +6826,7 @@
         "shop": "Shop",
         "teleport": "Teleport",
         "named": "Named",
+        "fall": "Fall",
         "button": "Button"
       },
       "Does": {
@@ -6887,6 +6835,7 @@
         "shop": "Items on the ground inside are for sale. Right-click one to set its price.",
         "teleport": "A token that stops here goes to the zone it is linked to, on this map or another.",
         "none": "A plain Foundry region. Pick a type to make it a zone.",
+        "fall": "Tokens that step in drop to a floor below.",
         "named": "Shows the place's name on the screen of the player who walks in.",
         "button": "Something in the map art players can click: a chest that opens a storage, a board that opens a journal."
       },
@@ -7723,6 +7672,166 @@
       "Foot": "Click a zone to link both ways. Dashed zones already lead somewhere: picking one moves its link here.",
       "RelinkTitle": "Move this link?",
       "RelinkAsk": "{name} already leads somewhere. Link it here instead? Its old partner is left not linked."
+    },
+    "MapIndex": { "Title": "Maps", "All": "All maps", "Find": "Find a map", "None": "No map with that name." },
+    "Tools": { "All": "All tools" },
+    "Mapping": {
+      "Title": "Buxa Mapping",
+      "Trap": { "NoGM": "A GM has to be online to open this.", "Failed": "The trapdoor did not move. Try again." },
+      "Drop": "Drop maps here",
+      "Kinds": "Foundry .json, .dd2vtt or .uvtt",
+      "Choose": "Choose files",
+      "PutIn": "Put it in",
+      "NewScene": "A new scene",
+      "ThisScene": "{name}",
+      "Blank": "Blank map",
+      "BlankName": "New map",
+      "Name": "Name",
+      "Squares": "Size in squares",
+      "Width": "Width",
+      "Height": "Height",
+      "Back": "Back",
+      "Create": "Create",
+      "Reading": "Reading the file",
+      "Picture": "{level}: picture {i} of {n}",
+      "Placing": "Placing walls, doors and lights",
+      "Done": "{name} imported",
+      "Failed": "The map could not be imported. Nothing was added.",
+      "View": "View map",
+      "Level": "Level",
+      "Walls": "Walls",
+      "Doors": "Doors",
+      "Windows": "Windows",
+      "Lights": "Lights",
+      "FullSize": "{w} × {h}, full size. Uses about {mb} MB of video memory.",
+      "Cut": "{level} was cut into {n} pieces, same size",
+      "Baked": "{n} lights come on when the scene gets dark. By day the picture already shows them.",
+      "Lossy": "Some pieces were too heavy and were compressed a little. Their size did not change.",
+      "Kept": "{n} hand changes kept",
+      "Again": "Import {name} again",
+      "Changed": "You changed",
+      "ByHand": "You added by hand",
+      "AllStay": "All stay",
+      "WhatChanged": "What you changed",
+      "KeepMine": "Keep mine",
+      "Replace": "Replace",
+      "ImportAgain": "Import again",
+      "Copy": "Add a copy",
+      "Map": "Map",
+      "Close": "Close",
+      "ManyWork": "{name}: map {i} of {n}",
+      "ManyDone": "{n} maps imported",
+      "Atlas": { "Menu": "Make an atlas", "Name": "Atlas", "Failed": "The atlas was not made. Your scenes are unchanged." },
+      "Edit": {
+        "Title": "Map editor",
+        "Menu": "Edit in Buxa Mapping",
+        "This": "Edit this scene",
+        "Open": "Open the editor",
+        "Done": "Done",
+        "Darkness": "Day or night",
+        "Grid": "Grid",
+        "GridSize": "Square size in pixels",
+        "Fog": "Fog",
+        "FogEach": "Each player",
+        "FogShared": "Shared",
+        "FogOff": "Off",
+        "Vision": "Token vision",
+        "Background": "Background",
+        "Undo": "Undo",
+        "Redo": "Redo",
+        "Floors": "Floors",
+        "Map": "Map",
+        "AddMap": "New map",
+        "MapBlank": "Blank map",
+        "MapFile": "Map file",
+        "MapScene": "Copy a scene",
+        "Level": "Level",
+        "AddLevel": "New level",
+        "AddTop": "Floor on top",
+        "AddUnder": "Underground",
+        "Floor": "Floor {n}",
+        "Under": "Underground",
+        "UnderN": "Underground {n}",
+        "Ceiling": "Ceiling",
+        "Rename": "Rename",
+        "Delete": "Delete",
+        "Save": "Save",
+        "Close": "Close",
+        "MapTokensThere": "Move the {n} tokens on {name} first.",
+        "TokensThere": "Move the {n} tokens and items on {name} first.",
+        "Actors": "Actors",
+        "Items": "Items",
+        "Search": "Search",
+        "NoneFound": "Nothing found",
+        "ShowPlayers": "Show to players",
+        "FixStorage": "Fix storage to the map",
+        "Fixed": "Fixed to the map",
+        "Size": "Size",
+        "Turn": "Turn",
+        "Smaller": "Smaller",
+        "Bigger": "Bigger",
+        "TurnLeft": "Turn left",
+        "TurnRight": "Turn right",
+        "Failed": "That change could not be saved.",
+        "Tools": "Tools",
+        "Tool": { "select": "Select", "wall": "Wall", "door": "Door", "window": "Window", "light": "Light", "stairs": "Stairs", "fall": "Fall", "blocked": "Forbidden", "zone": "Zone", "trap": "Trapdoor", "place": "Place" },
+        "Many": "{n} selected",
+        "Closed": "Closed",
+        "Opened": "Open",
+        "Locked": "Locked",
+        "Secret": "Secret door",
+        "LetsThrough": "Lets through",
+        "Pass": { "move": "Movement", "sight": "Sight", "light": "Light", "sound": "Sound" },
+        "Light": { "candle": "Candle", "torch": "Torch", "lantern": "Lantern", "campfire": "Campfire", "sunlight": "Sunlight", "moonlight": "Moonlight", "arcane": "Arcane" },
+        "Bright": "Bright",
+        "Dim": "Dim",
+        "Strength": "Strength",
+        "Color": "Colour",
+        "Lit": "Lit",
+        "NightOnly": "Only at night",
+        "JoinGaps": "Join gaps",
+        "LeadsTo": "Leads to",
+        "Below": "The floor below",
+        "Nowhere": "Nowhere",
+        "OtherEnd": "Go to the other end",
+        "PlayersOpen": "Players can open it",
+        "NothingBelow": "There is no level under this one for it to open to.",
+        "NoPicture": "There is no picture here to cut a trapdoor from.",
+        "NoOtherFloor": "Add a level first: stairs need a second floor.",
+        "Step": { "instant": "At once", "ask": "Ask", "button": "Button" }
+      },
+      "Clear": {
+        "Menu": "Clear",
+        "Title": "Clear {name}",
+        "Many": "Clear {n} scenes",
+        "Map": "Map",
+        "AllMaps": "Every map",
+        "Leave": "Turn into",
+        "wall": "Wall",
+        "gap": "Opening",
+        "Go": "Clear {n}",
+        "GoNone": "Clear",
+        "Undo": "Undo",
+        "Failed": "Not everything could be cleared."
+      },
+      "LevelStays": "{name} belongs to the map and cannot be deleted.",
+      "Why": {
+        "unknown-format": "This is not a map file Buxa can read.",
+        "no-picture": "This map file has no picture in it.",
+        "bad-size": "The size in this map file makes no sense."
+      },
+      "Note": {
+        "walls-skipped": "{n} broken walls left out",
+        "lights-skipped": "{n} broken lights left out",
+        "stairs-to-roof": "Stairs on {level} lead onto the roof",
+        "level-unreachable": "Nothing leads to {level}",
+        "regions-skipped": "{n} regions left out",
+        "tiles-skipped": "{n} tiles left out",
+        "drawings-skipped": "{n} drawings left out",
+        "sounds-skipped": "{n} sounds left out",
+        "notes-skipped": "{n} map notes left out",
+        "tokens-skipped": "{n} tokens left out"
+      }
     }
   }
 }

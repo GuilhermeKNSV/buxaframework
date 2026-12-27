@@ -1,0 +1,13 @@
+{{!-- Configure → Use: its charges, when it can be used, what using it changes. --}}
+{{#if nav.page.use}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="use">
+  <h2 class="bxf-config__title">{{nav.page.use.label}}</h2>
+  {{#> bxf-cfg-sec sec=nav.sec.charges}}
+{{> bxf-charges}}
+  {{/bxf-cfg-sec}}
+  {{#> bxf-cfg-sec sec=nav.sec.limits}}
+{{> bxf-limits limits}}
+  {{/bxf-cfg-sec}}
+  {{#> bxf-cfg-sec sec=nav.sec.onuse}}
+{{> bxf-on-use}}
+  {{/bxf-cfg-sec}}
+</section>{{/if}}

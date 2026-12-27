@@ -1,32 +1,47 @@
 import { shapeCards } from "./shape-svg.mjs";
+import { treeSvg } from "./tree-svg.mjs";
 
 /**
- * What the Skill trees sidebar tab shows (board 63, owner pick A). Pure.
- * input: { trees: [{ id, tree }], people(t) → [{ id, name, img, left }] (who has the tree, points left: a shared tree
- *   gives the party's points once), recent: [line], query, L, F }
+ * What the Skill trees sidebar tab shows. Pure.
+ * input: { trees: [{ id, tree }], people(t) → [learner], recent: [line], query, L, F }
+ *   learner: { id, name, img, faces?, learned: [nodeId], pools: [{ cur, name, left }], canRemove } — a shared tree has one: the party
  * → { empty, shapes (nothing yet: the shapes to start from), cards: [card], recent, query, none }
  */
+export const ROWS = 5;
+
 export function tabView({ trees, people, recent = [], query = "", L, F }) {
   const q = query.trim().toLowerCase();
-  const cards = trees.filter(({ tree }) => !q || tree.name.toLowerCase().includes(q)).map((t) => {
-    const { id, tree } = t;
-    const shared = tree.progress === "shared";
-    const who = people(t);
+  const all = trees.map((t) => ({ ...t, who: people(t) }));
+  // The search also finds the trees a character has.
+  const cards = all.filter(({ tree, who }) => !q || [tree.name, ...who.map((p) => p.name)].some((x) => x.toLowerCase().includes(q))).map(({ id, tree, who }) => {
+    const of = Object.keys(tree.nodes).length;
+    const levels = tree.earn.levels;
     // Owner 2026-12-12: only how the tree's own points come with levels; a removed "Points" type (earn.on false)
     // still kept its old "the GM gives them" switch and showed "GM gives points" for ever.
-    const earn = tree.earn.on !== false && tree.earn.levels.on ? F(tree.earn.levels.every === 1 ? "BUXA.Tree.EarnLevel1" : "BUXA.Tree.EarnLevels", { n: tree.earn.levels.points, every: tree.earn.levels.every }) : "";
-    const ready = who.filter((p) => p.left > 0).length;
-    const status = shared ? F("BUXA.TreeTab.PartyPoints", { n: who[0]?.left ?? 0 })
-      : !who.length ? L("BUXA.TreeTab.NoOne") : ready ? F("BUXA.TreeTab.WithPoints", { n: ready }) : L("BUXA.TreeTab.NoPoints");
+    const earn = tree.earn.on !== false && levels.on ? F(levels.every === 1 ? "BUXA.Tree.EarnLevel1" : "BUXA.Tree.EarnLevels", { n: levels.points, every: levels.every }) : "";
+    const row = (p) => {
+      const left = p.pools.reduce((n, x) => n + Math.max(0, x.left), 0);
+      const n = p.learned.filter((x) => tree.nodes[x]).length;
+      return { ...p, left, n, of, done: of ? Math.round((n / of) * 100) : 0, canGive: p.pools.length > 0, canTake: left > 0 };
+    };
     return {
-      id, name: tree.name, img: tree.img, bg: tree.bg, color: tree.color,
-      sub: [L(`BUXA.Tree.ProgressShort.${tree.progress}`), F("BUXA.Tree.Nodes", { n: Object.keys(tree.nodes).length }), earn].filter(Boolean).join(" · "),
-      people: who.slice(0, 6).map((p) => ({ ...p, badge: !shared && p.left > 0 ? String(p.left) : "" })),
-      more: Math.max(0, who.length - 6), status, ready: shared ? (who[0]?.left ?? 0) > 0 : ready > 0
+      id, name: tree.name, img: tree.img, bg: tree.bg, color: tree.color, svg: treeSvg(tree, new Set(who.flatMap((p) => p.learned))),
+      sub: [tree.progress === "shared" ? L("BUXA.Tree.ProgressShort.shared") : "", of === 1 ? L("BUXA.TreeTab.Node1") : F("BUXA.Tree.Nodes", { n: of }), earn].filter(Boolean).join(" · "),
+      people: who.slice(0, ROWS).map(row), more: Math.max(0, who.length - ROWS)
     };
   });
   return {
     empty: !trees.length, none: Boolean(trees.length) && !cards.length, query, cards, recent: recent.slice(0, 5),
     shapes: trees.length ? [] : shapeCards(L)
   };
+}
+
+/** How long ago, short: "now", "5m", "3h", "2d", then the date. */
+export function agoText(ms, now, { L, F }) {
+  const min = Math.floor((now - ms) / 60000);
+  if (min < 1) return L("BUXA.TreeTab.Ago.now");
+  if (min < 60) return F("BUXA.TreeTab.Ago.min", { n: min });
+  if (min < 1440) return F("BUXA.TreeTab.Ago.hour", { n: Math.floor(min / 60) });
+  if (min < 10080) return F("BUXA.TreeTab.Ago.day", { n: Math.floor(min / 1440) });
+  return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }

@@ -68,7 +68,7 @@ export function equipSlotsText(rules, native, L) {
  * What an item gives, as styled lines (owner 2026-11-14: nothing on the card is bare text): icon, a highlighted
  * number, a label and a faint "while equipped / carried". Compartments, inventory cells, hidden slots, skill slots.
  */
-export function grantRows(rules, { localize: L, format: F, native = null, slotName = null, thingName = defaultThingName, resourceName = null, userName = null }) {
+export function grantRows(rules, { localize: L, format: F, native = null, slotName = null, thingName = defaultThingName, resourceName = null, userName = null, thingColor = () => null }) {
   const worn = L(rules?.kind === "form" ? "BUXA.Facts.WhileOn" : "BUXA.Grant.WhileEquipped");
   const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
   const rows = [];
@@ -109,7 +109,7 @@ export function grantRows(rules, { localize: L, format: F, native = null, slotNa
     }
     const name = t?.uuid ? thingName(t.uuid) : null;
     if (!name) continue;
-    rows.push({ icon: grantSvg({ item: "bag", skill: "skill", effect: "passive" }[t.kind] ?? "bag"), value: name, text: L(`BUXA.Gives.Thing.${t.kind}`), note: [t.activation === "passive" ? L("BUXA.Grant.WhileCarried") : worn, t.ready ? L("BUXA.Gives.ReadyNote") : ""].filter(Boolean).join(" · ") });
+    rows.push({ icon: grantSvg({ item: "bag", skill: "skill", effect: "passive" }[t.kind] ?? "bag"), value: name, color: thingColor(t.uuid), text: L(`BUXA.Gives.Thing.${t.kind}`), note: [t.activation === "passive" ? L("BUXA.Grant.WhileCarried") : worn, t.ready ? L("BUXA.Gives.ReadyNote") : ""].filter(Boolean).join(" · ") });
   }
   // Board 68 C: what it does with stacks, in its order ("Needs 3 Holy Power on you", "Gives Bleed ×1 to the target, 20% on a hit").
   for (const r of Array.isArray(rules?.stacks) ? rules.stacks : []) {

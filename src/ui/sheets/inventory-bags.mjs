@@ -77,7 +77,7 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     if (key === "bag-open") opened(sheet).add(id);
     else if (key === "bag-close") { opened(sheet).delete(id); inventory.bagLock?.close(sheet.actor, id); }
     else return false;
-    sheet.render({ parts: ["inventory"] });
+    sheet.render({ parts: [sheet.bxfInvPart ?? "inventory"] });
     return true;
   }
 
@@ -86,7 +86,7 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     if (btn.disabled) return;
     btn.disabled = true;
     const res = await inventory.bagLock.open(sheet.actor, btn.dataset.bagUnlock);
-    if (res.ok) { sheet.render({ parts: ["inventory"] }); return; }
+    if (res.ok) { sheet.render({ parts: [sheet.bxfInvPart ?? "inventory"] }); return; }
     btn.disabled = false;
     const [code, key] = String(res.reason ?? "").split("|");
     notices.warn(env.game.i18n.has?.(`BUXA.Open.Why.${code}`) ? F(`BUXA.Open.Why.${code}`, { key: key ?? "" }) : tr(`BUXA.Bag.Why.${code}`, code));
@@ -109,7 +109,7 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
       if (!b) return;
       const set = folded(sheet);
       if (set.has(b.dataset.bagFold)) set.delete(b.dataset.bagFold); else set.add(b.dataset.bagFold);
-      sheet.render({ parts: ["inventory"] });
+      sheet.render({ parts: [sheet.bxfInvPart ?? "inventory"] });
     });
   }
 

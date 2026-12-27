@@ -1,9 +1,19 @@
 import { RARITY_HEX } from "../../core/rarity.mjs";
 import { FRAGMENT_HEAD, MODES, UNIFORMS, VERTEX } from "./material-core.mjs";
 import { MATERIALS } from "./materials.mjs";
+import { FRONT_HEAD } from "./front-core.mjs";
+import { FRONTS } from "./fronts.mjs";
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+/** The program of a rarity: its ground, or ("front:epic") the light in front of its picture. null when there is none. */
+export function sourceOf(key) {
+  const [id, front] = key.startsWith("front:") ? [key.slice(6), true] : [key, false];
+  if (!Object.hasOwn(front ? FRONTS : MATERIALS, id)) return null;
+  return front ? FRONT_HEAD.replace("BURST", FRONTS[id].burst.toFixed(2)) + FRONTS[id].code : FRAGMENT_HEAD + MATERIALS[id];
+}
 export const COLORS = Object.freeze(Object.fromEntries(Object.entries(RARITY_HEX).map(([id, hex]) => [id, rgb(hex)])));
+
+const sourceKnown = (key) => (key.startsWith("front:") ? Object.hasOwn(FRONTS, key.slice(6)) : Object.hasOwn(MATERIALS, key));
 
 /** The cells of a shape as the shader wants them: columns, rows, and one bit per cell. null = a plain box (or too big). */
 export function shapeBits(cells) {
@@ -41,7 +51,7 @@ export function createPainter(env) {
   function program(id) {
     if (progs[id]) return progs[id];
     const p = gl.createProgram();
-    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_HEAD + MATERIALS[id]);
+    const fs = compile(gl.FRAGMENT_SHADER, sourceOf(id));
     gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
     const e = (progs[id] = { p, fs, u: null, state: "wait" });
     if (par) watch(); else finish(id, e);
@@ -80,8 +90,9 @@ export function createPainter(env) {
    * Every length is in CSS pixels; inner: a ring's inner radius (mode "ring"). zoom makes the pattern smaller (a tile shows more of it). Returns whether it painted.
    */
   function draw(to, s) {
-    if (!gl || lost || !MATERIALS[s.rarity]) return false;
-    const e = program(s.rarity);
+    const key = s.mode === "front" ? `front:${s.rarity}` : s.rarity;
+    if (!gl || lost || !sourceKnown(key)) return false;
+    const e = program(key);
     if (e.state !== "ready") return false;
     const W = Math.max(1, Math.round(s.w * s.dpr)), H = Math.max(1, Math.round(s.h * s.dpr)), z = s.zoom ?? 1, u = e.u;
     if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }

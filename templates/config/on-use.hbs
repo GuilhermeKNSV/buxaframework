@@ -1,0 +1,9 @@
+{{!-- What the user's resources do each time it is used. Context: chargesExtra. --}}
+{{#each chargesExtra.onUse}}
+<div class="bxf-trow bxf-ch">
+  <select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Charges.CostResource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  <input type="text" class="bxf-ch__amount" maxlength="12" data-path="{{path}}.amount" value="{{amount}}" placeholder="+5, -5, 2d4" aria-label="{{localize "BUXA.Charges.Amount"}}">
+  <button type="button" class="bxf-ibtn" data-wr="removeOnUse" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+</div>
+{{/each}}
+<button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addOnUse"><span>+</span>{{localize "BUXA.Charges.AddChange"}}</button>

@@ -1,0 +1,33 @@
+{{!-- The look of one line (dice, bonus or unique effect), opened under its own row. Context: writing.lineStyle. --}}
+<div class="bxf-card2 bxf-style-panel" style="--c: {{rarityColor}}">
+  <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Writing.LineStyle"}} · {{title}}</div></div>
+    <span class="bxf-config__desc">{{localize "BUXA.Writing.ShowOnItem"}}</span><label class="bxf-switch"><input type="checkbox" data-path="{{showPath}}" data-type="bool" {{#if show}}checked{{/if}} aria-label="{{localize "BUXA.Writing.ShowOnItem"}}"><span></span></label>
+    <button type="button" class="bxf-ibtn" data-wr="closeStyle" aria-label="{{localize "BUXA.Common.Close"}}">✕</button></div>
+  <div class="bxf-card2__body bxf-stack">
+    <div class="bxf-look">
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.Label"}}</span><input type="text" maxlength="40" data-path="{{labelPath}}" value="{{label}}" placeholder="{{localize "BUXA.Writing.LabelAuto"}}" aria-label="{{localize "BUXA.Writing.Label"}}">
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.ColorLabel"}}</span>
+      <span class="bxf-look__colors"><span class="bxf-swatch" style="background: {{color.swatch}}"></span><select data-path="{{color.path}}" aria-label="{{localize "BUXA.Writing.ColorLabel"}}">{{#each color.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#each color.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each color.animated}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{#if color.isCustom}}<option value="{{color.custom}}" selected>{{localize "BUXA.Writing.Color.custom"}}</option>{{/if}}</select>
+        {{#if color.isCustom}}<input type="color" data-path="{{color.path}}" value="{{color.custom}}" aria-label="{{localize "BUXA.Writing.Color.custom"}}">{{else}}<button type="button" class="bxf-btn bxf-btn--quiet" data-wr="customColor" data-path="{{color.path}}">{{localize "BUXA.Writing.Color.custom"}}</button>{{/if}}</span>
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.Icon"}}</span>
+      <span class="bxf-look__icons">{{#each icons}}<button type="button" class="bxf-iconpick{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-label="{{#if none}}{{localize "BUXA.Writing.NoIcon"}}{{else}}{{value}}{{/if}}">{{#if none}}∅{{else}}{{{svg}}}{{/if}}</button>{{/each}}</span>
+      {{#each diceLook}}<span class="bxf-look__lbl">{{label}}</span><span class="bxf-seg">{{#each opts}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</span>{{/each}}
+    </div>
+    {{#if canReveal}}
+    <div class="bxf-look-reveal">
+      <div class="bxf-trow bxf-trow--flat"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Writing.RevealChange"}}</div><div class="bxf-config__desc">{{localize "BUXA.Writing.RevealHint"}}</div></div>
+        <label class="bxf-switch"><input type="checkbox" data-wr="toggleReveal" data-row="{{rowPath}}" {{#if revealOn}}checked{{/if}} aria-label="{{localize "BUXA.Writing.RevealChange"}}"><span></span></label></div>
+      {{#if revealOn}}
+    <div class="bxf-look">
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.Label"}}</span><input type="text" maxlength="40" data-path="{{reveal.labelPath}}" value="{{reveal.label}}" placeholder="{{localize "BUXA.Writing.LabelAuto"}}" aria-label="{{localize "BUXA.Writing.Label"}}">
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.ColorLabel"}}</span>
+      <span class="bxf-look__colors"><span class="bxf-swatch" style="background: {{reveal.color.swatch}}"></span><select data-path="{{reveal.color.path}}" aria-label="{{localize "BUXA.Writing.ColorLabel"}}">{{#each reveal.color.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#each reveal.color.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<optgroup label="{{localize "BUXA.Config.Animated"}}">{{#each reveal.color.animated}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{#if reveal.color.isCustom}}<option value="{{reveal.color.custom}}" selected>{{localize "BUXA.Writing.Color.custom"}}</option>{{/if}}</select>
+        {{#if reveal.color.isCustom}}<input type="color" data-path="{{reveal.color.path}}" value="{{reveal.color.custom}}" aria-label="{{localize "BUXA.Writing.Color.custom"}}">{{else}}<button type="button" class="bxf-btn bxf-btn--quiet" data-wr="customColor" data-path="{{reveal.color.path}}">{{localize "BUXA.Writing.Color.custom"}}</button>{{/if}}</span>
+      <span class="bxf-look__lbl">{{localize "BUXA.Writing.Icon"}}</span>
+      <span class="bxf-look__icons">{{#each reveal.icons}}<button type="button" class="bxf-iconpick{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-label="{{#if none}}{{localize "BUXA.Writing.NoIcon"}}{{else}}{{value}}{{/if}}">{{#if none}}∅{{else}}{{{svg}}}{{/if}}</button>{{/each}}</span>
+    </div>
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+</div>

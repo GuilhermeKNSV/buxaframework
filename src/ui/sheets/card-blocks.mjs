@@ -8,7 +8,7 @@ export function cardBlocks(ctx, rules) {
   const has = {
     dice: Boolean(ctx.rolls?.length || ctx.groups?.length || ctx.decorations?.beforeDice?.length || ctx.decorations?.afterDice?.length),
     bonuses: Boolean(ctx.rows?.length),
-    powers: Boolean(ctx.powers?.length || ctx.stack),
+    powers: Boolean(ctx.powers?.length),
     charges: Boolean(ctx.charges),
     teach: Boolean(ctx.skill?.teaches || ctx.skill?.branchMoves?.length || ctx.sections?.length),
     effects: Boolean(ctx.effects?.length),

@@ -1,7 +1,5 @@
 {{!-- Configure → Skills (board 57 A). Partial "bxf-skill-config": context `skc`. --}}
-<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="skills">
   {{#if skc.branch}}
-  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.BranchTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.BranchDesc"}}</p></div><span class="bxf-config__desc">{{skc.count}}</span></header>
   <div class="bxf-skc">
     {{#each skc.moves}}
     <div class="bxf-skc__row{{#if bad}} is-bad{{/if}}" style="--r: {{color}}">
@@ -15,7 +13,7 @@
   </div>
   {{/if}}
   {{#if skc.item}}
-  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.LearnTitle"}}</h2></div></header>
+  <div class="bxf-csec__cap">{{localize "BUXA.SkillCfg.LearnTitle"}}</div>
   <div class="bxf-skc">
     {{#if skc.learn}}
     <div class="bxf-skc__row is-big{{#if skc.learn.bad}} is-bad{{/if}}" data-skc-drop="learn" style="--r: {{skc.learn.color}}">
@@ -30,7 +28,7 @@
     <div class="bxf-skc__drop is-tall" data-skc-drop="learn">{{localize "BUXA.SkillCfg.DropLearn"}}</div>
     {{/if}}
   </div>
-  <header class="bxf-config__head" style="margin-top: 18px"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.SlotsTitle"}}</h2></div></header>
+  <div class="bxf-csec__cap">{{localize "BUXA.SkillCfg.SlotsTitle"}}</div>
   <div class="bxf-skc__slots">
     <span>{{localize "BUXA.SkillCfg.SkillSlots"}}</span>
     <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="skill" data-step="-1" aria-label="−">−</button><b>+{{skc.slots.skill}}</b><button type="button" data-skc="slot" data-k="skill" data-step="1" aria-label="+">+</button></span>
@@ -38,4 +36,3 @@
     <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="passive" data-step="-1" aria-label="−">−</button><b>+{{skc.slots.passive}}</b><button type="button" data-skc="slot" data-k="passive" data-step="1" aria-label="+">+</button></span>
   </div>
   {{/if}}
-</section>

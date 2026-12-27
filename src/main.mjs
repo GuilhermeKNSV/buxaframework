@@ -83,13 +83,13 @@ import { installRollCards } from "./ui/chat/roll-cards.mjs";
 import { createRollDrag } from "./ui/chat/roll-drag.mjs"; import { createRollAdjust } from "./ui/chat/roll-adjust-panel.mjs"; import { makeRollDice, makeAdjust } from "./integrations/sound-roll.mjs";
 import { setupSkills } from "./ui/skills/skills-setup.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs"; import { setupMenuTrim } from "./ui/directory/menu-hooks.mjs";
-import { createFolderWindowClass } from "./ui/directory/folder-window.mjs";
+import { createFolderWindowClass } from "./ui/directory/folder-window.mjs"; import { setupMapping } from "./ui/mapping/mapping.mjs"; import { setupTopLeft } from "./ui/scene/top-left.mjs"; import { createMapCanvas } from "./integrations/map-board.mjs"; import { createTrapdoors } from "./integrations/trapdoors.mjs"; import { setupMapSight } from "./integrations/map-sight.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression, flatOf } from "./integrations/dnd5e-progression.mjs"; import { setupEffectExtras } from "./integrations/effect-extras.mjs"; import { setupEffectSpecial } from "./integrations/effect-special.mjs"; import { provideLink } from "./ui/base/links.mjs";
 
 let runtime, sceneFx, dnd5eLink, visionRef;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef, attackRef;
-let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
+let openEquipmentLayout = null, openSettingsPage = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas, prefsRef, treesRef;
 
@@ -372,7 +372,7 @@ Hooks.once("init", () => {
     CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, folderWindow, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })), level: progression.playedLevel, health: (a) => progression.state(a).resources.find((r) => r.id === "hp"), portrait: (a) => sheetsRef?.tokenStamps?.portrait(a) });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, folderWindow });
   }
-  setupMenuTrim(globalThis); // owner 2026-12-12: rarely used right-click entries hidden everywhere (Buxa settings bring them back)
+  setupTopLeft({ env: globalThis, runtime }); setupMapSight({ env: globalThis }); setupMapping({ env: globalThis, runtime, applications: foundry.applications, BuxaAppMixin, board: createMapCanvas({ env: globalThis }), trapdoors: createTrapdoors({ env: globalThis, authority: runtime.authority, notify: notices.notify, L: (k) => game.i18n.localize(k) }), zones: () => sheetsRef?.zonesPage, loot: { edit: (p) => lootRef.edit(p) } }); setupMenuTrim(globalThis); // owner 2026-12-12: rarely used right-click entries hidden everywhere (Buxa settings bring them back)
   Hooks.on("renderItemDirectory", (app, element) => {
     if (!game.user.isGM || element.querySelector("[data-bxf-effects]") || app.element?.classList.contains("bxf-dir")) return;
     const bar = element.querySelector(".header-actions");
@@ -384,14 +384,14 @@ Hooks.once("init", () => {
     btn.addEventListener("click", () => effectWindows.openList());
     bar.append(btn);
   });
-  openEquipmentLayout = () => new EquipmentDesigner().render(true);
+  openEquipmentLayout = (sheet) => EquipmentDesigner.openFor(sheet?.actor ?? null, sheet?.bxfEqTab);
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
-  // M11a (board 21; tabs and pages 2026-12-12): one Buxa settings window; Foundry's list keeps a single button. The big
-  // editors open inside its pages (their own windows stay for the GM drawer and sidebars).
+  // M11a (reworked 2026-12-26): one Buxa settings window; Foundry's list keeps a single button. The big editors open
+  // inside its pages (the equipment and icons windows also open on their own).
   const gives = setupGives({ env: globalThis, registry: runtime.registry, BuxaAppMixin }); const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
     env: globalThis, definitions: SETTING_DEFINITIONS,
-    editors: { playerSheet: ProgressionSettings, itemDisplay: ItemDisplaySettings, equipmentLayout: EquipmentDesigner, giveIcons: gives.GiveIcons, categories: gives.Categories, economy: gives.Economy, effects: effectWindows.EffectList }
-  });
+    editors: { playerSheet: ProgressionSettings, itemDisplay: ItemDisplaySettings, equipmentLayout: EquipmentDesigner, giveIcons: gives.GiveIcons, economy: gives.Economy }
+  }); openSettingsPage = (page) => BuxaSettings.open(page);
   game.settings.registerMenu(MODULE_ID, "settings", {
     name: "BUXA.Set.MenuName", label: "BUXA.Set.MenuLabel", hint: "BUXA.Set.MenuHint",
     icon: "fa-solid fa-gear", type: BuxaSettings.Menu, restricted: false
@@ -417,7 +417,7 @@ Hooks.once("init", () => {
   installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
   const soundSetup = setupSound({ env: globalThis, gateway: runtime.gateway, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
   const treesSetup = treesRef = setupTrees({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, progression, skills: skillsSetup.skills, effects: effectRuntime, itemUse, levelOf: (a) => (a?.type === "character" ? progression.state(a)?.level ?? 0 : 0) }); // board 59
-  const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { createSummonPictures,
+  const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openSlots: (sheet) => openEquipmentLayout?.(sheet), createSummonPictures,
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority, loot: lootRef, follow: attackRef?.follow,
@@ -480,7 +480,7 @@ Hooks.once("init", () => {
   const PlanWindow = createPlanWindowClass(foundry.applications, BuxaAppMixin, { env: globalThis, plans: combatSvc.plans });
   if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), rollIni: attackRef.rollIni, itemUse, progression, effects: effectRuntime, registry: runtime.registry, showcase, plans: combatSvc.plans, startPlan, openPlanner: (id) => PlanWindow.open(id) });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ ...Object.fromEntries(["line", "rule", "one", "step"].map((n) => [`bxf-fx-${n}`, `modules/${MODULE_ID}/templates/effects/editor-${n}.hbs`])), "bxf-fx-rows": `modules/${MODULE_ID}/templates/effect-rows.hbs`, "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-form-config": `modules/${MODULE_ID}/templates/config/form.hbs`, "bxf-summon-rule": `modules/${MODULE_ID}/templates/config/summon.hbs`, "bxf-limits": `modules/${MODULE_ID}/templates/config/limits.hbs`, "bxf-skill-config": `modules/${MODULE_ID}/templates/skill-config.hbs`, "bxf-rp-config": `modules/${MODULE_ID}/templates/roleplay/config.hbs`, "bxf-skills-panel": `modules/${MODULE_ID}/templates/actor/skills-panel.hbs`, "bxf-companions": `modules/${MODULE_ID}/templates/actor/companions.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, ...Object.fromEntries(["row", "stage", "tray", "setup"].map((n) => [`bxf-cp-${n}`, `modules/${MODULE_ID}/templates/combat/pane-${n}.hbs`])), "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs`, "bxf-inv-eq": `modules/${MODULE_ID}/templates/actor/inventory-eq.hbs`, "bxf-party-people": `modules/${MODULE_ID}/templates/party/people.hbs`, "bxf-party-trees": `modules/${MODULE_ID}/templates/party/trees.hbs`, "bxf-rich": `modules/${MODULE_ID}/templates/rich-text.hbs`, "bxf-charges": `modules/${MODULE_ID}/templates/config/charges.hbs`, "bxf-charge-row": `modules/${MODULE_ID}/templates/config/charge-row.hbs`, "bxf-dice-flows": `modules/${MODULE_ID}/templates/config/dice-flows.hbs`, "bxf-dice-limits": `modules/${MODULE_ID}/templates/config/dice-limits.hbs`, "bxf-dice-groups": `modules/${MODULE_ID}/templates/config/dice-groups.hbs`, "bxf-group-scope": `modules/${MODULE_ID}/templates/config/group-scope.hbs`, "bxf-stack-rows": `modules/${MODULE_ID}/templates/config/stack-rows.hbs`, "bxf-dna-grants": `modules/${MODULE_ID}/templates/config/dna-grants.hbs`, "bxf-plus": `modules/${MODULE_ID}/templates/config/plus.hbs`, "bxf-plus-field": `modules/${MODULE_ID}/templates/config/plus-field.hbs` });
+  foundry.applications.handlebars.loadTemplates({ ...Object.fromEntries(["basics", "text", "use", "gives", "gear", "look", "secrets"].map((n) => [`bxf-cfg-${n}`, `modules/${MODULE_ID}/templates/config/page-${n}.hbs`])), ...Object.fromEntries([["sec", "section"], ["row", "row"], ["seg", "seg"], ["tokens", "token-groups"]].map(([n, f]) => [`bxf-set-${n}`, `modules/${MODULE_ID}/templates/settings/${f}.hbs`])), "bxf-cfg-sec": `modules/${MODULE_ID}/templates/config/section.hbs`, "bxf-on-use": `modules/${MODULE_ID}/templates/config/on-use.hbs`, "bxf-line-style": `modules/${MODULE_ID}/templates/config/line-style.hbs`, ...Object.fromEntries(["line", "rule", "one", "step"].map((n) => [`bxf-fx-${n}`, `modules/${MODULE_ID}/templates/effects/editor-${n}.hbs`])), "bxf-fx-rows": `modules/${MODULE_ID}/templates/effect-rows.hbs`, "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-form-config": `modules/${MODULE_ID}/templates/config/form.hbs`, "bxf-summon-rule": `modules/${MODULE_ID}/templates/config/summon.hbs`, "bxf-limits": `modules/${MODULE_ID}/templates/config/limits.hbs`, "bxf-skill-config": `modules/${MODULE_ID}/templates/skill-config.hbs`, "bxf-rp-config": `modules/${MODULE_ID}/templates/roleplay/config.hbs`, "bxf-skills-panel": `modules/${MODULE_ID}/templates/actor/skills-panel.hbs`, "bxf-companions": `modules/${MODULE_ID}/templates/actor/companions.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, ...Object.fromEntries(["row", "stage", "tray", "setup"].map((n) => [`bxf-cp-${n}`, `modules/${MODULE_ID}/templates/combat/pane-${n}.hbs`])), "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs`, "bxf-inv-eq": `modules/${MODULE_ID}/templates/actor/inventory-eq.hbs`, "bxf-party-people": `modules/${MODULE_ID}/templates/party/people.hbs`, "bxf-party-trees": `modules/${MODULE_ID}/templates/party/trees.hbs`, "bxf-rich": `modules/${MODULE_ID}/templates/rich-text.hbs`, "bxf-charges": `modules/${MODULE_ID}/templates/config/charges.hbs`, "bxf-charge-row": `modules/${MODULE_ID}/templates/config/charge-row.hbs`, "bxf-dice-flows": `modules/${MODULE_ID}/templates/config/dice-flows.hbs`, "bxf-dice-limits": `modules/${MODULE_ID}/templates/config/dice-limits.hbs`, "bxf-dice-groups": `modules/${MODULE_ID}/templates/config/dice-groups.hbs`, "bxf-group-scope": `modules/${MODULE_ID}/templates/config/group-scope.hbs`, "bxf-stack-rows": `modules/${MODULE_ID}/templates/config/stack-rows.hbs`, "bxf-dna-grants": `modules/${MODULE_ID}/templates/config/dna-grants.hbs`, "bxf-plus": `modules/${MODULE_ID}/templates/config/plus.hbs`, "bxf-plus-field": `modules/${MODULE_ID}/templates/config/plus-field.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
@@ -515,7 +515,7 @@ Hooks.once("init", () => {
     combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history(), attacksOf: (item) => attackRef.attacksOf(item), attack: (item, id, o) => attackRef.start(item, id, o) },
     // GM helpers for testing M4: makeStackable(item, max), setShape(item, cells).
     ...createItemDevHelpers({ gateway: runtime.gateway, isGM: () => game.user.isGM, randomId: (n) => foundry.utils.randomID(n) }),
-    openPlayerSheetSettings: () => ProgressionSettings.open(),
+    openPlayerSheetSettings: () => openSettingsPage?.("stats"),
     previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }
   };

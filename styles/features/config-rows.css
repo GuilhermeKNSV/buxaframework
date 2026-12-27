@@ -1,0 +1,73 @@
+/* Configure: what is inside the sections (config-window.css has the window). Every part keeps its own file; here they get
+   one label column, one kind of label and one padding, so two sections never look like two different windows. */
+@layer bxf.features {
+  .bxf .bxf-csec .bxf-formc__row > .bxf-switch { margin-inline: 0; }
+  .bxf .bxf-csec .bxf-stepper input::placeholder { font-size: 11px; }
+  /* One label: a setting's name, whatever part it comes from. */
+  .bxf .bxf-csec :is(.bxf-formc__lbl, .bxf-eqc__cap, .bxf-store__k, .bxf-evc__lbl, .bxf-sumrow > span, .bxf-stkrow__lbl, .bxf-dnag__lbl, .bxf-dnag .bxf-gscope__lbl) { font: 500 14px/1.3 var(--bxf-font-sans); letter-spacing: 0; text-transform: none; color: var(--bxf-text-body); }
+  /* A name over its own small field. */
+  .bxf .bxf-csec :is(.bxf-field > span, .bxf-look__lbl, .bxf-ch__lbl, .bxf-looks__lbl, .bxf-looks__slide, .bxf-piece__num, .bxf-brow--head, .bxf-gscope__lbl, .bxf-give__flat, .bxf-thing__reslbl, .bxf-evc__qr, .bxf-teach__cap) { font: 500 12.5px/1.3 var(--bxf-font-sans); letter-spacing: 0; text-transform: none; color: var(--bxf-ink-muted); }
+  /* What a coloured block is. */
+  .bxf .bxf-csec :is(.bxf-stkrow__k, .bxf-dnag__k, .bxf-grp__bt > span:first-child) { font: 600 15px/1.2 var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
+  .bxf .bxf-csec .bxf-sumcfg__cap { font: 600 14px/1.2 var(--bxf-font-sans); letter-spacing: 0; text-transform: none; color: var(--bxf-text-strong); }
+  .bxf .bxf-config-preview .bxf-preview__label, .bxf.bxf-item-config .bxf-config-preview__title, .bxf.bxf-item-config .bxf-pedit__head b { font: 600 13px var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
+
+  /* The two columns, for parts that bring their own rows. */
+  .bxf .bxf-csec .bxf-formc__row { padding-left: calc(var(--cfg-name) + var(--cfg-gap)); min-height: 34px; }
+  .bxf .bxf-csec .bxf-formc__row > .bxf-formc__lbl { flex: 0 0 var(--cfg-name); margin: 0 calc(var(--cfg-gap) - 8px) 0 calc(-1 * (var(--cfg-name) + var(--cfg-gap))); }
+  .bxf .bxf-csec .bxf-formc__looks { padding-left: calc(var(--cfg-name) + var(--cfg-gap)); }
+  .bxf .bxf-csec :is(.bxf-formc, .bxf-formc .bxf-card2__body) > .bxf-config__desc { max-width: 70ch; }
+  .bxf .bxf-csec .bxf-eqc__grid { padding: 12px 14px; }
+  .bxf .bxf-csec .bxf-eqc__cards { flex-basis: 100%; }
+  .bxf .bxf-csec .bxf-eqc__grid { grid-template-columns: var(--cfg-name) minmax(0, 1fr); gap: 12px var(--cfg-gap); }
+  .bxf .bxf-csec .bxf-sumrow { grid-template-columns: var(--cfg-name) minmax(0, 1fr); gap: 8px var(--cfg-gap); }
+  .bxf .bxf-csec .bxf-store__f { grid-template-columns: 110px minmax(0, 1fr); }
+  .bxf .bxf-csec .bxf-store__open .bxf-store__f { grid-template-columns: var(--cfg-name) minmax(0, 1fr); gap: 12px var(--cfg-gap); }
+  .bxf .bxf-csec :is(.bxf-stkrow__lbl, .bxf-dnag__lbl, .bxf-dnag .bxf-gscope__lbl, .bxf-stkrow .bxf-gscope__lbl) { flex-basis: 84px; }
+
+  /* Choices that do not fit on one line go on to a second one, inside their frame. */
+  .bxf .bxf-csec .bxf-seg { flex-wrap: wrap; height: auto; max-width: 100%; }
+  .bxf .bxf-csec .bxf-seg > .bxf-seg__opt { min-height: 26px; }
+  .bxf .bxf-csec .bxf-trow:not(:has(> .bxf-trow__text)) > select { flex: 1 1 110px; }
+  .bxf .bxf-csec .bxf-rpc__pick { padding-left: calc(14px + var(--cfg-name) + var(--cfg-gap)); }
+
+  /* Padding for the parts that had a card of their own. */
+  .bxf .bxf-csec :is(.bxf-shape, .bxf-catpage, .bxf-skc, .bxf-sumrule, .bxf-stk > .bxf-config__desc, .bxf-csec__body > .bxf-sumpick__list) { padding: 12px 14px; }
+  .bxf .bxf-csec__cap + .bxf-skc { padding-top: 0; }
+  .bxf .bxf-csec .bxf-skc__slots { padding: 0 14px 12px; grid-template-columns: var(--cfg-name) minmax(0, 1fr); column-gap: var(--cfg-gap); font-size: 14px; }
+  .bxf .bxf-csec .bxf-skc > .bxf-seg { align-self: flex-start; }
+  .bxf .bxf-csec :is(.bxf-skc__step, .bxf-store__f > .bxf-seg) { justify-self: start; }
+  .bxf .bxf-csec .bxf-csec__cap ~ .bxf-csec__cap { border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-csec .bxf-stk { gap: 0; }
+  .bxf .bxf-csec .bxf-stk > .bxf-config__desc { padding-block: 9px; }
+  .bxf .bxf-csec :is(.bxf-stkrow, .bxf-dnag) { border-width: 1px 0 0 3px; }
+  .bxf .bxf-csec :is(.bxf-stk, .bxf-fn-dna, .bxf-csec__body) > .bxf-grp__adds { padding: 8px 14px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-csec .bxf-att__list { padding: 6px 14px 10px; }
+
+  .bxf .bxf-csec.is-solo .bxf-sumrule { padding: 0; }
+  .bxf .bxf-csec .bxf-plus__name { color: var(--bxf-text-body); }
+  .bxf .bxf-csec .bxf-plus__row > .bxf-plus__fields { padding-left: 56px; }
+
+  /* Bonuses and things in a normal-width window: two lines, the amount beside its target. */
+  @container (min-width: 480px) and (max-width: 760px) {
+    .bxf .bxf-csec :is(.bxf-brow:not(.bxf-brow--head), .bxf-thing) { grid-template-columns: 30px minmax(0, 1fr) 92px 62px 30px 30px; grid-template-rows: auto auto; gap: 8px 10px; padding: 10px 14px; }
+    .bxf .bxf-csec .bxf-brow > .bxf-giveic, .bxf .bxf-csec .bxf-thing > .bxf-giveic { grid-area: 1 / 1; }
+    .bxf .bxf-csec .bxf-brow > .bxf-givebtn { grid-area: 1 / 2; }
+    .bxf .bxf-csec .bxf-brow > .bxf-brow__mode { grid-area: 1 / 3; }
+    .bxf .bxf-csec .bxf-brow > .bxf-num { grid-area: 1 / 4; width: 100%; }
+    .bxf .bxf-csec .bxf-brow > [data-wr="openStyle"] { grid-area: 1 / 5; }
+    .bxf .bxf-csec .bxf-brow > [data-action="removeRow"], .bxf .bxf-csec .bxf-thing > .bxf-ibtn { grid-area: 1 / 6; }
+    .bxf .bxf-csec .bxf-brow > .bxf-brow__act, .bxf .bxf-csec .bxf-thing > .bxf-thing__act { grid-area: 2 / 2; justify-self: start; width: 190px; }
+    .bxf .bxf-csec .bxf-brow > .bxf-chip, .bxf .bxf-csec .bxf-thing > .bxf-chip { grid-area: 2 / 3 / 3 / 7; justify-self: end; }
+    .bxf .bxf-csec .bxf-thing > .bxf-thing__drop { grid-area: 1 / 2 / 2 / 6; }
+  }
+
+  /* A very narrow page: the name goes over its controls. */
+  @container (max-width: 420px) {
+    .bxf .bxf-csec .bxf-trow:has(> .bxf-trow__text) { padding-left: 14px; }
+    .bxf .bxf-csec .bxf-trow > .bxf-trow__text, .bxf .bxf-csec .bxf-formc__row > .bxf-formc__lbl { flex: 1 0 100%; margin: 0; }
+    .bxf .bxf-csec :is(.bxf-formc__row, .bxf-formc__looks) { padding-left: 0; }
+    .bxf .bxf-csec .bxf-rowhint { padding-left: 14px; }
+    .bxf .bxf-csec :is(.bxf-eqc__grid, .bxf-sumrow, .bxf-store__f, .bxf-store__open .bxf-store__f) { grid-template-columns: minmax(0, 1fr); }
+  }
+}

@@ -1,81 +1,77 @@
 import { groupsOf } from "../../core/items/groups.mjs";
 import { PROGRESSION_CONFIG_VERSION } from "../../core/progression/config.mjs";
 import { buildDnaGrantsView } from "./dna-grant-config.mjs";
+import { buildPages, sectionOfPath } from "./config-pages.mjs";
 /**
- * Configure's left list (board 84 A, owner 2026-11-27: "I get lost"; no questionnaire). Pure.
- * Plain section names. The sections this item uses come first, each with one line of what is set; the rest sit in a
- * dim "Not used" list below, one click to open. "Function" is split into Dice, Bonuses, Stacks and Powers: they open
- * the same panel showing only that part (tab ids "fn-…", see the panel's data-bxf-tab-also).
+ * Configure's list on the left (docs/config-rework-plan.md): the pages, always in the same place, each with one line of
+ * what is set; the open page shows its sections. Pure.
  *
- * c: the Configure context (header, charges, shape, eqc, att, st, rpc, evoc, skc, disc, badges, groupErrors, isSkill)
- * → { used: [entry], unused: [entry] } · entry = { tab, label, sub, err }
+ * c: the Configure context (header, charges, shape, eqc, att, st, rpc, evoc, skc, disc, groupErrors, isSkill…)
+ * open: Map section → folded or not (kept by the window) · errors: { path: message }
+ * → { pages, page, sec, problem: { tab, text } | null } (see config-pages.mjs)
  */
-export function buildConfigNav(c, draft, { L, F, errors = {} }) {
-  const errIn = (...prefixes) => Object.keys(errors).some((k) => prefixes.some((p) => k === p || k.startsWith(`${p}.`)));
+export function buildConfigNav(c, draft, { L, F, errors = {}, open }) {
+  const paths = Object.keys(errors);
+  const bad = new Set(paths.map(sectionOfPath));
   // "1 line" / "3 lines": the plural key is k, the singular k + "One".
   const n = (k, v) => F(v === 1 ? `${k}One` : k, { n: v });
   const all = [];
-  const add = (tab, label, used, sub = "", err = false) => all.push({ tab, label, used: Boolean(used) || err, sub: used ? sub : "", err });
+  const add = (tab, label, used, sub = "", more = {}) => all.push({ tab, label, used: Boolean(used), sub: used ? sub : "", err: bad.has(tab), ...more });
 
-  add("overview", L("BUXA.Config.Group.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), Boolean(c.groupErrors?.overview));
-  // Board 109 A: categories have their own page.
-  if (c.cats) add("categories", L("BUXA.Cat.Title"), c.cats.picked?.length, c.cats.summary ?? "");
-  // Board 119 A: one Dice page with the item's dice groups (cost, needs and combos live in each group).
-  const groups = groupsOf(draft);
-  add("fn-dice", L("BUXA.Config.Nav.dice"), groups.length, groups.map((g) => g.name).filter(Boolean).slice(0, 3).join(" · "), errIn("dice", "groups"));
-  // Board 130 A: the summon it calls has its own line, always there on a skill.
-  if (c.sumc) add("summons", L("BUXA.Summon.Page"), c.sumc.on || c.isSkill, c.sumc.summary);
-  const inc = draft.increases ?? [];
-  add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc.length, n("BUXA.Config.Nav.nBonuses", inc.length), errIn("increases"));
-  const stacks = draft.stacks ?? [];
-  add("fn-stacks", L("BUXA.Config.Nav.stacks"), stacks.length, n("BUXA.Config.Nav.nRules", stacks.length), errIn("stacks"));
+  if (c.formc) add("form", L("BUXA.Form.Cfg.title"), true, c.formc.summary);
+  add("overview", L("BUXA.Config.Sec.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), { lead: true });
+  if (c.dnaFits) add("dna", L("BUXA.Dna.Cfg.Section"), true, c.dnaFits.chips.filter((x) => x.on).map((x) => x.label).join(" · ") || L("BUXA.Dna.FitsNone"));
+  if (c.cats) add("categories", L("BUXA.Cat.Title"), c.cats.picked?.length, c.cats.summary ?? "", { always: true });
+
+  const desc = c.writing?.description;
+  add("description", L("BUXA.Writing.Description"), desc ? !desc.isOff : draft.description?.mode, "", { always: true });
   const powers = draft.effects ?? [];
-  add("fn-powers", L("BUXA.Config.Nav.powers"), powers.length, n("BUXA.Config.Nav.nLines", powers.length), errIn("effects"));
-  add("discovery", L("BUXA.Disc.Group"), c.disc?.secretCount, n("BUXA.Config.Nav.nSecrets", c.disc?.secretCount ?? 0));
-  add("visuals", L("BUXA.Config.Group.visuals"), Object.keys(draft.display ?? {}).length || draft.looks, "", Boolean(c.groupErrors?.visuals));
-  add("access", L("BUXA.Config.Group.access"), c.badges?.access, c.badges?.access ?? "", Boolean(c.groupErrors?.access));
-  add("charges", L("BUXA.Config.Group.charges"), c.charges?.limited, c.charges?.limited ? n("BUXA.Config.Nav.nCharges", c.charges.max) : "", Boolean(c.chargesError));
-  if (!c.isSkill) {
-    const s = c.shape;
-    add("shape", L("BUXA.Config.Group.shape"), s?.stack?.on || (draft.shape && draft.shape.length > 1), s?.stack?.on ? `×${s.stack.max}` : "", Boolean(c.shapeError));
-  }
-  if (c.eqc) {
-    add("equipment", L("BUXA.EqC.Group"), draft.equip?.enabled || c.eqc.adjusted, c.eqc.summary ?? "");
-    add("worn", L("BUXA.EqC.While"), c.eqc.wornCount, c.eqc.cells ? n("BUXA.Config.Nav.nCells", c.eqc.cells) : "");
-  }
-  if (c.att) add("effects", L("BUXA.Att.Group"), c.att.count, n("BUXA.Config.Nav.nEffects", c.att.count), errIn("attached"));
-  if (c.st) add("storage", L("BUXA.Store.Group"), c.st.rows?.length, n("BUXA.Config.Nav.nCompartments", c.st.rows?.length ?? 0));
-  if (c.rpc) add("roleplay", L("BUXA.Rp.Group"), c.rpc.count, "");
-  if (c.evoc) add("evolutions", L("BUXA.Evo.Cfg.group"), c.evoc.count, n("BUXA.Config.Nav.nEvolutions", c.evoc.count ?? 0));
-  if (c.skc) add("skills", L("BUXA.SkillCfg.Group"), c.skc.learn || (c.skc.branch && c.skc.moves?.length), "");
-  // ADR 0017 phase 2: what an item or skill does with DNA (give, lend, evolve).
-  if (c.dnaGrants) add("dnagrants", L("BUXA.Dna.Cfg.Section"), c.dnaGrants.count, n("BUXA.Config.Nav.nRules", c.dnaGrants.count), errIn("dnaGrants"));
-  // ADR 0017: a DNA lists the header fields it fits.
-  if (c.dnaFits) add("dna", L("BUXA.Dna.FitsIn"), true, c.dnaFits.chips.filter((x) => x.on).map((x) => x.label).join(" · ") || L("BUXA.Dna.FitsNone"), errIn("dna"));
-  // Owner 2026-12-22: cooldown, combat only, level, a share of a resource.
-  if (c.limits) add("limits", L("BUXA.Limits.Title"), c.limits.count, c.limits.summary, errIn("limits"));
-  // Owner 2026-12-22: special rules (set, durability, mastery, cast time, DNA XP…).
-  if (c.plus) add("plus", L("BUXA.Plus.Title"), c.plus.count, c.plus.summary, errIn("plus"));
-  // Board 95 A: a form's own page comes first.
-  if (c.formc) all.unshift({ tab: "form", label: L("BUXA.Form.Cfg.title"), used: true, sub: c.formc.summary, err: errIn("form") });
-  for (const e of all) e.cat = CAT_OF[e.tab] ?? "story";
-  const cats = CATS.map((id) => {
-    const mine = all.filter((e) => e.cat === id);
-    const used = mine.filter((e) => e.used);
-    return { id, label: L(`BUXA.Config.Cat.${id}`), sub: used.map((e) => e.label).slice(0, 3).join(", "), err: mine.some((e) => e.err), used, unused: mine.filter((e) => !e.used) };
-  }).filter((c) => c.used.length || c.unused.length);
-  return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used), cats };
-}
+  add("fn-powers", L("BUXA.Config.Effects"), powers.length, n("BUXA.Config.Nav.nLines", powers.length));
+  add("decorations", L("BUXA.Writing.Decorations"), draft.decorations?.length, String(draft.decorations?.length ?? ""));
+  if (c.rpc) add("roleplay", L("BUXA.Config.Sec.roleplay"), c.rpc.count);
 
-/** Board 116 A (owner 2026-12-12: "too many tabs"): five categories; a category's pages open beside it. */
-export const CATS = Object.freeze(["basic", "effects", "gear", "secrets", "story"]);
-const CAT_OF = Object.freeze({
-  form: "basic", overview: "basic", categories: "basic", combat: "basic", limits: "basic", plus: "basic", "fn-dice": "basic", summons: "basic", "fn-cost": "basic",
-  "fn-bonuses": "effects", "fn-stacks": "effects", "fn-powers": "effects", effects: "effects", dnagrants: "effects", dna: "effects",
-  charges: "gear", shape: "gear", equipment: "gear", worn: "gear", storage: "gear",
-  discovery: "secrets", access: "secrets",
-  roleplay: "story", evolutions: "story", skills: "story", visuals: "story"
-});
+  const groups = groupsOf(draft);
+  add("fn-dice", L("BUXA.Config.Nav.dice"), groups.length, groups.map((g) => g.name).filter(Boolean).slice(0, 3).join(" · "));
+
+  add("charges", L("BUXA.Config.Group.charges"), c.charges?.limited, c.charges?.limited ? n("BUXA.Config.Nav.nCharges", c.charges.max) : "", { always: true });
+  if (c.limits) add("limits", L("BUXA.Limits.Title"), c.limits.count, c.limits.summary, { always: true });
+  add("onuse", L("BUXA.Charges.WhenUsed"), draft.onUse?.length, n("BUXA.Config.Nav.nRules", draft.onUse?.length ?? 0));
+
+  const inc = (draft.increases?.length ?? 0) + (draft.things?.length ?? 0);
+  add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc, n("BUXA.Config.Nav.nBonuses", inc), { always: true });
+  if (c.att) add("effects", L("BUXA.Att.Group"), c.att.count, n("BUXA.Config.Nav.nEffects", c.att.count));
+  const stacks = draft.stacks ?? [];
+  add("fn-stacks", L("BUXA.Config.Nav.stacks"), stacks.length, n("BUXA.Config.Nav.nRules", stacks.length));
+  if (c.dnaGrants) add("dnagrants", L("BUXA.Dna.Cfg.Section"), c.dnaGrants.count, n("BUXA.Config.Nav.nRules", c.dnaGrants.count));
+  if (c.skc) add("skills", L(c.skc.branch ? "BUXA.SkillCfg.BranchTitle" : "BUXA.Config.Sec.skills"), c.skc.learn || c.skc.moves?.length || draft.skillSlots?.skill || draft.skillSlots?.passive, c.skc.branch ? c.skc.count : c.skc.learn?.name ?? "");
+  if (c.sumc) add("summons", L("BUXA.Summon.Page"), c.sumc.on, c.sumc.summary);
+
+  if (!c.isSkill) {
+    if (c.eqc) add("equipment", L("BUXA.EqC.Group"), draft.equip?.enabled || c.eqc.adjusted || c.eqc.wornCount, c.eqc.summary ?? "", { always: true });
+    const s = c.shape;
+    add("shape", L("BUXA.Config.Sec.shape"), draft.shape?.length > 1, s?.paint?.sizeText ?? "");
+    add("stack", L("BUXA.Config.Sec.stack"), s?.stack?.on, s?.stack?.on ? `×${s.stack.max}` : "", { always: true });
+    if (c.st) add("storage", L("BUXA.Store.Group"), c.st.rows?.length, n("BUXA.Config.Nav.nCompartments", c.st.rows?.length ?? 0));
+  }
+
+  add("visuals", L("BUXA.Config.Sec.card"), Object.keys(draft.display ?? {}).length, "", { always: true });
+  add("thumb", L("BUXA.Thumb.Title"), draft.thumb);
+  if (!c.isSkill) {
+    add("stacklook", L("BUXA.Looks.Stack"), draft.stackArt?.length, String(draft.stackArt?.length ?? ""));
+    add("map", L("BUXA.Config.Sec.map"), draft.scene);
+  }
+
+  add("discovery", L("BUXA.Config.Sec.discovery"), c.disc?.secretCount, n("BUXA.Config.Nav.nSecrets", c.disc?.secretCount ?? 0), { always: true });
+  if (!c.many) add("ownership", L("BUXA.Config.Ownership"), false);
+  if (c.evoc) add("evolutions", L("BUXA.Evo.Cfg.group"), c.evoc.count, n("BUXA.Config.Nav.nEvolutions", c.evoc.count ?? 0));
+  if (c.plus) add("plus", L("BUXA.Plus.Title"), c.plus.count, c.plus.summary);
+
+  const nav = buildPages(all, { open, kind: draft.kind ?? "item", names: (id) => L(`BUXA.Config.Page.${id}`) });
+  const first = paths[0];
+  const at = first ? nav.sec[sectionOfPath(first)] : null;
+  nav.problem = first ? { tab: at?.tab ?? "overview", path: first, text: [at?.label, c.firstProblem && c.firstProblem !== L("BUXA.Config.Field") ? c.firstProblem : errors[first]].filter(Boolean).join(": ") } : null;
+  return nav;
+}
 
 /** ADR 0017: the DNA "Fits in" chips from the world's DNA header fields. cfg: the stored progression config (other versions: none, ADR 0001). */
 export function dnaFitsView(draft, cfg) {

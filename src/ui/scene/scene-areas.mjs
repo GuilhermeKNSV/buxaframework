@@ -39,7 +39,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   function onPreMove(tokenDoc, move) {
     if (env.game.user.isGM) return true;
     const sc = tokenDoc.parent;
-    const zones = [...(sc?.regions ?? [])].filter((r) => kindOf(r) === "forbidden");
+    const zones = [...(sc?.regions ?? [])].filter((r) => kindOf(r) === "forbidden" && (r.includedInLevel?.(tokenDoc._source?.level) ?? true));
     if (!zones.length) return true;
     const points = [move.origin, ...(move.passed?.waypoints ?? []), ...(move.pending?.waypoints ?? [])].filter(Boolean).map((w) => {
       const c = tokenDoc.getCenterPoint(w);

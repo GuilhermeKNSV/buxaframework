@@ -1,0 +1,51 @@
+{{!-- Token groups (core/tokens/stamp): a card per group, its editor, where new tokens start. Painted by ui/tokens/group-looks. Context: a tokenGroups row of the Buxa settings window. --}}
+<div class="bxf-tg" data-tg>
+  <div class="bxf-tg__cards">
+    {{#each groups}}<button type="button" class="bxf-tg__card" data-tg-pick="{{id}}" aria-pressed="false"><canvas width="160" height="160" data-tg-token="{{id}}"></canvas><span class="bxf-tg__name"><i style="background:{{color}}"></i>{{name}}</span></button>{{/each}}
+    {{#if canAdd}}<button type="button" class="bxf-tg__card bxf-tg__add" data-set-key="{{key}}" data-set-kind="tokenGroups" data-op="add"><span>+</span><span class="bxf-tg__name">{{localize "BUXA.Set.TokenGroups.Add"}}</span></button>{{/if}}
+  </div>
+  {{#each groups}}<div class="bxf-tg__edit" data-tg-edit="{{id}}" hidden>
+    <div class="bxf-tg__big">
+      <canvas width="512" height="512" data-tg-token="{{id}}" aria-label="{{localize "BUXA.Ts.Preview"}}"></canvas>
+      <button type="button" class="bxf-btn" data-tg-sample>{{localize "BUXA.Set.TokenGroups.Sample"}}</button>
+    </div>
+    <div class="bxf-tg__form">
+      <div class="bxf-tg__head">
+        <input type="color" value="{{color}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="color" aria-label="{{localize "BUXA.Set.TokenGroups.Colour"}}">
+        <input class="bxf-input" type="text" value="{{name}}" maxlength="32" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="name" aria-label="{{localize "BUXA.Set.TokenGroups.GroupName"}}">
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="remove" data-id="{{id}}" {{#unless ../canRemove}}disabled{{/unless}}>{{localize "BUXA.Set.TokenGroups.Remove"}}</button>
+      </div>
+      <section class="bxf-ts__sec">
+        <span class="bxf-cap">{{localize "BUXA.Ts.Ring"}}</span>
+        <div class="bxf-ts__rings">
+          {{#each borderSets}}<h4 class="bxf-ts__set">{{label}}</h4>
+          <div class="bxf-ts__tiles{{#if last}} is-grand{{/if}}">
+            {{#each borders}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-set-key="{{../../../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{../../id}}" data-field="border" data-value="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art" data-ts-art="ring:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
+            {{#if last}}<button type="button" class="bxf-ts__tile{{#if ../custom.on}} is-on{{/if}}" data-tg-custom="{{../id}}" aria-pressed="{{../custom.on}}"><span class="bxf-ts__art">{{#if ../custom.img}}<img src="{{../custom.img}}" alt="">{{/if}}</span><span class="bxf-ts__lbl">{{localize "BUXA.Ts.Custom"}}</span></button>{{/if}}
+          </div>{{/each}}
+        </div>
+        <div class="bxf-ts__paint">
+          <button type="button" class="bxf-btn bxf-ts__own{{#if plainOn}} is-on{{/if}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="natural" data-value="false">{{localize "BUXA.Ts.GroupColour"}}</button>{{#if natural.show}}<button type="button" class="bxf-btn bxf-ts__own{{#if natural.on}} is-on{{/if}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="natural" data-value="true">{{localize "BUXA.Ts.Natural"}}</button>{{/if}}
+          <label class="bxf-ts__op"><span>{{localize "BUXA.Ts.Opacity"}}</span><input type="range" min="0" max="100" step="1" value="{{opacity}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="opacity"><output>{{opacity}}%</output></label>
+        </div>
+        <div class="bxf-ts__rarhead"><span class="bxf-cap">{{localize "BUXA.Ts.Rarity"}}</span><button type="button" class="bxf-animbtn{{#if animatedOn}} is-on{{/if}}" data-tg-animated="{{id}}" aria-pressed="{{animatedOn}}">{{localize "BUXA.Config.Animated"}}</button>{{#if canMove}}<button type="button" class="bxf-btn bxf-ts__own{{#if moves}} is-on{{/if}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="moves" data-value="{{#if moves}}false{{else}}true{{/if}}" aria-pressed="{{moves}}">{{localize "BUXA.Ts.Moves"}}</button>{{/if}}</div>
+        <div class="bxf-ts__rars">
+          {{#each rarities}}<button type="button" class="bxf-ts__rar{{#if on}} is-on{{/if}}" data-set-key="{{../../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{../id}}" data-field="rarity" style="--r: {{color}}" data-value="{{#unless on}}{{id}}{{/unless}}" aria-pressed="{{on}}"><bxf-material r="{{id}}" mode="strip"></bxf-material><span>{{label}}</span></button>{{/each}}
+        </div>
+      </section>
+      <section class="bxf-ts__sec">
+        <span class="bxf-cap">{{localize "BUXA.Ts.Background"}}</span>
+        <div class="bxf-ts__tiles">
+          {{#each backs}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-set-key="{{../../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{../id}}" data-field="bg" data-value="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art is-bg" data-ts-art="bg:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
+        </div>
+        <div class="bxf-ts__paint">
+          <input type="color" value="{{bgShown}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="bgColor" aria-label="{{localize "BUXA.Ts.BackColour"}}">
+          <button type="button" class="bxf-btn bxf-ts__own{{#unless bgOwn}} is-on{{/unless}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="bgColor" data-value="">{{localize "BUXA.Ts.GroupColour"}}</button>
+          <label class="bxf-ts__op"><span>{{localize "BUXA.Ts.Opacity"}}</span><input type="range" min="0" max="100" step="1" value="{{bgOpacity}}" data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="set" data-id="{{id}}" data-field="bgOpacity"><output>{{bgOpacity}}%</output></label>
+        </div>
+      </section>
+    </div>
+  </div>{{/each}}
+  <h4 class="bxf-sgroup">{{localize "BUXA.Set.TokenGroups.Starts"}}</h4>
+  <div class="bxf-set__cmb">{{#each kinds}}<label><span>{{label}}</span><select data-set-key="{{../key}}" data-set-kind="tokenGroups" data-op="kind" data-kind="{{id}}">{{#each options}}<option value="{{id}}"{{#if on}} selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{/each}}</div>
+</div>

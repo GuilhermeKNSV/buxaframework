@@ -72,8 +72,8 @@ export function createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage, ne
     return k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain");
   }
 
-  /** The picked zone, open in place. */
-  function editor(r, k) {
+  /** What only this kind of zone has. The map editor's card shows the same fields. */
+  function fields(r, k = kindOf(r)) {
     const s = stage();
     let own = "";
     if (k === "teleport" && links) own = teleportFields(links.target(r), readZone(flagsOf(r).zone), { L, esc });
@@ -82,10 +82,15 @@ export function createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage, ne
       const live = s.isLive(r.id);
       own = `<div class="bxf-gmd__btns">${btn("stage-open", L("BUXA.Stage.SetUp"))}${btn(live ? "stage-stop" : "stage-start", L(live ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"), { kind: live ? "" : "is-go", disabled: !live && !s.count(r.id) })}</div>`;
     }
-    const lead = k === "teleport" && links?.target(r);
+    return own;
+  }
+
+  /** The picked zone, open in place. */
+  function editor(r, k) {
+    const own = fields(r, k), lead = k === "teleport" && links?.target(r);
     return `<section class="bxf-gmd__ed" data-key="z-${r.id}" data-id="${r.id}" style="--z:${colorOf(k)}">
 <div class="bxf-gmd__edhead"><input type="text" class="bxf-gmd__name" data-text="name" value="${esc(r.name)}" maxlength="80" aria-label="${esc(L("BUXA.Area.Name"))}">${btn("pan", L("BUXA.Gmd.ShowOnMap"))}${cross("open", L("BUXA.Area.Fold"))}</div>
-<div class="bxf-gmd__line"><span>${esc(L("BUXA.Gmd.Kind"))}</span><select class="bxf-k-in" data-text="kind" aria-label="${esc(L("BUXA.Gmd.Kind"))}">${[...AREA_KINDS, ""].map((x) => `<option value="${x}"${x === (k ?? "") ? " selected" : ""}>${esc(x ? L(`BUXA.Area.Kind.${x}`) : L("BUXA.Area.Plain"))}</option>`).join("")}</select></div>
+<div class="bxf-gmd__line"><span>${esc(L("BUXA.Gmd.Kind"))}</span><select class="bxf-k-in" data-text="kind" aria-label="${esc(L("BUXA.Gmd.Kind"))}">${[...AREA_KINDS, ...(k && !AREA_KINDS.includes(k) ? [k] : []), ""].map((x) => `<option value="${x}"${x === (k ?? "") ? " selected" : ""}>${esc(x ? L(`BUXA.Area.Kind.${x}`) : L("BUXA.Area.Plain"))}</option>`).join("")}</select></div>
 <p class="bxf-gmd__hint">${esc(L(`BUXA.Area.Does.${k ?? "none"}`))}</p>${own}
 <div class="bxf-gmd__btns">${lead && !lead.gone ? btn("tp-go", L("BUXA.TpLink.GoThere"), { kind: "is-quiet" }) : ""}<span></span>${btn("remove", L("BUXA.Gmd.Remove"), { kind: "is-danger" })}</div></section>`;
   }
@@ -203,7 +208,7 @@ ${seg("shape", SHAPES.map((s) => [s, L(`BUXA.Gmd.Zones.Shape.${s}`)]), shape, { 
 
   const mine = (r) => r?.parent?.id === scene()?.id;
   return {
-    id: "zones", html, on, setTool, pick, follow, armed: () => armed,
+    id: "zones", html, on, fields: (r) => fields(r), kindOf, setTool, pick, follow, armed: () => armed,
     setDrawer: (d) => { drawer = d; },
     shown() {
       tags = doc.createElement("div");

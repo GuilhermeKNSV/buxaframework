@@ -507,7 +507,7 @@ export function createDirectoryClass(applications, cfg) {
     _getEntryContextOptions() {
       const docOf = (el) => this.collection.get(el?.dataset?.entryId);
       return trimMenu(entryMenu(super._getEntryContextOptions(), {
-        env, extra: cfg.extraEntries?.(docOf) ?? [], edit: cfg.edit ?? null, docOf, group: (d) => this.#groupOf(d),
+        env, extra: cfg.extraEntries?.(docOf, (d) => this.#groupOf(d)) ?? [], edit: cfg.edit ?? null, docOf, group: (d) => this.#groupOf(d),
         copy: () => BuxaDirectory.#selCopy.call(this), remove: () => this.#deleteSelected()
       }), prefs);
     }

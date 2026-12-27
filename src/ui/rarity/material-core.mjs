@@ -2,17 +2,18 @@
  * The shared part of every rarity material (board 129): noise, the edge of the painted shape, light, and the frame of
  * the program each material in materials.mjs plugs into with `vec3 mat_(vec2 p, X x)`.
  * Units are CSS pixels times uZ (a tile shows the pattern smaller), y down; x.e is always in plain CSS pixels.
- * uMode: 0 a card · 1 a tile (inventory, hotbar) · 2 a strip (a name plate) · 3 ink (letters filled with the material) · 4 a token ring
+ * uMode: 0 a card (and the light in front of one) · 1 a tile (inventory, hotbar) · 2 a strip (a name plate) · 3 ink (letters filled with the material) · 4 a token ring
  * (round: uS is its inner radius, the outline is its two edges).
  */
-export const MODES = Object.freeze({ card: 0, tile: 1, strip: 2, ink: 3, ring: 4 });
+export const MODES = Object.freeze({ card: 0, front: 0, tile: 1, strip: 2, ink: 3, ring: 4 });
 
 export const VERTEX = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 
 export const UNIFORMS = Object.freeze(["uR", "uP", "uArt", "uD", "uZ", "uT", "uOpen", "uHit", "uPow", "uHead", "uSeed", "uC", "uN", "uMode", "uLook", "uG", "uB", "uS"]);
 
-export const FRAGMENT_HEAD = `#version 300 es
+/** Noise, distances and the outline: shared with the light in front (front-core.mjs). */
+export const FRAGMENT_COMMON = `#version 300 es
 precision highp float; precision highp int;
 out vec4 o;
 uniform vec2 uR, uP, uArt; uniform float uD, uZ, uT, uOpen, uHit, uPow, uHead, uSeed, uS; uniform vec3 uC, uN, uLook;
@@ -47,7 +48,8 @@ float per(vec2 p){ if(uG.x>0||uMode==4){ vec2 d=p-uR*.5; return (atan(d.y,d.x)/(
 float runr(float s,float at,float len){ float L=2.*(uR.x+uR.y),d=mod(at-s,L); return smoothstep(len,8.,d)*smoothstep(0.,8.,d)*step(d,len); }
 vec3 iri(float t){ return .62+.38*cos(6.2831*(t+vec3(0.,.33,.67))); }
 const vec3 S1=vec3(.051,.071,.125), S0=vec3(.027,.035,.059);
-vec3 ground(vec2 p,vec3 c,float k){ float y=uMode==0?p.y/uR.y:.25*p.y/uR.y; vec3 a=mix(S1,c,.30*k),b=mix(S1,c,.12*k); return mix(mix(a,b,smoothstep(0.,.34,y)),S0,smoothstep(.34,1.,y)); }
+vec3 ground(vec2 p,vec3 c,float k){ float y=uMode==0?p.y/uR.y:.25*p.y/uR.y; vec3 a=mix(S1,c,.30*k),b=mix(S1,c,.12*k); return mix(mix(a,b,smoothstep(0.,.34,y)),S0,smoothstep(.34,1.,y)); }`;
+export const FRAGMENT_HEAD = `${FRAGMENT_COMMON}
 struct X{ vec2 u; float e,s,q,lit,op; vec2 l,a; float r; };
 vec3 mat_(vec2 p, X x);
 void main(){

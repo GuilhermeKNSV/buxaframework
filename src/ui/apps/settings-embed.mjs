@@ -9,10 +9,14 @@ import { readScroll, putScroll } from "../base/scroll-keep.mjs";
  *   window really closes it (close({ bxfReally: true })).
  * Several pages can show one editor (the player sheet editor's sections): the host moves, the editor and its unsaved
  * draft stay.
+ * An editor whose changes wait for Save tells the window: bxfDirty, bxfProblems [{ sec, path, text }], bxfSave() →
+ * false when it could not save, bxfDiscard(), bxfReset(sections); it calls bxfAfter?.(this) as its draft changes.
  */
 export function embeddedEditor(AppClass) {
   return class EmbeddedEditor extends AppClass {
     bxfHost = null;
+    /** Set by the settings window: after(element) runs whenever this editor drew itself or its draft changed. */
+    bxfAfter = null;
 
     _initializeApplicationOptions(options) {
       const o = super._initializeApplicationOptions(options);
@@ -23,6 +27,11 @@ export function embeddedEditor(AppClass) {
     async _insertElement(element) {
       element.classList.add("bxf-embedded");
       (this.bxfHost ?? element.ownerDocument.body).append(element);
+    }
+
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      this.bxfAfter?.(this);
     }
 
     /** Move into another host (the page changed or the settings window redrew). */

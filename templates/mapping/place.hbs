@@ -1,0 +1,13 @@
+{{!-- The Place tool's list (plan decision 18). Context `p` (ui/mapping/place-panel). --}}
+<span class="bxf-seg bxf-med__wide"><button type="button" class="bxf-seg__opt{{#if p.token}} is-on{{/if}}" data-tab="token" aria-pressed="{{p.token}}">{{localize "BUXA.Mapping.Edit.Actors"}}</button><button type="button" class="bxf-seg__opt{{#unless p.token}} is-on{{/unless}}" data-tab="item" aria-pressed="{{#if p.token}}false{{else}}true{{/if}}">{{localize "BUXA.Mapping.Edit.Items"}}</button></span>
+<input class="bxf-med__text" type="text" name="find" value="{{p.find}}" autocomplete="off" placeholder="{{localize "BUXA.Mapping.Edit.Search"}}" aria-label="{{localize "BUXA.Mapping.Edit.Search"}}">
+<div class="bxf-med__list">
+  {{#each p.rows}}<button type="button" data-uuid="{{uuid}}" data-name="{{name}}" aria-pressed="false"><img src="{{img}}" alt="" loading="lazy" decoding="async"><b>{{name}}</b></button>{{/each}}
+  <p class="bxf-med__none" hidden>{{localize "BUXA.Mapping.Edit.NoneFound"}}</p>
+</div>
+{{#if p.token}}<div class="bxf-med__row"><span>{{localize "BUXA.Mapping.Edit.ShowPlayers"}}</span><label class="bxf-switch"><input type="checkbox" name="show" aria-label="{{localize "BUXA.Mapping.Edit.ShowPlayers"}}"{{#if p.show}} checked{{/if}}><span></span></label></div>
+{{else}}<div class="bxf-med__row"><span>{{localize "BUXA.Mapping.Edit.FixStorage"}}</span><label class="bxf-switch"><input type="checkbox" name="fix" aria-label="{{localize "BUXA.Mapping.Edit.FixStorage"}}"{{#if p.fix}} checked{{/if}}><span></span></label></div>{{/if}}
+<div class="bxf-med__keys">
+  <span>{{localize "BUXA.Mapping.Edit.Size"}}</span><button type="button" data-size="-1" aria-label="{{localize "BUXA.Mapping.Edit.Smaller"}}"><kbd>[</kbd></button><output data-out="size"></output><button type="button" data-size="1" aria-label="{{localize "BUXA.Mapping.Edit.Bigger"}}"><kbd>]</kbd></button>
+  <span>{{localize "BUXA.Mapping.Edit.Turn"}}</span><button type="button" data-turn="-1" aria-label="{{localize "BUXA.Mapping.Edit.TurnLeft"}}"><kbd>Q</kbd></button><output data-out="turn"></output><button type="button" data-turn="1" aria-label="{{localize "BUXA.Mapping.Edit.TurnRight"}}"><kbd>E</kbd></button>
+</div>

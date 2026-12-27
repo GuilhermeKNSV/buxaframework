@@ -25,3 +25,13 @@
 .bxf-cmp__drop { margin: 0; padding: 8px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-ink-muted); font-size: 0.8rem; text-align: center; }
 .bxf-cmp-ghost { position: fixed; z-index: 10000; pointer-events: none; translate: -50% -50%; }
 .bxf-cmp-ghost img { width: 56px; height: 56px; object-fit: cover; border: 2px solid var(--bxf-accent); box-shadow: var(--bxf-shadow-window); }
+
+/* On the character sheet (board 136 A): plain rows under a heading, like the skills beside them. */
+.bxf-char .bxf-cmp { flex: 1 1 280px; align-self: flex-start; gap: 3px; width: auto; min-width: min(276px, 100%); margin: 0; padding: 0; border: 0; background: none; }
+.bxf-char .bxf-cmp .bxf-eq__title { margin-bottom: 5px; }
+.bxf-char .bxf-cmp__row { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; min-height: 52px; padding: 0 12px 0 0; border: 0; background: var(--char-row); }
+.bxf-char .bxf-cmp__row:hover { background: var(--bxf-surface-2); }
+.bxf-char .bxf-cmp__row img { width: 52px; height: 52px; }
+.bxf-char .bxf-cmp__top b { color: white; font: 600 15.5px/1.2 var(--bxf-font-sans); }
+.bxf-char .bxf-cmp__tag { color: var(--bxf-ink-muted); font: 400 13px/1 var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
+.bxf-char .bxf-cmp__drop { margin-top: 5px; font: 400 13.5px/1.3 var(--bxf-font-sans); }

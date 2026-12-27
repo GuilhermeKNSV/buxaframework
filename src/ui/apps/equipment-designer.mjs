@@ -5,6 +5,8 @@ import { pickImage } from "../base/image-pick.mjs";
 import { deepClone, deepEqual } from "../../core/deep.mjs";
 import { defaultEquipmentLayout, emptyEquipmentLayout, normalizeEquipmentLayout, SLOT_TYPES } from "../../core/equipment/layout.mjs";
 import { addSlot, moveSlot, editSlot, copySlot, deleteSlot, addTab, editTab, deleteTab } from "../../core/equipment/designer.mjs";
+import { aroundCharacter } from "../../core/equipment/around.mjs";
+import { measureArt, sheetArtView } from "../sheets/sheet-frame.mjs";
 import { buildDesignerView, DESIGN_CELL } from "./equipment-designer-context.mjs";
 
 /**
@@ -37,11 +39,38 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
     copying = null;
     errors = [];
 
+    /** The character whose sheet opened it: its picture stands behind the slots, as on the sheet. */
+    who = null;
+    static openFor(actor, tab = null) {
+      const app = env.foundry.applications.instances.get("bxf-equipment-designer") ?? new this();
+      app.who = actor;
+      if (tab && app.which === "equipment" && app.draft.tabs.some((t) => t.id === tab)) app.tab = tab;
+      return app.render(true);
+    }
+
     get bxfStateKey() { return "equipment-designer"; }
+
+    /** Inside the Buxa settings window its bar saves both layouts (settings-embed). */
+    #unsaved() { return [[this.which, this], ...Object.entries(this.stash).filter(([k]) => k !== this.which)].filter(([, s]) => !deepEqual(s.draft, s.saved)).map(([k]) => k); }
+    get bxfDirty() { return this.#unsaved().length > 0; }
+    get bxfProblems() { return this.errors.map((text) => ({ sec: "equipment-all", path: null, text })); }
+    async bxfSave() {
+      for (const key of this.#unsaved()) {
+        this.#switchLayout(key);
+        await this.#apply();
+        if (this.errors.length) return false;
+      }
+      return true;
+    }
+    async bxfDiscard() {
+      Object.assign(this, { stash: {}, draft: deepClone(this.saved), selected: null, copying: null, errors: [] });
+      if (!this.draft.tabs.some((t) => t.id === this.tab)) this.tab = this.draft.tabs[0]?.id;
+      await this.render({ parts: ["body"] });
+    }
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...buildDesignerView({ which: this.which === "partyEquipment" ? "party" : "character", draft: this.draft, tab: this.tab, selected: this.selected, copying: this.copying, errors: this.errors, dirty: !deepEqual(this.draft, this.saved) }, { localize: L, format: F }) };
+      return { ...context, who: this.which === "equipment" && this.who ? sheetArtView(this.who).gear : null, ...buildDesignerView({ which: this.which === "partyEquipment" ? "party" : "character", draft: this.draft, tab: this.tab, selected: this.selected, copying: this.copying, errors: this.errors, dirty: !deepEqual(this.draft, this.saved) }, { localize: L, format: F }) };
     }
 
     #set(next, { select } = {}) {
@@ -71,6 +100,11 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
         if (e.key === "Delete" && this.selected && !e.target.matches?.("input, select")) this.#set(deleteSlot(this.draft, this.selected), { select: null });
       }, true);
       sc.listen(root, "pointerdown", (e) => this.#dragStart(e));
+    }
+
+    _onRender(context, options) {
+      super._onRender?.(context, options);
+      measureArt(this.element.querySelector(".bxf-eqd__who img"));
     }
 
     // ---------- dragging a slot
@@ -130,6 +164,7 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
       switch (act) {
         case "addTab": { const r = addTab(this.draft, L("BUXA.EqD.Tab")); if (r.id) { this.tab = r.id; this.#set(r.layout, { select: null }); } break; }
         case "deleteTab": return this.#deleteTab();
+        case "around": return this.#set(aroundCharacter(this.draft, this.tab));
         case "copy": this.copying = this.selected; return this.render({ parts: ["body"] });
         case "delete": return this.#set(deleteSlot(this.draft, this.selected), { select: null });
         // The slot / tab is the one clicked, even if another is selected while the picker is open.

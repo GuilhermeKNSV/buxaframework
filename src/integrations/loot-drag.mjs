@@ -347,6 +347,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
       if (env.canvas.activeLayer !== env.canvas.tokens) return;
       const rec = hit(e.clientX, e.clientY);
       if (!rec || tokenAt(e.clientX, e.clientY)) return;
+      // Fixed storage is never carried; the click stays here, or the map would let go of the token that opens it.
+      if (rec.pinned) { e.stopPropagation(); return; }
       if (!env.game.user.isGM && !rules().looting) return;
       // Ours: keep Foundry from starting a box selection.
       e.stopPropagation();

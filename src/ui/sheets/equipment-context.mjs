@@ -50,6 +50,8 @@ export function buildEquipmentContext(layout, state, items, { tab, editable, loc
     editable,
     cell: EQ_CELL,
     width: current.cols * EQ_CELL,
+    cols: current.cols,
+    rows: current.rows,
     ratio: `${current.cols} / ${current.rows}`,
     bg: current.bg ?? "",
     fade: layout.fade === true,

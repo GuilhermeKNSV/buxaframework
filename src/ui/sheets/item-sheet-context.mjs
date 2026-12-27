@@ -211,7 +211,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     return { ...g, fx: fx.of(g.id), triggers: [...flowSays(src, { localize, format, resourceLabel, words, effectName: (id) => effectInfo?.((rules.attached ?? []).find((a) => a.id === id)?.uuid)?.name ?? "" }), ...triggers], facts: factsOf(src), cond: g.follow ? followWords(all, g.id, localize) : "", rolls: rolls.filter((r) => r.id && src.dice.includes(r.id)).map((r) => flowRoll(r, src, g, localize)), pick: actions.canUse && starters.length > 1 && idx >= 0 ? String(idx) : "",
       perTurn: src.perTurn > 0 ? format("BUXA.Grp.PerTurnShort", { n: src.perTurn }) : "", ...(soloGroup ? { solo: true, name: "", cost: "" } : {}) };
   });
-  const grants = grantRows(fx.rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel, userName });
+  const grants = grantRows(fx.rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel, userName, thingColor: (uuid) => { const r = skillInfo(uuid)?.rarity; return r ? `var(--bxf-rarity-${r}-name)` : null; } });
   const ledger = ledgerOf(lines, grants);
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;
 
@@ -243,9 +243,12 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     stack: rules.stack?.max > 1 ? { max: format("BUXA.Item.StacksTo", { n: rules.stack.max }), count: Number(item.quantity) > 1 ? `×${item.quantity}` : "" } : null,
     framedArt: Boolean(framedArt ?? view.display.framedArt),
     plainIcon: view.display.plainIcon === true,
+    // Board 136: a first guess (skill pictures fill the stage's side); <bxf-plate> looks at the picture and corrects it.
+    artFill: isSkill || view.kind === "effect",
+    nameLong: String(item.name ?? "").length > 26,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindBadge: ["magic", "passive", "branch", "form", "dna"].includes(view.kind) ? [localize(`BUXA.Disc.ItemKind.${view.kind}`), isGM && rules.mobOnly ? localize("BUXA.Disc.SkillType.mob") : ""].filter(Boolean).join(" · ") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
+    kindBadge: ["magic", "passive", "branch", "form", "dna"].includes(view.kind) ? [typeText.toLowerCase().split(/\s+/).includes(localize(`BUXA.Disc.ItemKind.${view.kind}`).toLowerCase()) ? "" : localize(`BUXA.Disc.ItemKind.${view.kind}`), isGM && rules.mobOnly ? localize("BUXA.Disc.SkillType.mob") : ""].filter(Boolean).join(" · ") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     granted: item.grantedBy ? format("BUXA.Item.GrantedBy", { source: item.grantedBy }) : "",
     tintClass: `bxf-card--tint-${display.tint}`,
@@ -286,7 +289,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 export function ledgerOf(lines, grants = []) {
   const isRow = (l) => l.kind === "hidden" || (l.value !== "" && l.value !== null && l.value !== undefined);
   const rows = lines.filter(isRow).map((l) => ({ ...l, unknown: l.kind === "hidden", value: l.kind === "hidden" ? "?" : l.value }));
-  for (const g of grants) if (!g.head) rows.push({ grant: true, text: g.text || g.note, condition: g.text ? g.note : "", value: g.value, tone: "" });
+  for (const g of grants) if (!g.head) rows.push({ grant: true, text: g.text || g.note, condition: g.text ? g.note : "", value: g.value, valueColor: g.color ?? null, tone: "" });
   return { rows, powers: lines.filter((l) => !isRow(l)) };
 }
 

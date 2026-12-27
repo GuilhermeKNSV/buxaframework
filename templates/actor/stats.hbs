@@ -1,36 +1,37 @@
 <div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="stats">
-  {{!-- Owner 2026-12-12: Proficiencies: one number each, − and + like attributes; DR and initiative sit on the portrait.
-       Board 118 A: in the GM's groups, folding lists (or small tabs). --}}
-  <div class="bxf-ps__stats">
-    {{#if proficiencies.show}}
-    <section class="bxf-ps__box">
-      {{#if proficiencies.head}}<header class="bxf-ps__box-head">
-        {{#if proficiencies.asTabs}}<span class="bxf-seg bxf-seg--sm bxf-ps__pgtabs">{{#each proficiencies.groups}}<button type="button" class="bxf-seg__opt{{#if shown}} is-on{{/if}}" data-action="bxfProfGroup" data-tab="{{key}}" aria-pressed="{{shown}}">{{label}}</button>{{/each}}</span>{{else}}<span></span>{{/if}}
-        {{#if pointsProf}}<div class="bxf-ps__points{{#if pointsProf.available}} has-points{{/if}}" data-bxf-flash="pool-proficiency"><b data-bxf-roll="pool-proficiency">{{pointsProf.available}}</b><span>{{pointsProf.label}}</span></div>{{/if}}
-      </header>{{/if}}
-      {{#each proficiencies.groups}}
-      {{#if visible}}
-      {{#if head}}<button type="button" class="bxf-ps__pgroup{{#if folded}} is-folded{{/if}}" data-action="bxfProfGroup" data-fold="{{key}}" aria-expanded="{{#if folded}}false{{else}}true{{/if}}"><b>{{label}}</b><small>{{count}} · {{points}} {{localize "BUXA.Sheet.ProfPts"}}</small><i class="fa-solid fa-chevron-down" inert></i></button>{{/if}}
-      {{#if openRows}}
-      {{#each rows}}
+  {{!-- Owner 2026-12-12: Proficiencies: one number each, − and + like attributes. Board 118 A: in the GM's groups,
+       folding lists (or small tabs). --}}
+  {{#if proficiencies.show}}
+  <div class="bxf-ps__section">
+    <h3 class="bxf-ps__h">{{proficiencies.label}}</h3>
+    {{#if pointsProf}}<div class="bxf-ps__points{{#if pointsProf.available}} has-points{{/if}}" data-bxf-flash="pool-proficiency"><b data-bxf-roll="pool-proficiency">{{pointsProf.available}}</b><span>{{pointsProf.label}}</span></div>{{/if}}
+  </div>
+  {{#if proficiencies.asTabs}}<span class="bxf-seg bxf-seg--sm bxf-ps__pgtabs">{{#each proficiencies.groups}}<button type="button" class="bxf-seg__opt{{#if shown}} is-on{{/if}}" data-action="bxfProfGroup" data-tab="{{key}}" aria-pressed="{{shown}}">{{label}}</button>{{/each}}</span>{{/if}}
+  <div class="bxf-ps__profs">
+    {{#each proficiencies.groups}}
+    {{#if visible}}
+    {{#if head}}<button type="button" class="bxf-ps__pgroup{{#if folded}} is-folded{{/if}}" data-action="bxfProfGroup" data-fold="{{key}}" aria-expanded="{{#if folded}}false{{else}}true{{/if}}"><b>{{label}}</b><small>{{points}} {{localize "BUXA.Sheet.ProfPts"}}</small><i class="fa-solid fa-chevron-down" inert></i></button>{{/if}}
+    {{#if openRows}}
+    <div class="bxf-ps__plist{{#if @root.pointsProf.available}} can-spend{{/if}}">
+    {{#each rows}}
       <div class="bxf-ps__prow">
         <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}" aria-label="{{label}}">{{label}}</button>
         {{#if linkedTag}}<span class="bxf-ps__ptag">{{linkedTag}}</span>{{/if}}
         <span class="bxf-ps__pstep">
           {{#if @root.editable}}<button type="button" class="bxf-ps__step" data-action="bxfRefund" data-pool="proficiency" data-id="{{id}}" {{#unless canRefund}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Refund"}}">−</button>{{/if}}
           <b class="bxf-ps__pval" data-bxf-roll="prof-{{id}}">{{modifier}}</b>
-          {{#if @root.editable}}<button type="button" class="bxf-ps__step" data-action="bxfSpend" data-pool="proficiency" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
+          {{#if @root.editable}}<button type="button" class="bxf-ps__step is-add" data-action="bxfSpend" data-pool="proficiency" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
         </span>
       </div>
-      {{/each}}
-      {{/if}}
-      {{/if}}
-      {{else}}
-      <p class="bxf-ps__empty">{{localize "BUXA.Sheet.NoProficiencies"}}</p>
-      {{/each}}
-    </section>
+    {{/each}}
+    </div>
     {{/if}}
+    {{/if}}
+    {{else}}
+    <p class="bxf-ps__empty">{{localize "BUXA.Sheet.NoProficiencies"}}</p>
+    {{/each}}
   </div>
+  {{/if}}
 </section>
 </div>

@@ -111,7 +111,7 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pic
         styleOpen.set(null);
         return set(get());
       case "toggleReveal": {
-        const [list, index] = b.dataset.path.split(".");
+        const [list, index] = b.dataset.row.split(".");
         const draft = get();
         const rows = [...draft[list]];
         const row = rows[Number(index)];

@@ -4,6 +4,7 @@
  * instead of looking pasted on. Cut-out pictures are left as they are.
  */
 const BAND = 3;
+const unread = new Set();
 const solid = new Map(); // picture address -> its height for 100 of width when its corners are filled, else 0
 
 /** Paint the outline of a tile: a copy of its picture with everything but the border band taken away. */
@@ -41,9 +42,16 @@ function squareOf(img, doc) {
     c.drawImage(img, 0, 0, 16, 16);
     const d = c.getImageData(0, 0, 16, 16).data;
     if ([[1, 1], [14, 1], [1, 14], [14, 14]].filter(([x, y]) => d[(y * 16 + x) * 4 + 3] > 240).length >= 3) v = Math.round((100 * img.naturalHeight) / img.naturalWidth);
-  } catch { /* a picture from another site cannot be read: it stays as it is */ }
+  } catch { unread.add(src); /* a picture from another site cannot be read: it stays as it is */ }
   solid.set(src, v);
   return v;
+}
+
+/** true: a filled square; false: a cut-out; null: another site's picture, which cannot be read. */
+export function isSquarePicture(img, doc) {
+  if (!img.naturalWidth) return null;
+  const v = squareOf(img, doc);
+  return unread.has(img.currentSrc || img.src) ? null : v > 0;
 }
 
 export function softenArt(img, doc) {

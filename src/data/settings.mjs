@@ -75,6 +75,9 @@ export const SETTING_DEFINITIONS = {
   // M11a (spec directories R30): Buxa's own Items directory, or Foundry's (safe mode). Documents are untouched either way.
   // Owner 2026-12-14: several folders open at once (siblings too), in Items, Actors and Scenes together.
   complexFolders: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.ComplexFolders.Name", hint: "BUXA.Settings.ComplexFolders.Hint" },
+  // Owner 2026-12-26: the maps index and the two tool buttons at the top left (docs/MAPS_INDEX_AND_ATLAS_PLAN.md).
+  mapIndex: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.MapIndex.Name", hint: "BUXA.Settings.MapIndex.Hint" },
+  toolButtons: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.ToolButtons.Name", hint: "BUXA.Settings.ToolButtons.Hint" },
   buxaDirectories: {
     scope: "world",
     config: false,

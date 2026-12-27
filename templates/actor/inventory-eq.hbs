@@ -1,6 +1,6 @@
 {{!-- Equipment slots (shared by the character sheet and the Party Sheet, board 64). Context: inv. --}}
   {{#if inv.eq}}
-  <div class="bxf-eq" data-bxf-eq style="max-width: {{inv.eq.width}}px">
+  <div class="bxf-eq" data-bxf-eq style="--eq-w: {{inv.eq.width}}px">
     {{#if inv.eq.tabs}}<div class="bxf-eq__tabs" role="tablist">{{#each inv.eq.tabs}}<button type="button" class="bxf-eq__tab{{#if on}} is-on{{/if}}" data-eq-action="tab" data-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
     <div class="bxf-eq__panel{{#if inv.eq.fade}} is-fade{{/if}}" style="width: 100%{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
       <span class="bxf-eq__title">{{inv.eq.title}}</span>

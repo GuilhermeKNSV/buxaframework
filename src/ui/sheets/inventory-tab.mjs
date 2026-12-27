@@ -201,7 +201,6 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     bagsUi.wire(sheet);
     if (floating && !sheet.element.classList.contains("bxf-inv-float")) {
       wirePopOut(sheet, { env, floating });
-      sheet.bxfScope.listen(sheet.element, "click", (e) => { if (e.target.closest?.("nav [data-bxf-tab]")) requestAnimationFrame(() => fitHeight(sheet)); });
     }
     wireItemTooltip(sheet.element, {
       scope: sheet.bxfScope, selector: ".bxf-inv__item",
@@ -499,20 +498,10 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
    * - the sheet takes the colour of the highest-rarity equipped item (decision D8; the level badge stays gold);
    * - items that just arrived pop on their tile (items R83; not on the first render, none with reduced motion).
    */
-  /**
-   * While the inventory floats, the sheet's Inventory tab is just the equipment: the window fits it (no empty space),
-   * and gets its own height back when the inventory returns or another tab opens.
-   */
-  function fitHeight(sheet) {
-    if (sheet.element.classList.contains("bxf-inv-float") || !sheet.setPosition) return;
-    const onInv = sheet.element.querySelector("nav [data-bxf-tab='inventory']")?.classList.contains("is-active");
-    const shrink = Boolean(onInv && floating?.isOpen(sheet.actor));
-    if (shrink && !sheet.bxfTallHeight) { sheet.bxfTallHeight = sheet.position.height; sheet.setPosition({ height: "auto" }); }
-    else if (!shrink && sheet.bxfTallHeight) { const h = sheet.bxfTallHeight; sheet.bxfTallHeight = null; sheet.setPosition({ height: h }); }
-  }
-
   function afterRender(sheet) {
-    requestAnimationFrame(() => fitHeight(sheet));
+    // The character's column makes room for the whole grid beside it (char-sheet.css).
+    const grid = sheet.element.querySelector(".bxf-inv__frame")?.style.width;
+    if (grid) sheet.element.style.setProperty("--grid", grid);
     claims?.mark(sheet.element, sheet.actor);
     const actor = sheet.actor;
     // (Decision D8, the sheet tinted by the best equipped item, was removed by the owner on 2026-11-09.)

@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readSceneButtons, addSceneButton, editSceneButton, removeSceneButton, buttonFromZone, buttonPoint } from "../../core/scene/buttons.mjs";
+import { readMaps } from "../../core/mapping/build.mjs";
+import { readSceneButtons, buttonsOn, addSceneButton, editSceneButton, removeSceneButton, buttonFromZone, buttonPoint } from "../../core/scene/buttons.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { compartmentsOf } from "../../core/storage/storage.mjs";
 import { readJournal } from "../../core/journal/journal.mjs";
@@ -25,6 +26,8 @@ export function setupButtons({ env, gateway, registry, loot, bagWindows, myActor
   const F = (k, d) => env.game.i18n.format(k, d);
   const scene = () => env.canvas?.scene ?? null;
   const list = () => readSceneButtons(scene()?._source?.flags?.[MODULE_ID]?.buttons);
+  const maps = () => readMaps(scene()?._source);
+  const here = () => buttonsOn(list(), maps(), env.canvas?.level?.id);
   const get = (id) => list().find((b) => b.id === id) ?? null;
   const write = (flag, action) => gateway.update(scene(), { [`flags.${MODULE_ID}.buttons`]: flag }, { context: { action } });
   const edit = (id, field, value) => write(editSceneButton(list(), id, field, value), "button-edit");
@@ -58,7 +61,7 @@ export function setupButtons({ env, gateway, registry, loot, bagWindows, myActor
       if (pick === "remove") remove(b.id);
     }
   };
-  const map = createMapButtons({ env, registry, list, act, gm });
+  const map = createMapButtons({ env, registry, list: here, act, gm });
   map.mount();
 
   /** A new button that opens `does`, in the middle of the view. → its id */
@@ -66,7 +69,7 @@ export function setupButtons({ env, gateway, registry, loot, bagWindows, myActor
     const v = env.canvas?.stage?.pivot;
     if (!scene() || !v) return null;
     const n = list().filter((b) => b.does === does).length + 1;
-    const { flag, id } = addSceneButton(list(), { id: env.foundry.utils.randomID(), name: `${L(`BUXA.Btn.DoesOpt.${does}`)} ${n}`, at: { x: v.x, y: v.y } });
+    const { flag, id } = addSceneButton(list(), { id: env.foundry.utils.randomID(), name: `${L(`BUXA.Btn.DoesOpt.${does}`)} ${n}`, at: { x: v.x, y: v.y }, map: maps().find((m) => m.levels.includes(env.canvas.level?.id))?.id });
     await write(editSceneButton(flag.list, id, "does", does), "button-add");
     return id;
   }

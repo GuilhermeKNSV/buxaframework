@@ -1,7 +1,6 @@
 {{!-- Configure → DNA (ADR 0017 phase 2; 2026-12-12 rework): one block per row — Give, Evolve or Take a DNA —
 settings as labelled lines. Context: dnaGrants (ui/apps/dna-grant-config). --}}
 {{#*inline "bxf-dnag-sel"}}<select class="{{cls}}" data-path="{{path}}" aria-label="{{label}}"{{#if color}} style="color: {{color}}"{{/if}}>{{#each opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/inline}}
-<header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Dna.Cfg.Section"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Dna.Cfg.Desc"}}</p></div></header>
 {{#if dnaGrants.none}}<p class="bxf-config__desc">{{localize "BUXA.Dna.Cfg.NoDna"}}</p>{{/if}}
 {{#each dnaGrants.rows}}
 <div class="bxf-dnag bxf-dnag--{{mode}}">

@@ -1,5 +1,6 @@
 import { createPrefs } from "../../services/prefs.mjs";
 import { createMySettingsClass } from "../apps/my-settings.mjs";
+import { registerSettingsRun } from "../apps/settings-runs.mjs";
 import { installMyButton } from "./my-button.mjs";
 import { installMusicBar } from "./music-bar.mjs";
 import { installPlayerLimits } from "./player-limits.mjs";
@@ -35,6 +36,7 @@ export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
   const openSound = () => Equalizer.open();
   const MySettings = createMySettingsClass(env.foundry.applications, BuxaAppMixin, { env, prefs, openSound });
   const open = () => MySettings.open();
+  registerSettingsRun("mySettings", open);
   env.Hooks.once("ready", () => {
     const L = (k) => env.game.i18n.localize(k);
     let music = null;

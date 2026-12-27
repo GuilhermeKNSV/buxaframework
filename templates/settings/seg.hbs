@@ -1,0 +1,2 @@
+{{!-- A choice of a few: segPath, segOptions [{ value, label, selected }], segName. --}}
+<span class="bxf-seg bxf-seg--sm" role="group" aria-label="{{segName}}">{{#each segOptions}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../segPath}}" data-seg-value="{{value}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span>

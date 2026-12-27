@@ -1,67 +1,63 @@
 <div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="basic">
-  <div class="bxf-ps__resources">
-    {{#each resources}}
-    <div class="bxf-ps__res" style="--res: {{color}}">
-      <div class="bxf-ps__res-head">
-        <button type="button" class="bxf-cap bxf-ps__res-name" data-action="bxfBreakdown" data-kind="resource" data-id="{{id}}">{{label}}</button>
-        <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="value" value="{{value}}" aria-label="{{label}}" {{#unless ../editable}}disabled{{/unless}}>
-        <span class="bxf-ps__res-sep">/</span>
-        <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="max" value="{{max}}" aria-label="{{label}} max" {{#unless ../editable}}disabled{{/unless}}>
-      </div>
-      <div class="bxf-ps__bar"><i style="width: {{pct}}%"></i></div>
-    </div>
-    {{/each}}
-  </div>
-
   {{#if quick}}{{> bxf-npc-quick}}{{else}}
   <div class="bxf-ps__section">
-    <span class="bxf-cap">{{localize "BUXA.Sheet.Attributes"}}</span>
+    <h3 class="bxf-ps__h">{{localize "BUXA.Sheet.Attributes"}}</h3>
     {{#if pointsAttr}}<div class="bxf-ps__points{{#if pointsAttr.available}} has-points{{/if}}" data-bxf-flash="pool-attribute"><b data-bxf-roll="pool-attribute">{{pointsAttr.available}}</b><span>{{pointsAttr.label}}</span></div>{{/if}}
   </div>
-  <ol class="bxf-ps__attrs" data-bxf-attr-list>
+  <ol class="bxf-ps__attrs{{#if pointsAttr.available}} can-spend{{/if}}" data-bxf-attr-list>
     {{#each attributes}}
     <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}" style="{{tierStyle}}" data-attr="{{id}}">
       <div class="bxf-ps__attr-row">
         <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
-        <span class="bxf-ps__tier"><b>{{tierN}}</b><small>{{tag}}</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}">{{label}}</button>
         {{!-- Owner 2026-12-12: the roll (dice and modifier) is always on the row, not only under More. --}}
-        <span class="bxf-ps__roll"><span>{{dice}}</span><b>{{modifier}}</b></span>
+        <b class="bxf-ps__mod">{{modifier}}</b>
+        <span class="bxf-ps__who"><button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}">{{label}}</button><small>{{dice}}{{#if tag}} {{tag}}{{/if}}</small></span>
+        {{#if tierN}}<span class="bxf-ps__tier">{{localize "BUXA.Sheet.Tier"}} <b>{{tierN}}</b></span>{{/if}}
+        <span class="bxf-ps__buy">
         {{#if ../editable}}<button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="{{id}}" {{#unless canRefund}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Refund"}}">−</button>{{/if}}
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="{{id}}" data-bxf-roll="attr-{{id}}" {{#unless canSpend}}disabled{{/unless}}>{{value}}</button>
         {{#if ../editable}}
           {{#if ready}}<button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="{{id}}" {{#unless canRebirth}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Rebirth"}}">↑</button>
-          {{else}}<button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
+          {{else}}<button type="button" class="bxf-ps__step is-add" data-action="bxfSpend" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
         {{/if}}
+        </span>
         <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="{{id}}" aria-expanded="{{open}}" aria-label="{{localize "BUXA.Sheet.BD.Title"}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        {{#if rebirth}}<div class="bxf-ps__cycle"><i style="width: {{cyclePct}}%"></i></div>{{/if}}
       </div>
       <div class="bxf-ps__attr-more">
-        <div class="bxf-bd">
-          {{#each breakdown.groups}}
-          <section class="bxf-bd__group">
-            <header class="bxf-bd__head"><span class="bxf-cap">{{title}}</span><b>{{total}}</b></header>
+        {{#each breakdown.groups}}
+        <section class="bxf-bd">
+          <header>{{#if total}}<b>{{total}}</b>{{/if}}<span>{{title}}</span></header>
+          <div class="bxf-bd__rows">
             {{#each rows}}
-            <div class="bxf-bd__row{{#if item}} is-item{{/if}}">
-              {{#if img}}<img class="bxf-bd__img" src="{{img}}" alt="">{{/if}}
-              <span class="bxf-bd__label">{{#if uuid}}<button type="button" class="bxf-reveal" data-action="bxfReveal" data-uuid="{{uuid}}">{{label}}</button>{{#if tag}} <em class="bxf-tag">{{tag}}</em>{{/if}}{{else}}<span>{{label}}{{#if tag}} <em class="bxf-tag">{{tag}}</em>{{/if}}</span>{{/if}}{{#if detail}}<small>{{detail}}</small>{{/if}}</span>
-              <b class="bxf-bd__val">{{value}}</b>
-            </div>
+            <span class="bxf-bd__row{{#if item}} is-item{{/if}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<b>{{value}}</b>{{#if uuid}}<button type="button" class="bxf-reveal" data-action="bxfReveal" data-uuid="{{uuid}}">{{label}}</button>{{else}}<span>{{label}}</span>{{/if}}{{#if tag}}<em>{{tag}}</em>{{/if}}{{#if detail}}<small>{{detail}}</small>{{/if}}</span>
             {{/each}}
-          </section>
-          {{/each}}
-        </div>
+          </div>
+        </section>
+        {{/each}}
         {{#if ready}}<div class="bxf-ps__ready"><span class="bxf-ps__note">{{nextTierText}}</span>
           {{#if canRebirth}}<button type="button" class="bxf-btn bxf-btn--primary bxf-ps__rebirth" data-action="bxfRebirth" data-id="{{id}}">{{localize "BUXA.Sheet.RebirthNamed"}} {{label}}</button>{{/if}}</div>
         {{/if}}
       </div>
-      {{#if rebirth}}<div class="bxf-ps__cycle"><i style="width: {{cyclePct}}%"></i></div>{{/if}}
     </li>
     {{/each}}
   </ol>
   {{/if}}
   {{#if calculated.length}}
-  <div class="bxf-ps__calcs">{{#each calculated}}<div class="bxf-ps__cv"><span class="bxf-ps__cvl">{{label}}</span><b>{{value}}</b></div>{{/each}}</div>
+  <div class="bxf-ps__calcs">{{#each calculated}}<span class="bxf-ps__cv"><b>{{value}}</b><span class="bxf-ps__cvl">{{label}}</span></span>{{/each}}</div>
   {{/if}}
+  {{!-- Owner 2026-11-14: an NPC has no Inventory tab; its things follow on this page. --}}
+  {{#if npcSheet}}{{#if inv}}
+  <div class="bxf-invpage">
+    {{#unless sumNoEq}}{{> bxf-inv-eq}}{{/unless}}
+    <div class="bxf-invpage__side">
+      {{#if inv.floating}}<div class="bxf-ps__floats"><h3 class="bxf-ps__h">{{localize "BUXA.Sheet.Inventory"}}</h3><p>{{localize "BUXA.Bag.InWindow"}}</p><button type="button" class="bxf-btn" data-inv-action="dock">{{localize "BUXA.Bag.BringBack"}}</button></div>{{else}}{{#unless sumNoInv}}{{> bxf-inv-grid}}{{/unless}}{{/if}}
+      {{#if sk}}{{> bxf-skills-panel}}{{/if}}
+      {{#if cmp}}{{> bxf-companions}}{{/if}}
+    </div>
+    {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
+  </div>
+  {{/if}}{{/if}}
 </section>
 </div>

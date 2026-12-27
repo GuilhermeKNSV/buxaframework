@@ -62,6 +62,7 @@
               {{#if err.bonus}}<p class="bxf-field-error bxf-span4">{{localize "BUXA.Config.Bonus"}}: {{err.bonus}}</p>{{/if}}
             </div>
           </div>
+          {{#if (eq path @root.writing.lineStyle.rowPath)}}{{> bxf-line-style @root.writing.lineStyle}}{{/if}}
     {{/if}}{{/each}}
     <div class="bxf-grp__adds"><button type="button" class="bxf-grp__add" data-grp="row" data-kind="dice">＋ {{localize "BUXA.Grp.AddDice"}}</button><button type="button" class="bxf-grp__add" data-grp="row" data-kind="range">＋ {{localize "BUXA.Grp.AddRange"}}</button><button type="button" class="bxf-grp__add" data-grp="row" data-kind="fixed">＋ {{localize "BUXA.Grp.AddFixed"}}</button></div>
   </section>

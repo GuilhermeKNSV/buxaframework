@@ -3,7 +3,7 @@ import { flowView, flowEdit, flowPress } from "./flow-config.mjs";
 import { tollView } from "./charges-context.mjs";
 import { CHARGES } from "../../core/items/charge-rules.mjs";
 import { setPath } from "../../core/forms.mjs";
-import { COMBINES, TRIGGER_ON, THEN_WHEN, LASTS, PRESETS, groupPreset, moveGroup, removeGroup, followUpIds, leaderOf, readGroup, GROUP_LIMITS, actionChances } from "../../core/items/groups.mjs";
+import { COMBINES, TRIGGER_ON, THEN_WHEN, LASTS, PRESETS, groupPreset, moveGroup, removeGroup, followUpIds, leaderOf, readGroup, GROUP_LIMITS, actionChances, chainLoops } from "../../core/items/groups.mjs";
 import { COST_KINDS } from "../../core/items/roll-plan.mjs";
 import { groupLine } from "../../core/items/group-view.mjs";
 import { newDice } from "../../core/items/rows.mjs";
@@ -18,6 +18,8 @@ import { readUseItem } from "./use-item.mjs";
  */
 const seg = (values, cur, L, prefix) => values.map((v) => ({ value: v, label: L(`${prefix}.${v}`), selected: v === cur }));
 const ADD_TRIGGERS = ["max", "min", "range", "exact", "wins", "loses", "beats", "fails", "match"];
+/** The first group that can follow g: one that does not already lead back to it. */
+const nextFor = (groups, g) => groups.find((x) => x.id !== g.id && !chainLoops(groups.map((y) => (y.id === g.id ? { ...y, then: [...(y.then ?? []), { group: x.id }] } : y)))) ?? null;
 const BY_N = ["beats", "fails", "match"];
 
 export function groupConfigView(draft, { L, resources = [], effects = [], items = [], sel = 0, errors = {}, postWords = (t) => t }) {
@@ -74,7 +76,7 @@ export function groupConfigView(draft, { L, resources = [], effects = [], items 
       value: a.value ?? 10, count: a.count ?? 1, faces: a.faces ?? 20, vsPost: a.post ?? "", tie: seg(["target", "user"], a.tie ?? "target", L, "BUXA.Grp.Tie"),
       then: g.then.map((t, k) => ({ k, path: `${path}.then.${k}`, groups: groupOpts(t.group), when: seg(THEN_WHEN, t.when, L, "BUXA.Grp.When"), lasts: seg(LASTS, t.lasts ?? "turn", L, "BUXA.Grp.Lasts") })),
       apply: applyView(g, path, { L, effects, draft, err }),
-      canThen: g.then.length < GROUP_LIMITS.then && groups.length > 1,
+      canThen: g.then.length < GROUP_LIMITS.then && Boolean(nextFor(groups, g)),
       errs: Object.entries(errors).filter(([k]) => k === path || (k.startsWith(`${path}.`) && !k.startsWith(`${path}.triggers.`) && k !== `${path}.post`)).map(([, v]) => v)
     }
   };
@@ -233,7 +235,7 @@ export function wireGroupConfig(root, { scope, get, set, select, selected = () =
         const j = at("j");
         const kind = b.dataset.kind;
         const other = groups.find((x) => x.id !== g.id);
-        const act = kind === "offer" ? { kind, group: other?.id ?? "" } : kind === "effect" ? { kind, attachment: ((d.attached ?? []).find((a) => a.when === "trigger") ?? (d.attached ?? []).find((a) => a.when !== "equipped"))?.id ?? "" } : kind === "resource" ? { kind, resource: "", amount: 1 } : kind === "chat" ? { kind, text: "" } : { kind: "double" };
+        const act = kind === "offer" ? { kind, group: (nextFor(groups, g) ?? other)?.id ?? "" } : kind === "effect" ? { kind, attachment: ((d.attached ?? []).find((a) => a.when === "trigger") ?? (d.attached ?? []).find((a) => a.when !== "equipped"))?.id ?? "" } : kind === "resource" ? { kind, resource: "", amount: 1 } : kind === "chat" ? { kind, text: "" } : { kind: "double" };
         return put({ ...g, triggers: g.triggers.map((t, k) => (k === j ? { ...t, do: [...(t.do ?? []), act] } : t)) });
       }
       case "act-off": return g ? put({ ...g, triggers: g.triggers.map((t, k) => (k === at("j") ? { ...t, do: t.do.filter((_, x) => x !== at("k")) } : t)) }) : undefined;
@@ -259,8 +261,8 @@ export function wireGroupConfig(root, { scope, get, set, select, selected = () =
       case "turn": return g ? put({ ...g, perTurn: 1 }) : undefined;
       case "turn-off": return g ? put({ ...g, perTurn: 0 }) : undefined;
       case "then": {
-        const other = groups.find((x) => x.id !== g?.id);
-        return g && other ? put({ ...g, then: [...(g.then ?? []), { group: other.id, when: "always", lasts: "turn" }] }) : undefined;
+        const other = g && nextFor(groups, g);
+        return other ? put({ ...g, then: [...(g.then ?? []), { group: other.id, when: "always", lasts: "turn" }] }) : undefined;
       }
       case "then-off": return g ? put({ ...g, then: g.then.filter((_, k) => k !== at("k")) }) : undefined;
       case "new-follow": {

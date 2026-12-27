@@ -1,87 +1,101 @@
 /**
- * Configure → Find a setting (board 84 A, owner 2026-11-27). Reads the labels already in the window (every panel is
- * rendered, only one is shown), lists matches as "Section › Setting", and jumps there: opens the section, scrolls the
- * setting into view and flashes it. Ctrl F in the window focuses the box; Enter takes the first match; Esc clears.
+ * Configure → Find a setting (board 84 A, owner 2026-11-27). Reads the names already in the window (every page is
+ * rendered, folded sections too), lists matches as "Section › Setting", and jumps there. Ctrl F in the window focuses
+ * the box; the arrows pick, Enter opens, Esc clears.
  */
-const LABELS = ".bxf-field > span:first-child, .bxf-card2__title, .bxf-config__subhead, h3, .bxf-switchrow > span:first-child";
+const LABELS = [
+  ".bxf-trow__title", ".bxf-card2__title", ".bxf-field > span:first-child", ".bxf-switchrow > span:first-child", ".bxf-config__subhead", ".bxf-csec__cap",
+  ".bxf-formc__lbl", ".bxf-sumrow > span", ".bxf-sumcfg__cap", ".bxf-plus__name", ".bxf-plus__lbl", ".bxf-eqc__cap", ".bxf-store__k", ".bxf-evc__lbl",
+  ".bxf-look__lbl", ".bxf-stkrow__k", ".bxf-dnag__k", ".bxf-looks__slide > span", ".bxf-shape__slide > span", ".bxf-pairsw > span:last-child",
+  ".bxf-att__new", ".bxf-addrow", ".bxf-grp__add", "input[aria-label]", "select[aria-label]", "textarea[aria-label]"
+].join(",");
 const norm = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
 
 /** Pure: index rows → the best matches for a query (every word must appear). */
 export function findSettings(rows, query, max = 8) {
   const words = norm(query).split(" ").filter(Boolean);
   if (!words.length) return [];
-  const hits = rows.filter((r) => words.every((w) => norm(`${r.section} ${r.label}`).includes(w)));
-  const starts = (r) => (norm(r.label).startsWith(words[0]) ? 0 : 1);
-  return hits.sort((a, b) => starts(a) - starts(b)).slice(0, max);
+  const hits = rows.filter((r) => words.every((w) => norm(`${r.section} ${r.label} ${r.words ?? ""}`).includes(w)));
+  // A setting called what was typed, then one holding it, then the ones that only sit in a section with that name.
+  const rank = (r) => { const l = norm(r.label); return l.startsWith(words[0]) ? 0 : words.every((w) => l.includes(w)) ? 1 : 2; };
+  return hits.sort((a, b) => rank(a) - rank(b)).slice(0, max);
 }
 
-export function wireConfigFind(root, scope, { L }) {
+/** go(section, { el }): config-window's jump. */
+export function wireConfigFind(root, scope, { L, go }) {
   const input = () => root.querySelector("[data-cfg-find]");
   const box = () => root.querySelector("[data-cfg-find-res]");
-  let rows = [];
+  let rows = [], at = 0;
 
   function index() {
-    const nameOf = (tab) => root.querySelector(`.bxf-config__nav [data-bxf-tab="${tab}"] b`)?.textContent?.trim() ?? "";
     rows = [];
-    for (const panel of root.querySelectorAll(".bxf-config__panel[data-bxf-tab]")) {
-      for (const el of panel.querySelectorAll(LABELS)) {
-        const label = el.textContent?.trim();
-        if (!label || label.length > 60) continue;
-        // Inside the shared Function panel, the part it sits in decides which entry opens it.
-        const part = el.closest(".bxf-fn-dice, .bxf-fn-cost, .bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects");
-        const tab = part ? `fn-${{ "bxf-fn-dice": "dice", "bxf-fn-cost": "cost", "bxf-fn-bonuses": "bonuses", "bxf-fn-stacks": "stacks", "bxf-fn-effects": "powers" }[[...part.classList].find((c) => c.startsWith("bxf-fn-"))]}` : panel.dataset.bxfTab;
-        rows.push({ tab, section: nameOf(tab), label, el });
-      }
+    const seen = new Set();
+    // words: what a section holds once it is switched on, so "rest" finds Charges on an item without charges.
+    const add = (tab, section, label, el, words = "") => {
+      const key = `${tab}|${norm(label)}`;
+      if (!label || label.length < 3 || label.length > 60 || seen.has(key)) return;
+      seen.add(key);
+      rows.push({ tab, section, label, el, words: words.startsWith("BUXA.") ? "" : words });
+    };
+    for (const sec of root.querySelectorAll("[data-cfg-sec]")) {
+      const page = sec.closest(".bxf-config__panel")?.querySelector(".bxf-config__title")?.textContent?.trim() ?? "";
+      const name = sec.querySelector(".bxf-csec__head b")?.textContent?.trim() ?? "";
+      const tab = sec.dataset.cfgSec;
+      add(tab, page, name || page, null, L(`BUXA.Config.Words.${tab}`));
+      for (const el of sec.querySelectorAll(LABELS)) add(tab, name || page, (el.matches("input, select, textarea") ? el.getAttribute("aria-label") : el.firstChild?.nodeType === 3 && el.children.length ? el.firstChild.textContent : el.textContent)?.replace(/^[+＋]\s*/, "").trim(), el);
     }
+  }
+
+  function mark() {
+    box()?.querySelectorAll(".bxf-cfgfind__row").forEach((b, i) => b.classList.toggle("is-on", i === at));
   }
 
   function show(q) {
     const b = box();
     if (!b) return;
-    if (!q.trim()) { b.hidden = true; b.replaceChildren(); return; }
-    if (!rows.length || !rows[0].el.isConnected) index();
+    at = 0;
+    if (!q.trim()) { b.hidden = true; b.replaceChildren(); b.bxfHits = []; return; }
+    if (!rows.length || !root.contains(rows.find((r) => r.el)?.el ?? null)) index();
     const hits = findSettings(rows, q);
     b.hidden = false;
-    b.replaceChildren(...(hits.length ? hits.map((h, i) => {
+    b.replaceChildren(...(hits.length ? hits.map((h) => {
       const btn = root.ownerDocument.createElement("button");
       btn.type = "button";
       btn.className = "bxf-cfgfind__row";
-      btn.dataset.i = String(i);
-      const s = root.ownerDocument.createElement("b");
+      const s = root.ownerDocument.createElement("small");
       s.textContent = h.section;
-      btn.append(s, ` › ${h.label}`);
-      btn.addEventListener("click", () => go(h));
+      btn.append(h.label, s);
+      btn.addEventListener("click", () => pick(h));
       return btn;
     }) : [Object.assign(root.ownerDocument.createElement("span"), { className: "bxf-cfgfind__none", textContent: L("BUXA.Config.Nav.noMatch") })]));
     b.bxfHits = hits;
+    mark();
   }
 
-  function go(h) {
-    root.querySelector(`.bxf-config__nav [data-bxf-tab="${h.tab}"]`)?.click();
+  function pick(h) {
     const i = input();
     if (i) i.value = "";
     show("");
-    requestAnimationFrame(() => {
-      const el = h.el.isConnected ? h.el : null;
-      const target = el?.closest(".bxf-field, .bxf-card2, .bxf-switchrow") ?? el;
-      target?.scrollIntoView({ block: "center", behavior: "smooth" });
-      target?.classList.add("bxf-cfgfind__flash");
-      setTimeout(() => target?.classList.remove("bxf-cfgfind__flash"), 1400);
-    });
+    go(h.tab, { el: h.el?.isConnected ? h.el : null });
   }
 
   scope.listen(root, "input", (e) => { if (e.target.matches?.("[data-cfg-find]")) { rows = []; show(e.target.value); } });
-  // Board 116 A: a category opens its first used page, else its first page.
-  scope.listen(root, "click", (e) => {
-    const cat = e.target.closest?.("[data-cfg-cat]")?.dataset.cfgCat;
-    if (!cat) return;
-    const pages = [...root.querySelectorAll(`.bxf-config__nav [data-cat="${cat}"][data-bxf-tab]`)];
-    (pages.find((p) => p.classList.contains("is-used")) ?? pages[0])?.click();
+  // A click anywhere else closes the list.
+  scope.listen(root, "pointerdown", (e) => { if (!box()?.hidden && !e.target.closest?.(".bxf-cfgfind")) show(""); });
+  // Ctrl F also works right after a click that left nothing focused, while this is the front window.
+  const doc = root.ownerDocument;
+  scope.listen(doc, "keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "f") return;
+    const front = doc.activeElement === doc.body && doc.defaultView?.ui?.activeWindow?.element === root;
+    if (!front && !root.contains(e.target)) return;
+    e.preventDefault(); input()?.focus(); input()?.select();
   });
   scope.listen(root, "keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); input()?.focus(); input()?.select(); return; }
     if (!e.target.matches?.("[data-cfg-find]")) return;
-    if (e.key === "Enter") { e.preventDefault(); const h = box()?.bxfHits?.[0]; if (h) go(h); }
-    if (e.key === "Escape") { e.target.value = ""; show(""); }
+    const hits = box()?.bxfHits ?? [];
+    if (e.key === "Enter") { e.preventDefault(); if (hits[at]) pick(hits[at]); }
+    if (hits.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); at = (at + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length; mark(); }
+    // Esc empties the box first; only an empty box lets Esc close the window.
+    if (e.key === "Escape" && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ""; show(""); }
   });
 }

@@ -11,6 +11,7 @@
       <div class="bxf-seg bxf-seg--sm">{{#each layouts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-layout="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
       <div class="bxf-seg bxf-seg--sm" role="tablist">{{#each tabs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>
       {{#if canAddTab}}<button type="button" class="bxf-btn" data-d="addTab">+ {{localize "BUXA.EqD.Tab"}}</button>{{/if}}
+      {{#unless isParty}}<button type="button" class="bxf-btn" data-d="around">{{localize "BUXA.EqD.Around"}}</button>{{/unless}}
       <span class="bxf-eqd__spacer"></span>
       <span class="bxf-eqd__group"><span class="bxf-eqd__cap">{{localize "BUXA.EqD.Pictures"}}</span>
       <span class="bxf-seg bxf-seg--sm">{{#each arts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-art="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></span>
@@ -24,6 +25,7 @@
     {{#if artDiagonal}}<p class="bxf-eqd__hint">{{localize "BUXA.EqD.PicturesHint"}}</p>{{/if}}
     <div class="bxf-eqd__stage">
       <div class="bxf-eqd__grid{{#if copying}} is-copying{{/if}}" data-d-grid data-cell="{{grid.cell}}" style="width: {{grid.width}}px; height: {{grid.height}}px; --cell: {{grid.cell}}px{{#if grid.bg}}; --eq-bg: url('{{grid.bg}}'){{/if}}; --eq-dim: {{grid.dim}}">
+        {{#if who}}{{#unless grid.bg}}<span class="bxf-eqd__who"><img src="{{who.img}}" alt="" draggable="false" style="{{who.style}}"></span>{{/unless}}{{/if}}
         {{#each slots}}
         <div class="bxf-eqd__slot{{#if sel}} is-sel{{/if}}{{#if flagged}} is-flagged{{/if}}{{#if hidden}} is-hidden{{/if}}" data-d-slot="{{id}}" tabindex="0" role="button" aria-label="{{label}}"
           style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --s: {{color}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}">

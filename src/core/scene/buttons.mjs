@@ -84,7 +84,12 @@ const half = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) / 2
 
 export function readSceneButton(raw) {
   if (!isPlainObject(raw) || !BID.test(raw.id ?? "")) return null;
-  return { ...readButton({ ...raw, schemaVersion: BUTTON_VERSION }), id: raw.id, name: text(raw.name, 60) || "Button", x: px(px(raw.x) + half(raw.w)), y: px(px(raw.y) + half(raw.h)) };
+  return { ...readButton({ ...raw, schemaVersion: BUTTON_VERSION }), id: raw.id, name: text(raw.name, 60) || "Button", x: px(px(raw.x) + half(raw.w)), y: px(px(raw.y) + half(raw.h)), ...(BID.test(raw.map ?? "") ? { map: raw.map } : {}) };
+}
+/** In an atlas a button shows on its own map only. maps: the scene's (core/mapping/build readMaps) · level: the one on screen */
+export function buttonsOn(list, maps, level) {
+  const here = maps.find((m) => m.levels.includes(level))?.id;
+  return here ? list.filter((b) => !b.map || b.map === here || !maps.some((m) => m.id === b.map)) : list;
 }
 
 export function readSceneButtons(flag) {
@@ -95,8 +100,8 @@ export function readSceneButtons(flag) {
 
 const wrap = (list) => ({ schemaVersion: BUTTON_VERSION, list });
 /** A new button at a point. → { flag, id } */
-export function addSceneButton(list, { id, name, at }) {
-  return { flag: wrap([...list, readSceneButton({ id, name, x: at.x, y: at.y })].slice(0, BUTTONS_LIMIT)), id };
+export function addSceneButton(list, { id, name, at, map }) {
+  return { flag: wrap([...list, readSceneButton({ id, name, x: at.x, y: at.y, map })].slice(0, BUTTONS_LIMIT)), id };
 }
 /** Settings fields go through buttonEdit (its rules for does / target / storage); the place ("move") and the name too. */
 export function editSceneButton(list, id, field, value) {

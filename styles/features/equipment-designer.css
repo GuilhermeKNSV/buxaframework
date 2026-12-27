@@ -6,7 +6,7 @@
     grid-template-columns: 210px minmax(0, 1fr) 270px; grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "pal main side" "foot foot foot";
   }
-  .bxf .bxf-eqd__cap { font: 500 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-eqd__cap { font: 500 13px var(--bxf-font-sans); color: var(--bxf-ink-muted); }
 
   .bxf .bxf-eqd__palette { grid-area: pal; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 0 0; background: var(--bxf-surface-0); border-right: 1px solid var(--bxf-line); }
   .bxf .bxf-eqd__palette > .bxf-eqd__cap { padding: 0 10px; }
@@ -22,7 +22,7 @@
   .bxf .bxf-eqd__main { grid-area: main; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
   .bxf .bxf-eqd__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .bxf .bxf-eqd__spacer { flex: 1 1 auto; }
-  .bxf .bxf-eqd__group { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+  .bxf .bxf-eqd__group { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
   .bxf .bxf-eqd__size { font: 600 13px var(--bxf-font-sans); color: var(--bxf-ink-muted); margin-right: 8px; }
   .bxf .bxf-eqd__stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .bxf .bxf-eqd__grid {
@@ -49,7 +49,7 @@
   .bxf .bxf-eqd__slot .bxf-eq__sil { width: 46%; height: 46%; }
   .bxf .bxf-eqd__label { position: absolute; left: 3px; top: 2px; right: 3px; font: 600 9px var(--bxf-font-sans); letter-spacing: 0.06em; color: var(--bxf-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
   .bxf .bxf-eqd__sets { position: absolute; right: 3px; bottom: 2px; font: 700 11px var(--bxf-font-display); color: var(--bxf-accent); pointer-events: none; }
-  .bxf .bxf-eqd__hint { margin: 0; font-size: 12px; }
+  .bxf .bxf-eqd__hint { margin: 0; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf .bxf-eqd__hint.is-copy { color: var(--bxf-accent); }
   .bxf .bxf-eqd__hint.is-flag { color: var(--bxf-invalid); }
 

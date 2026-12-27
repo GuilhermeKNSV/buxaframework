@@ -5,29 +5,46 @@ import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
 import { HOLDER_MODES, holdersOf } from "../../core/progression/holders.mjs";
 
-export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "calculated", "proficiencies", "rebirths", "other", "effects", "inventory", "loot"]);
+/** The section ("ps-…", apps/settings-pages) a draft path belongs to: where a problem is, what Reset puts back. */
+const SECTION_OF = { general: "general", fx: "effects", attributePoints: "attributes", collapse: "attributes", rebirthTiers: "rebirths", otherStats: "other", inv: "inventory" };
+export function sectionOf(path) {
+  const top = String(path).split(/[.[]/)[0];
+  return `ps-${/^attributes.*\brebirth\b/.test(path) ? "rebirths" : SECTION_OF[top] ?? top}`;
+}
+
+/** "Health, Mana, Stamina +2": what a folded section holds. */
+const names = (list, max = 5) => list.slice(0, max).map((e) => e.label).join(", ") + (list.length > max ? ` +${list.length - max}` : "");
 
 const opts = (values, selected, label, disabled = () => false) =>
   values.map((v) => ({ value: v, label: label(v), selected: v === selected, disabled: disabled(v) && v !== selected }));
 
 /**
- * View model for the Player Sheet settings window (spec progression R44-R64). Pure.
- * @param {{ draft, errors: Record<string,string>, dirty: boolean, open: Record<string,string>, localize }} a
+ * View model for the character sheet rules in the Buxa settings window (spec progression R44-R64). Pure.
+ * @param {{ draft, errors: Record<string,string>, open: Record<string,string>, localize }} a
  */
-export function prepareSettingsView({ draft, inv = null, loot = null, errors = {}, dirty, open = {}, localize: L, actors = [] }) {
-  const err = (path) => errors[path] ?? "";
+export function prepareSettingsView({ draft, inv = null, loot = null, errors = {}, open = {}, localize: L, actors = [] }) {
+  const err = (path) => errors[path] ?? errors[path.replace(/\[(\d+)\]/g, ".$1")] ?? "";
   const abilityLabel = (a) => `${L(`BUXA.PS.AbilityName.${a}`)} (${a})`;
   const attrOpts = (selected, none = true) => [
     ...(none ? [{ value: "", label: L("BUXA.PS.None"), selected: !selected }] : []),
     ...draft.attributes.map((a) => ({ value: a.id, label: a.label, selected: a.id === selected }))
   ];
-  const counts = { fields: draft.fields.length, resources: draft.resources.length, attributes: draft.attributes.length, proficiencies: draft.proficiencies.entries.length, calculated: (draft.calculated ?? []).length || null };
+  const off = L("BUXA.Set.Off");
+  const { damageReduction: dr, initiative } = draft.otherStats;
   return {
-    dirty,
-    errorCount: Object.keys(errors).length,
-    errorList: Object.entries(errors).map(([path, msg]) => errorInWords(path, msg, draft, L)),
-    nav: SECTIONS.map((id) => ({ id, label: L(`BUXA.PS.Section.${id}`), count: counts[id] ?? null })),
     d: draft,
+    // What each section holds, on its head.
+    sub: {
+      fields: names(draft.fields), level: draft.level.custom?.enabled ? draft.level.custom.label : draft.level.enabled ? "" : off,
+      resources: names(draft.resources), attributes: names(draft.attributes, 6), calculated: names(draft.calculated ?? []),
+      proficiencies: draft.proficiencies.enabled ? names(draft.proficiencies.entries) : off,
+      rebirths: names(draft.attributes.filter((a) => a.rebirth?.enabled), 6) || off,
+      other: [dr.enabled && L("BUXA.PS.DR"), initiative.enabled && L("BUXA.PS.Initiative")].filter(Boolean).join(", ") || off,
+      loot: !loot || loot.looting ? "" : off
+    },
+    errTab: err("general.tabLabel"), errLevel: err("level.label"),
+    errInvSize: err("inv.slots") || err("inv.columns") || err("inv.rows"), errInvCap: err("inv.weight.capacity"),
+    errLootDist: err("loot.lootDistance"), errDropDist: err("loot.dropRange.distance"), errBeamH: err("loot.beamHeight"),
     // ADR 0018: named formulas (the formula boxes are drawn by formula-box.mjs after render).
     calculated: (draft.calculated ?? []).map((c, i) => ({ ...c, i, show: c.show !== false, errLabel: err(`calculated[${i}].label`), errFormula: err(`calculated[${i}].formula`) })),
     numberDisplay: opts(NUMBER_DISPLAY, draft.general.numberDisplay, (v) => L(`BUXA.PS.Number.${v}`)),
@@ -35,7 +52,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     fields: draft.fields.map((f, i) => ({ ...f, i, isName: f.id === "name", isDna: f.type === "dna",
       types: opts(["text", "dna"], f.type ?? "text", (v) => L(`BUXA.PS.FieldTypes.${v}`)),
       switches: opts(["player", "gm", "effect"], f.switch ?? "player", (v) => L(`BUXA.PS.FieldSwitches.${v}`)), canRemove: canRemove(draft, "fields", f.id), errLabel: err(`fields[${i}].label`), errWidth: err(`fields[${i}].width`) })),
-    fieldBar: draft.fields.map((f) => ({ width: f.width, isName: f.id === "name" })),
+    fieldBar: draft.fields.map((f) => ({ width: Math.min(12, Math.max(2, Number(f.width) || 2)), label: f.label, isName: f.id === "name" })),
     permission: opts(["gm", "owner"], draft.level.permission, (v) => L(`BUXA.PS.Permission.${v}`)),
     resources: draft.resources.map((r, i) => {
       const taken = takenLinks(draft, r.id);
@@ -47,6 +64,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
         errMaxAttr: err(`resources[${i}].maxAttr.id`) || err(`resources[${i}].maxAttr.per`) || err(`resources[${i}].maxAttr.gain`), maxIsFormula: r.maxSource === "formula", maxFormula: r.maxFormula ?? "", errMax: err(`resources[${i}].maxFormula`),
         linkText: L(`BUXA.PS.Link.${r.link}`),
         links: opts(RESOURCE_LINKS.filter((x) => x !== "hp"), r.link, (v) => L(`BUXA.PS.Link.${v}`), (v) => taken.has(v)),
+        restores: r.levelUp.restore !== "none", restoreAmounts: ["flat", "percent"].includes(r.levelUp.restore), restorePercent: r.levelUp.restore === "percent",
         restore: opts(RESTORE_MODES, r.levelUp.restore, (v) => L(`BUXA.PS.RestoreMode.${v}`)),
         errLink: err(`resources[${i}].link`), errLabel: err(`resources[${i}].label`),
         // Owner 2026-11-23: who has it (everyone / chosen / no one; items and skills can enable it). Health: everyone.
@@ -54,7 +72,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
           const h = holdersOf(r);
           const chosen = new Set(h.actors);
           return {
-            fixed: r.id === "hp", mode: h.mode, some: h.mode === "some", summary: L(`BUXA.PS.Who.sum.${h.mode}`),
+            fixed: r.id === "hp", mode: h.mode, some: h.mode === "some", summary: h.mode === "some" ? `${h.actors.length} ${L("BUXA.PS.Who.count")}` : L(`BUXA.PS.Who.sum.${h.mode}`),
             modes: HOLDER_MODES.map((m) => ({ value: m, label: L(`BUXA.PS.Who.${m}`), on: m === h.mode })),
             chosen: h.actors.map((id) => ({ id, name: actors.find((a) => a.id === id)?.name ?? L("BUXA.PS.Who.gone") })),
             groups: [["character", L("BUXA.PS.Who.characters")], ["npc", L("BUXA.PS.Who.npcs")]].map(([type, label]) => ({
@@ -104,7 +122,6 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     invModes: inv ? opts(["simple", "complex"], inv.mode, (v) => L(`BUXA.PS.InvMode.${v}`)) : [],
     invComplex: inv?.mode === "complex",
     loot,
-    lootLooks: loot ? opts(["pillar", "off"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : [],
     lootBeamFrom: loot ? opts(["none", ...RARITIES, ...(isAnimated(loot.beamFrom) ? [loot.beamFrom] : [])], loot.beamFrom, (v) => (v === "none" ? L("BUXA.PS.BeamNever") : L(`BUXA.Rarity.${v}`))) : [],
     lootNames: loot ? opts(["held", "hover", "always"], loot.names, (v) => L(`BUXA.PS.LootNames.${v}`)) : []
   };
@@ -119,7 +136,7 @@ export function errorInWords(path, msg, draft, L) {
   const has = (k) => { const t = L(k); return t && t !== k ? t : ""; };
   const parts = String(path).replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
   const top = parts[0];
-  const section = has(`BUXA.PS.Section.${top}`) || top;
+  const section = has(`BUXA.Set.Sec.${sectionOf(path)}`) || top;
   const at = parts.findIndex((p) => /^\d+$/.test(p));
   const list = top === "proficiencies" ? draft?.proficiencies?.entries : draft?.[top];
   const row = at >= 0 && Array.isArray(list) ? list[Number(parts[at])] : null;

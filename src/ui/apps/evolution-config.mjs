@@ -37,7 +37,7 @@ export function buildEvolutionConfigView(draft, ui, o) {
     ...rarityLists(L, evo.rarity),
     show: seg(`${base}.show`, SHOW.filter((v) => v !== "noReward" || evo.show === "noReward"), evo.show, (v) => L(`BUXA.Evo.Cfg.show.${v}`)),
     needs: seg(`${base}.needs.mode`, ["all", "count"], evo.needs?.mode ?? "all", (v) => L(`BUXA.Evo.Cfg.needs.${v}`)),
-    needsCount: evo.needs?.mode === "count", needsN: evo.needs?.n ?? 1,
+    needsCount: evo.needs?.mode === "count", needsN: evo.needs?.n ?? 1, needsMax: Math.max(1, quests.filter((x) => !x.optional).length),
     needsOf: F("BUXA.Evo.Cfg.ofQuests", { n: quests.filter((x) => !x.optional).length }),
     inOrder: evo.inOrder === true,
     after: [{ value: "", label: L("BUXA.Evo.Cfg.afterNone"), selected: !evo.after }, ...others.map((x) => ({ value: x.id, label: x.name || L("BUXA.Evo.Cfg.unnamed"), selected: x.id === evo.after }))],

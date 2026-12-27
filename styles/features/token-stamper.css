@@ -93,5 +93,5 @@
   .bxf .window-content .bxf-tg__head input[type="text"] { flex: 1 1 auto; width: auto; min-width: 0; height: 30px; border-radius: 0; }
   .bxf .window-content .bxf-tg__head input[type="color"] { flex: 0 0 34px; width: 34px; height: 30px; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; cursor: pointer; }
   @container (max-width: 700px) { .bxf .bxf-tg__edit { grid-template-columns: 1fr; } .bxf .bxf-tg__big { flex-direction: row; align-items: center; } .bxf .bxf-tg__big canvas { width: 120px; height: 120px; } }
-  .bxf .bxf-set__tghead { margin-top: 8px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-set__tghead { margin-top: 8px; color: var(--bxf-text-body); font: 600 13px var(--bxf-font-sans); }
 }

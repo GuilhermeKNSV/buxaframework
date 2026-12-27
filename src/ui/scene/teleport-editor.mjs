@@ -12,6 +12,6 @@ export function teleportFields(t, z, { L, esc }) {
     + `<span class="bxf-gmd__two"><b>${esc(t.name)}</b>${where ? `<small>${esc(where)}</small>` : ""}</span>${btn("tp-link", L("BUXA.TpLink.Change"))}${cross("tp-unlink", L("BUXA.TpLink.Unlink"))}</div>`;
   if (t.gone || !z) return card;
   const field = z.type === "ask" ? "text" : "button";
-  return `${card}<div class="bxf-gmd__stack"><span>${esc(L("BUXA.TpLink.When"))}</span>${seg("tp-type", ["ask", "button"].map((k) => [k, L(`BUXA.Zone.Type.${k}`)]), z.type, { label: L("BUXA.TpLink.When") })}</div>
-<label class="bxf-gmd__field"><span>${esc(L(field === "text" ? "BUXA.Zone.Text" : "BUXA.Zone.Button"))}</span><input class="bxf-k-in" type="text" data-text="tp-${field}" value="${esc(z[field])}" maxlength="120" placeholder="${esc(L(field === "text" ? "BUXA.Zone.Ask" : "BUXA.Zone.Go"))}"></label>${flip("tp-fade", z.fade, L("BUXA.Zone.Fade"))}`;
+  return `${card}<div class="bxf-gmd__stack"><span>${esc(L("BUXA.TpLink.When"))}</span>${seg("tp-type", ["instant", "ask", "button"].map((k) => [k, L(`BUXA.Zone.Type.${k}`)]), z.type, { label: L("BUXA.TpLink.When") })}</div>
+${z.type === "instant" ? "" : `<label class="bxf-gmd__field"><span>${esc(L(field === "text" ? "BUXA.Zone.Text" : "BUXA.Zone.Button"))}</span><input class="bxf-k-in" type="text" data-text="tp-${field}" value="${esc(z[field])}" maxlength="120" placeholder="${esc(L(field === "text" ? "BUXA.Zone.Ask" : "BUXA.Zone.Go"))}"></label>`}${flip("tp-fade", z.fade, L("BUXA.Zone.Fade"))}`;
 }

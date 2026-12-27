@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { placeCards } from "../../core/effects/display.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 
-const HEADER = ".bxf-ps__head";
+const HEADER = ".bxf-ps__tabs";
 
 /**
  * The effect cards beside an open Buxa actor sheet (M5-7; spec effects R28, R38, R40–R42; design m5/EffectCards).

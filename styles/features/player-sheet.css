@@ -11,12 +11,6 @@
     background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-accent) 8%, transparent), transparent);
   }
   /* Round portrait with a round level badge on its corner (owner choice C, 2026-11-08) */
-  .bxf .bxf-ps__avatar { position: relative; width: 84px; height: 84px; flex: none; }
-  .bxf .window-content .bxf-ps__portrait {
-    width: 84px; height: 84px; justify-content: center; border-radius: 50%; overflow: hidden;
-    background: var(--bxf-surface-2); border: 2px solid var(--bxf-line-strong); box-shadow: 0 0 0 3px var(--bxf-surface-0), 0 0 0 4px color-mix(in srgb, var(--bxf-accent) 40%, transparent);
-  }
-  .bxf .bxf-ps__portrait img { width: 100%; height: 100%; object-fit: cover; border: none; border-radius: 50%; }
   .bxf .bxf-ps__badge {
     position: absolute; right: -6px; bottom: -6px; min-width: 34px; height: 34px; padding: 0 4px; box-sizing: border-box; border-radius: 17px;
     display: flex; align-items: center; justify-content: center;
@@ -26,24 +20,10 @@
   .bxf .bxf-ps__badge b { font: 700 18px/1 var(--bxf-font-display); color: var(--bxf-accent); font-variant-numeric: tabular-nums; }
   /* ADR 0018: a named progression (Power Level) shows its name over the number. */
   .bxf .bxf-ps__badge.has-caption { flex-direction: column; gap: 1px; height: auto; min-width: 56px; max-width: 96px; padding: 3px 8px; border-radius: 0; right: 50%; bottom: -46px; transform: translateX(50%); }
-  .bxf .bxf-ps__badge-cap { font: 700 8.5px/1.1 var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-accent); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   /* Owner 2026-12-12: < > under the level badge (remove, add). */
-  .bxf .bxf-ps__lvl-ctl { position: absolute; right: -6px; top: calc(100% + 10px); width: 40px; display: flex; justify-content: space-between; }
-  .bxf .bxf-ps__lvl-ctl.is-low { right: 50%; top: calc(100% + 50px); width: 56px; transform: translateX(50%); }
   .bxf .window-content .bxf-ps__lvl-btn { width: 18px; height: 18px; padding: 0; justify-content: center; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink-muted); }
   .bxf .window-content .bxf-ps__lvl-btn svg { width: 5px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   /* Owner 2026-12-12: damage reduction and initiative sit above the portrait, not on it. */
-  .bxf .bxf-ps__avatar:has(.bxf-ps__chip) { align-self: flex-start; margin-top: 28px; }
-  .bxf .bxf-ps__avatar:has(.bxf-ps__chip):has(.has-caption) { margin-bottom: 44px; }
-  .bxf .bxf-ps__chip { position: absolute; top: -29px; height: 22px; min-width: 22px; box-sizing: border-box; padding: 0 5px; display: flex; align-items: center; gap: 4px; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line-strong); color: var(--bxf-text-strong); font: 700 12px/1 var(--bxf-font-sans); font-variant-numeric: tabular-nums; }
-  .bxf .bxf-ps__chip.is-dr { left: 0; }
-  .bxf .bxf-ps__chip.is-dr.is-plus input:not(:focus) { color: var(--bxf-valid); }
-  .bxf .bxf-ps__chip.is-init { right: 0; }
-  .bxf .bxf-ps__chip i { font-size: 10px; color: var(--bxf-ink-muted); }
-  .bxf .bxf-ps__chip.is-init i { color: var(--bxf-accent); }
-  .bxf .window-content .bxf-ps__chip input { width: 3ch; height: 18px; padding: 0; border: none; background: transparent; color: inherit; font: inherit; text-align: center; -moz-appearance: textfield; }
-  .bxf .bxf-ps__chip input::-webkit-inner-spin-button, .bxf .bxf-ps__chip input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .bxf .bxf-ps__chip:focus-within { border-color: var(--bxf-accent); }
   .bxf .window-content .bxf-ps__lvl-btn:hover:not(:disabled) { border-color: var(--bxf-accent); color: var(--bxf-accent); }
   .bxf .window-content .bxf-ps__lvl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .bxf .bxf-ps__fields { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
@@ -83,7 +63,6 @@
   /* Resources */
   .bxf .bxf-ps__resources { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
   .bxf .bxf-ps__res { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .bxf .bxf-ps__res-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .bxf .window-content .bxf-ps__res-name { flex: 1; min-width: 0; height: 22px; }
   .bxf .window-content .bxf-ps__res-in {
     width: 46px; height: 22px; box-sizing: border-box; padding: 0 4px; text-align: center;
@@ -105,8 +84,6 @@
   .bxf .bxf-ps__points.is-flash { animation: bxf-flash-text 0.9s ease-out; }
   @keyframes bxf-flash-text { 25% { filter: brightness(1.6) drop-shadow(0 0 10px var(--bxf-accent)); } 100% { filter: none; } }
   .bxf .bxf-ps__points.has-points span { color: color-mix(in srgb, var(--bxf-accent) 75%, white); }
-  .bxf .bxf-ps__box-head .bxf-ps__points { margin-left: auto; height: auto; }
-  .bxf .bxf-ps__box-head .bxf-ps__points b { font-size: 20px; }
   .bxf .bxf-ps__attrs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .bxf .bxf-ps__attr { --tier: var(--bxf-line-strong); position: relative; background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); border-left: 3px solid var(--tier); }
   .bxf .bxf-ps__attr.is-ready { border-color: color-mix(in srgb, var(--bxf-accent) 60%, transparent); border-left-color: var(--tier); }
@@ -125,8 +102,6 @@
   .bxf .has-tier .bxf-ps__tier { border-color: color-mix(in srgb, var(--tier) 55%, transparent); }
   .bxf .has-tier .bxf-ps__tier b, .bxf .has-tier .bxf-ps__tier small { color: var(--tier); }
   .bxf .window-content .bxf-ps__attr-name { flex: 0 1 auto; min-width: 0; height: 28px; font: 700 16px/1.2 var(--bxf-font-sans); color: var(--bxf-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf .bxf-ps__roll { flex: none; margin-right: auto; display: inline-flex; align-items: baseline; gap: 6px; font: 600 14px/1 var(--bxf-font-sans); font-variant-numeric: tabular-nums; color: var(--bxf-ink-muted); white-space: nowrap; }
-  .bxf .bxf-ps__roll b { font-weight: 700; color: var(--bxf-accent); }
   .bxf .has-tier .bxf-ps__attr-name { color: color-mix(in srgb, var(--tier) 60%, var(--bxf-text-strong)); }
   .bxf .window-content .bxf-ps__val {
     position: relative; width: 78px; height: 28px; flex: none; justify-content: center; background: var(--bxf-surface-0);
@@ -137,18 +112,8 @@
   .bxf .bxf-ps__attr-more { display: none; flex-direction: column; gap: 10px; padding: 12px 12px 14px 60px; border-top: 1px solid var(--bxf-line); font-size: 12px; color: var(--bxf-ink-muted); }
   /* Attribute breakdown: where value, modifier and dice come from */
   .bxf .bxf-bd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .bxf .bxf-bd__group { display: flex; flex-direction: column; min-width: 0; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
-  .bxf .bxf-bd__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--bxf-line); }
-  .bxf .bxf-bd__head b { font: 700 18px/1 var(--bxf-font-display); color: var(--bxf-text-strong); font-variant-numeric: tabular-nums; }
   .bxf .bxf-bd__row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-top: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); }
   .bxf .bxf-bd__row:first-of-type { border-top: none; }
-  .bxf .bxf-bd__img { width: 24px; height: 24px; flex: none; object-fit: cover; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); }
-  .bxf .bxf-bd__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .bxf .bxf-bd__label > span { color: var(--bxf-ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf .bxf-bd__label small { font-size: 11px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-bd__row.is-item .bxf-bd__label > span { color: var(--bxf-text-strong); font-weight: 600; }
-  .bxf .bxf-bd__val { font: 700 15px/1 var(--bxf-font-display); color: var(--bxf-ink); font-variant-numeric: tabular-nums; }
-  .bxf .bxf-bd__row.is-item .bxf-bd__val { color: var(--bxf-bonus); }
   .bxf .bxf-ps__ready { display: flex; align-items: center; gap: 12px; color: var(--bxf-accent); }
   @container (max-width: 720px) { .bxf .bxf-bd { grid-template-columns: minmax(0, 1fr); } .bxf .bxf-ps__attr-more { padding-left: 12px; } }
   .bxf .bxf-ps__attr.is-open .bxf-ps__attr-more { display: flex; }
@@ -163,19 +128,12 @@
   .bxf .bxf-ps__attr.is-ready .bxf-ps__cycle i { background: var(--bxf-accent); }
 
   /* Stats page */
-  .bxf .bxf-ps__stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  .bxf .bxf-ps__box { background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); min-width: 0; }
-  .bxf .bxf-ps__box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
   .bxf .bxf-ps__prow { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-top: 1px solid var(--bxf-line); font-size: 14px; }
-  .bxf .bxf-ps__box > .bxf-ps__prow:first-child { border-top: none; }
   .bxf .bxf-ps__ptag { flex: none; font: 600 12px/1 var(--bxf-font-sans); color: var(--bxf-ink-muted); white-space: nowrap; }
   .bxf .bxf-ps__pstep { margin-left: auto; flex: none; display: flex; align-items: center; gap: 6px; }
   .bxf .bxf-ps__pval { min-width: 40px; text-align: center; font: 700 16px/1 var(--bxf-font-sans); font-variant-numeric: tabular-nums; color: var(--bxf-text-strong); }
   .bxf .window-content .bxf-ps__prow .bxf-ps__attr-name { flex: 0 1 auto; height: 28px; font-size: 14px; font-weight: 600; }
   .bxf .bxf-ps__empty { margin: 0; padding: 14px; color: var(--bxf-ink-muted); }
-  @container (max-width: 640px) {
-    .bxf .bxf-ps__stats { grid-template-columns: minmax(0, 1fr); }
-  }
   .bxf-player-sheet .window-content { container-type: inline-size; }
 
   /* Roll + flash when a number changes (R70, owner choice) */

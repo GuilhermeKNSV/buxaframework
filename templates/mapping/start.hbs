@@ -1,0 +1,67 @@
+{{!-- Buxa Mapping's first window (board 135 d). Context `m` (ui/mapping/start-window). --}}
+<form class="bxf-new bxf-map__form" autocomplete="off">
+  {{#if m.start}}
+  <div class="bxf-new__body">
+    <div class="bxf-map__drop">
+      <i class="fa-solid fa-file-import" inert></i>
+      <b>{{localize "BUXA.Mapping.Drop"}}</b>
+      <span>{{localize "BUXA.Mapping.Kinds"}}</span>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfMapPick">{{localize "BUXA.Mapping.Choose"}}</button>
+      <input type="file" accept=".json,.dd2vtt,.uvtt,.df2vtt" multiple hidden>
+    </div>
+    {{#if m.where}}
+    <div class="bxf-map__line"><b>{{localize "BUXA.Mapping.PutIn"}}</b><span class="bxf-seg">{{#each m.where.opts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="bxfMapSet" data-key="{{key}}" data-value="{{id}}" aria-pressed="{{on}}" aria-label="{{label}}">{{label}}</button>{{/each}}</span></div>
+    {{/if}}
+  </div>
+  <div class="bxf-new__foot bxf-map__foot">{{#if m.here}}<button type="button" class="bxf-btn" data-action="bxfMapEdit">{{localize "BUXA.Mapping.Edit.This"}}</button>{{/if}}<button type="button" class="bxf-btn" data-action="bxfMapBlank">{{localize "BUXA.Mapping.Blank"}}</button></div>
+  {{/if}}
+
+  {{#if m.blank}}
+  <div class="bxf-new__body">
+    <div><label class="bxf-new__lbl" for="bxf-map-name">{{localize "BUXA.Mapping.Name"}}</label>
+      <input id="bxf-map-name" class="bxf-new__name" type="text" name="name" value="{{m.name}}" maxlength="80" placeholder="{{localize "BUXA.Mapping.BlankName"}}" autofocus></div>
+    <div class="bxf-map__line"><b>{{localize "BUXA.Mapping.Squares"}}</b><span class="bxf-map__size"><input type="number" name="w" value="{{m.w}}" min="5" max="200" step="1" aria-label="{{localize "BUXA.Mapping.Width"}}"><i inert>×</i><input type="number" name="h" value="{{m.h}}" min="5" max="200" step="1" aria-label="{{localize "BUXA.Mapping.Height"}}"></span></div>
+  </div>
+  <div class="bxf-new__foot bxf-map__foot"><button type="button" class="bxf-btn" data-action="bxfMapBack">{{localize "BUXA.Mapping.Back"}}</button><button type="submit" class="bxf-btn bxf-btn--primary">{{localize "BUXA.Mapping.Create"}}</button></div>
+  {{/if}}
+
+  {{#if m.busy}}
+  <div class="bxf-new__body"><div class="bxf-map__work" role="status"><b>{{m.busy.text}}</b><span><i style="--p: 0.05"></i></span></div></div>
+  {{/if}}
+
+  {{#if m.old}}
+  <div class="bxf-new__body bxf-map__lines">
+    <div class="bxf-map__line"><b>{{localize "BUXA.Mapping.Changed"}}</b><em>{{m.old.changed}}</em></div>
+    <div class="bxf-map__line"><b>{{localize "BUXA.Mapping.ByHand"}}</b><em>{{m.old.hand}} · {{localize "BUXA.Mapping.AllStay"}}</em></div>
+    {{#if m.old.changed}}
+    <div class="bxf-map__line"><b>{{localize "BUXA.Mapping.WhatChanged"}}</b><span class="bxf-seg">{{#each m.old.opts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="bxfMapSet" data-key="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></div>
+    {{/if}}
+  </div>
+  <div class="bxf-new__foot bxf-map__foot"><button type="button" class="bxf-btn" data-action="bxfMapBack">{{localize "BUXA.Mapping.Back"}}</button><button type="button" class="bxf-btn" data-action="bxfMapCopy">{{localize "BUXA.Mapping.Copy"}}</button><button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfMapGo">{{localize "BUXA.Mapping.ImportAgain"}}</button></div>
+  {{/if}}
+
+  {{#if m.many}}
+  <div class="bxf-new__body">
+    <div class="bxf-map__scroll"><table class="bxf-map__table">
+      <thead><tr><th>{{localize "BUXA.Mapping.Map"}}</th><th>{{localize "BUXA.Mapping.Walls"}}</th><th>{{localize "BUXA.Mapping.Doors"}}</th><th>{{localize "BUXA.Mapping.Windows"}}</th><th>{{localize "BUXA.Mapping.Lights"}}</th></tr></thead>
+      <tbody>{{#each m.many.rows}}<tr><th>{{name}}</th>{{#each cells}}<td{{#if zero}} class="is-zero"{{/if}}>{{n}}</td>{{/each}}</tr>{{/each}}</tbody>
+    </table></div>
+    {{#if m.many.warn}}<ul class="bxf-map__notes">{{#each m.many.warn}}<li class="is-warn"><i class="fa-solid fa-triangle-exclamation" inert></i>{{this}}</li>{{/each}}</ul>{{/if}}
+  </div>
+  <div class="bxf-new__foot bxf-map__foot">{{#if m.many.rows}}<button type="button" class="bxf-btn" data-action="bxfMapClear">{{localize "BUXA.Mapping.Clear.Menu"}}</button>{{/if}}<button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfMapClose">{{localize "BUXA.Mapping.Close"}}</button></div>
+  {{/if}}
+
+  {{#if m.rep}}
+  <div class="bxf-new__body">
+    <table class="bxf-map__table">
+      <thead><tr><th>{{localize "BUXA.Mapping.Level"}}</th><th>{{localize "BUXA.Mapping.Walls"}}</th><th>{{localize "BUXA.Mapping.Doors"}}</th><th>{{localize "BUXA.Mapping.Windows"}}</th><th>{{localize "BUXA.Mapping.Lights"}}</th></tr></thead>
+      <tbody>{{#each m.rep.rows}}<tr><th>{{name}}</th>{{#each cells}}<td{{#if zero}} class="is-zero"{{/if}}>{{n}}</td>{{/each}}</tr>{{/each}}</tbody>
+    </table>
+    <ul class="bxf-map__notes">
+      {{#each m.rep.warn}}<li class="is-warn"><i class="fa-solid fa-triangle-exclamation" inert></i>{{this}}</li>{{/each}}
+      {{#each m.rep.good}}<li><i class="fa-solid fa-image" inert></i>{{this}}</li>{{/each}}
+    </ul>
+  </div>
+  <div class="bxf-new__foot bxf-map__foot"><button type="button" class="bxf-btn" data-action="bxfMapClear">{{localize "BUXA.Mapping.Clear.Menu"}}</button><button type="button" class="bxf-btn" data-action="bxfMapEdit">{{localize "BUXA.Mapping.Edit.Open"}}</button><button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfMapView">{{localize "BUXA.Mapping.View"}}</button></div>
+  {{/if}}
+</form>

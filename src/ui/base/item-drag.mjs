@@ -261,6 +261,7 @@ export function makeItemDrag(root, o) {
         tip.className = "bxf-eq__tip";
         tip.textContent = o.explain(ev.verdict.reason);
         ev.slot.el.append(tip);
+        keepInWindow(tip);
       }
       return;
     }
@@ -290,7 +291,15 @@ export function makeItemDrag(root, o) {
       tip.style.left = `${Math.max(0, tx) * c}px`;
       tip.style.top = `${Math.max(0, ty) * c - 24}px`;
       foot.append(tip);
+      keepInWindow(tip);
     }
+  }
+
+  /** The reason beside a refused place slides sideways so its window never cuts it. */
+  function keepInWindow(tip) {
+    const w = tip.closest(".window-content")?.getBoundingClientRect(), r = tip.getBoundingClientRect();
+    const by = !w ? 0 : r.left < w.left + 6 ? w.left + 6 - r.left : Math.min(0, w.right - 6 - r.right);
+    if (by) tip.style.marginLeft = `${by}px`;
   }
 
   /** Animate the ghost; cancelled if the drag is cut short. */

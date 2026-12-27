@@ -19,7 +19,7 @@ import { readSceneButtons, storageButtonOf, buttonGap } from "../core/scene/butt
  *         foundry: { doc(uuid), user(id), grid(scene), chat(text, actor)? }, newId(), logger }
  */
 export function createBagAccess({ gateway, authority, inventory, loot, getRules, foundry: F, newId, logger }) {
-  const { lootOf, writeLoot, requester, tokenCenter, reject, saleCheck, unseen } = loot.internals;
+  const { lootOf, writeLoot, requester, tokenCenter, reject, saleCheck, unseen, otherFloor, reachPoint } = loot.internals;
   // Who opened which ground bag this session (GM memory: a page reload asks again, the key's rule doesn't run twice
   // when the bag stays unlocked).
   const granted = new Set();
@@ -102,9 +102,10 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     notShut(user, scene, record);
     const grid = F.grid(scene);
     const button = buttonFor(scene, record);
+    if (!user.isGM && !button && otherFloor(scene, token, record)) reject("too-far");
     if (!user.isGM && !button && unseen(scene, token, record)) reject("not-seen");
     // Through a map button: its own reach, measured to the button like the click was. Else the pickup distance to the bag.
-    const away = () => (button ? (buttonGap(button, tokenCenter(token, grid), grid.size) / grid.size) * grid.distance : distanceUnits(tokenCenter(token, grid), centerOf(record), grid.size, grid.distance));
+    const away = () => (button ? (buttonGap(button, tokenCenter(token, grid), grid.size) / grid.size) * grid.distance : distanceUnits(tokenCenter(token, grid), reachPoint(record, tokenCenter(token, grid)), grid.size, grid.distance));
     const opening = openingOf(rules.storage);
     const ownerOf = record.origin ? await F.doc(String(record.origin).split(".Item.")[0]) : null;
     const flags = record.data.flags?.[MODULE_ID] ?? {};
@@ -291,7 +292,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     const item = lootOf(scene).items[payload.itemRecordId] ?? reject("gone");
     if (item.id === record.id) reject("bag-cycle");
     // Same rules as picking it up (loot handlePickup): a locked or for-sale item stays on the map for players.
+    if (item.pinned) reject("pinned");
     if (item.locked && !user.isGM) reject("locked");
+    if (!user.isGM && otherFloor(scene, token, item)) reject("too-far");
     if (item.invisible && !user.isGM) reject("invisible");
     if (!user.isGM && unseen(scene, token, item)) reject("not-seen");
     if (!user.isGM && saleCheck?.(scene, item)) reject("for-sale");
@@ -320,7 +323,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     // A map point from a request: two finite numbers (NaN saved in the scene would damage all its loot).
     if (p != null && !(Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))) reject("bad-point");
     const point = clampInside(p != null ? { x: Number(p.x), y: Number(p.y) } : centerOf(record), grid.size, grid.rect);
-    const rec = makeRecord({ id: newId(), data: out.data, quantity: out.data.system?.quantity ?? 1, point, size: grid.size, origin: null, at: Date.now() });
+    const rec = makeRecord({ id: newId(), data: out.data, quantity: out.data.system?.quantity ?? 1, point, size: grid.size, origin: null, at: Date.now(), level: record.level });
     await writeBoth(scene, record, (_packed, items) => ({ packed: out.rest, items: { ...items, [rec.id]: rec } }), "bag-drop-out");
     return { recordId: rec.id, name: rec.name };
   }

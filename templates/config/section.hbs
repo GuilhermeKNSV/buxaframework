@@ -1,0 +1,5 @@
+{{!-- One folding section of a Configure page (docs/config-rework-plan.md). Block partial "bxf-cfg-sec": sec = one of nav.sec. --}}
+{{#if sec}}<section class="bxf-csec{{#if sec.open}} is-open{{/if}}{{#if sec.solo}} is-solo{{/if}}{{#if sec.err}} is-bad{{/if}}" data-cfg-sec="{{sec.tab}}" data-cfg-fold="{{sec.tab}}">
+  {{#unless sec.solo}}<h3 class="bxf-csec__h"><button type="button" class="bxf-csec__head" data-cfg-toggle aria-expanded="{{#if sec.open}}true{{else}}false{{/if}}"><i class="bxf-csec__chev" aria-hidden="true"></i><b>{{sec.label}}</b><span class="bxf-csec__sub">{{sec.sub}}</span></button></h3>{{/unless}}
+  <div class="bxf-csec__body">{{> @partial-block}}</div>
+</section>{{/if}}

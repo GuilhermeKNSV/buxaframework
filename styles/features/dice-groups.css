@@ -145,26 +145,21 @@ body.bxf-tpicking #board { cursor: none; }
 .bxf .bxf-gscope__chip.is-on { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 18%, transparent); color: var(--bxf-ink); }
 
 /* ---------- Sheet: a small card per group ---------- */
-.bxf .bxf-grps { display: flex; flex-direction: column; gap: var(--bxf-space-2); }
-.bxf .bxf-grps__one {
-  display: flex; flex-direction: column; gap: var(--bxf-space-1); min-width: 0;
-  margin-left: calc(var(--depth, 0) * var(--bxf-space-4));
-}
-/* Owner 2026-12-13: groups are not boxed ("a black box looks ugly"); a thin line between them, follow-ups on a gold edge. */
-.bxf .bxf-grps__one + .bxf-grps__one { padding-top: var(--bxf-space-2); border-top: 1px solid var(--bxf-line); }
-/* Owner 2026-12-13: a lone group is not boxed; its dice sit like they did before groups. */
-.bxf .bxf-grps__one.is-follow { padding-left: var(--bxf-space-3); border-left: 2px solid var(--bxf-accent); }
-.bxf .bxf-grps__one.is-pick { cursor: pointer; }
+.bxf .bxf-grps { display: flex; flex-direction: column; gap: 14px; }
+.bxf .bxf-grps__one { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* A follow-up: indented with an edge in the rarity, its dice a size smaller. */
+.bxf .bxf-grps__one.is-follow { margin-top: -5px; margin-left: calc((var(--depth, 1) - 1) * 14px); padding: 2px 0 2px 13px; border-left: 3px solid var(--c, var(--bxf-accent)); }
+.bxf .bxf-grps__one.is-follow .bxf-roll:not(.is-size-big, .is-size-small) .bxf-roll__f { font-size: 21px; }
+.bxf .bxf-grps__one.is-pick { cursor: pointer; transition: background-color 0.12s ease-out, box-shadow 0.12s ease-out; }
+.bxf .bxf-grps__one.is-pick:hover { background: color-mix(in srgb, white 5%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, white 5%, transparent); }
 .bxf .bxf-grps__one.is-pick:hover .bxf-grps__name { color: var(--bxf-accent); }
-.bxf .bxf-grps__head { display: flex; align-items: baseline; gap: var(--bxf-space-2); min-width: 0; }
-.bxf .bxf-grps__name { font: 700 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.bxf .bxf-grps__arrow { color: var(--bxf-accent); font-weight: 700; }
-.bxf .bxf-grps__cost { margin-left: auto; flex: none; font-size: 12px; color: var(--bxf-penalty); }
-.bxf .bxf-grps__cond { flex: none; font-size: 12px; color: var(--bxf-ink-muted); }
-.bxf .bxf-grps__post, .bxf .bxf-grps__vs { font-size: 12.5px; font-weight: 700; color: var(--bxf-text-body); }
-.bxf .bxf-grps__trg { display: flex; flex-wrap: wrap; gap: 2px var(--bxf-space-2); font-size: 12px; color: var(--bxf-ink-muted); }
-.bxf .bxf-grps__fire { font-size: 12.5px; color: var(--bxf-text-body); }
-.bxf .bxf-grps__trg span:not(:last-child)::after { content: "·"; margin-left: var(--bxf-space-2); color: var(--bxf-ink-faint); }
+.bxf .bxf-grps__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.bxf .bxf-grps__name { font: 600 15px/1.35 var(--bxf-font-sans); color: var(--bxf-text-strong); overflow-wrap: anywhere; min-width: 0; }
+.bxf .bxf-grps__arrow { display: none; }
+.bxf .bxf-grps__cost { margin-left: auto; flex: none; font-size: 14px; color: var(--bxf-penalty); }
+.bxf .bxf-grps__cond { font-size: 14px; color: var(--bxf-ink-muted); }
+.bxf :is(.bxf-grps__post, .bxf-grps__vs, .bxf-grps__fire) { font: 400 14.5px/1.4 var(--bxf-font-sans); color: var(--bxf-text-body); }
+.bxf .bxf-grps__trg { display: flex; flex-wrap: wrap; gap: 0 12px; font: 400 14px/1.4 var(--bxf-font-sans); color: var(--bxf-ink-muted); }
 
 /* ---------- Follow-ups above the hotbar ---------- */
 .bxf-follow { position: fixed; z-index: 70; display: flex; flex-wrap: wrap; gap: var(--bxf-space-2); max-width: 70vw; pointer-events: none; }

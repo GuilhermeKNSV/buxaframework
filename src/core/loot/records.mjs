@@ -64,7 +64,7 @@ export function readLoot(stored) {
 }
 
 /** A record for an item put on the ground. `point` is where the artwork's centre goes (R12). */
-export function makeRecord({ id, data, quantity, point, size, origin, at }) {
+export function makeRecord({ id, data, quantity, point, size, origin, at, level = null }) {
   const rules = data?.flags?.buxaframework?.item;
   const rarity = cleanRarity(rules?.rarity, "common");
   const snapshot = notWorn(deepClone(data), { quantity });
@@ -72,7 +72,7 @@ export function makeRecord({ id, data, quantity, point, size, origin, at }) {
   return {
     id, rev: 0, x: point.x - size / 2, y: point.y - size / 2, size, rot: 0,
     quantity, name: String(data.name ?? "Item"), img: String(data.img ?? ""), rarity, data: snapshot,
-    origin: origin ?? null, at
+    origin: origin ?? null, at, ...(level ? { level } : {}) // its floor (core/loot/floor); none: every floor
   };
 }
 
@@ -126,5 +126,7 @@ export function publicView(rec) {
     quiet: rec.quiet === true,
     // Owner 2026-11-29 (GM drawer): invisible to players (grey for the GM) and locked against players' drags.
     invisible: rec.invisible === true, locked: rec.locked === true,
+    // Buxa Mapping: its floor, and storage fixed to the map.
+    level: rec.level ?? null, pinned: rec.pinned === true,
     bag: Array.isArray(rules?.storage?.compartments) && rules.storage.compartments.length ? { locked: Boolean(rules.storage.opening?.key) && rec.data?.flags?.buxaframework?.unlocked !== true } : null };
 }

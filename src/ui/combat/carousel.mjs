@@ -128,7 +128,10 @@ export function createCarousel({ env, progression, effects, registry, events = n
   /** Owner 2026-12-05: the "Game paused" tag sits under a top carousel instead of hidden behind it (styles/features/pause.css). */
   function mark() {
     const top = !root.hidden && root.dataset.pos !== "bottom";
-    env.document.documentElement.style.setProperty("--bxf-cr-bottom", top ? `${Math.round(root.getBoundingClientRect().bottom)}px` : "0px");
+    const box = root.getBoundingClientRect(), st = env.document.documentElement.style;
+    st.setProperty("--bxf-cr-bottom", top ? `${Math.round(box.bottom)}px` : "0px");
+    // The row of maps ends before it (styles/features/top-left.css).
+    st.setProperty("--bxf-cr-left", top ? `${Math.round(box.left)}px` : "9999px");
   }
   const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
 

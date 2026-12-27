@@ -4,7 +4,7 @@
 {{#if dna.show}}
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="dna">
   <div class="bxf-dna">
-  <div class="bxf-dna__cap"><span>{{localize "BUXA.Dna.FieldsCap"}}</span><i class="bxf-dna__rule"></i><em>{{localize "BUXA.Dna.PickHint"}}</em></div>
+  <h3 class="bxf-ps__h">{{localize "BUXA.Dna.FieldsCap"}}</h3>
   <div class="bxf-dna__fields">
     {{#each dna.fields}}
     <button type="button" class="bxf-dna__field{{#if active}} is-on{{/if}}{{#if selected}} is-picked{{/if}}{{#if locked}} is-locked{{/if}}" data-dna-field="{{id}}" aria-pressed="{{selected}}"{{#if active}} style="--r: {{active.color}}"{{/if}}>
@@ -15,8 +15,8 @@
     </button>
     {{/each}}
   </div>
-  <div class="bxf-dna__cap"><span>{{localize "BUXA.Dna.Collection"}} · {{dna.count}}</span><i class="bxf-dna__rule"></i></div>
-  <div class="bxf-dna__bar">
+  <div class="bxf-dna__head">
+    <h3 class="bxf-ps__h">{{localize "BUXA.Dna.Collection"}}</h3><small>{{dna.count}}</small>
     <label class="bxf-dna__find"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-dna-find value="{{dna.query}}" placeholder="{{localize "BUXA.Dna.Find"}}" aria-label="{{localize "BUXA.Dna.Find"}}"></label>
     {{#if dna.picked}}<span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if dna.picked.all}} is-on{{/if}}" data-dna-all="1" aria-pressed="{{dna.picked.all}}">{{localize "BUXA.Dna.All"}}</button><button type="button" class="bxf-seg__opt{{#unless dna.picked.all}} is-on{{/unless}}" data-dna-all="0">{{dna.picked.fitsLabel}}</button></span>{{/if}}
   </div>

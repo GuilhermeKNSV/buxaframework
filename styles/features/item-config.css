@@ -100,10 +100,6 @@
   .bxf .bxf-addrow:hover { color: var(--bxf-ink); border-color: var(--bxf-accent); }
   .bxf .bxf-addrow--inside { border-width: 1px 0 0; }
   .bxf .bxf-fn-dice { display: flex; flex-direction: column; gap: 16px; }
-  .bxf .bxf-config__fn { display: flex; flex-direction: column; gap: 16px; }
-  .bxf .bxf-config__fn[data-filter="dice"] .bxf-fn-bonuses, .bxf .bxf-config__fn[data-filter="dice"] .bxf-fn-effects,
-  .bxf .bxf-config__fn[data-filter="bonuses"] .bxf-fn-dice, .bxf .bxf-config__fn[data-filter="bonuses"] .bxf-fn-effects,
-  .bxf .bxf-config__fn[data-filter="effects"] .bxf-fn-dice, .bxf .bxf-config__fn[data-filter="effects"] .bxf-fn-bonuses { display: none; }
 
   /* narrow windows: bonus rows wrap into two lines and the column header hides (760: board 116's wider side) */
   @container (max-width: 760px) {
@@ -319,11 +315,6 @@
   .bxf .bxf-config__gl b { font-weight: 600; color: var(--bxf-text-body); }
   .bxf .bxf-config__gl em { font-style: normal; font-size: 11.5px; line-height: 1.35; color: var(--bxf-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bxf .bxf-config__group.is-active .bxf-config__gl b { color: var(--bxf-text-strong); }
-  .bxf .bxf-config__notused { margin: 10px 10px 2px; padding-top: 8px; border-top: 1px solid var(--bxf-line); font: 700 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-faint); }
-  .bxf .bxf-config__group.is-unused { height: 30px; font-size: 13px; }
-  .bxf .bxf-config__group.is-unused .bxf-config__gl b { font-weight: 500; color: var(--bxf-ink-faint); }
-  .bxf .bxf-config__group.is-unused:hover .bxf-config__gl b, .bxf .bxf-config__group.is-unused.is-active .bxf-config__gl b { color: var(--bxf-text-body); }
-  .bxf .bxf-config__plus { color: var(--bxf-ink-faint); }
 
   .bxf .bxf-cfgfind { position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 9px; height: 32px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
   .bxf .bxf-cfgfind > i { color: var(--bxf-ink-faint); font-size: 12px; }
@@ -335,61 +326,12 @@
   .bxf .bxf-cfgfind__row b { color: var(--bxf-accent); }
   .bxf .bxf-cfgfind__none { padding: 8px 9px; font-size: 12.5px; color: var(--bxf-ink-faint); }
   .bxf .bxf-cfgfind__flash { outline: 2px solid var(--bxf-accent); outline-offset: 2px; transition: outline-color 1.2s; }
-
-  /* One Function panel, four entries: show the part (and title) of the entry picked. */
-  .bxf .bxf-config__head [class*="bxf-fnt-"] { display: none; }
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-dice"].is-active) .bxf-fnt-dice,
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active) .bxf-fnt-cost,
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-fnt-bonuses,
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-fnt-stacks,
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-fnt-powers { display: inline; }
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-dice"].is-active) .bxf-config__fn :is(.bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects),
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-stacks, .bxf-fn-effects),
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-effects),
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks) { display: none; }
-  /* Cost to use shows only under its own entry. */
-  .bxf .bxf-config:not(:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active)) .bxf-config__fn .bxf-fn-cost,
-  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects) { display: none; }
-  /* A line's look editor belongs to dice and bonus lines. */
-  .bxf .bxf-config:has(.bxf-config__nav :is([data-bxf-tab="fn-cost"], [data-bxf-tab="fn-stacks"], [data-bxf-tab="fn-powers"]).is-active) .bxf-config__main .bxf-style-panel { display: none; }
 }
 
 /* Board 92: a roll's cost and how a use rolls several. */
 @layer bxf.features {
   /* Owner 2026-12-05: a cost as a percent or a roll. */
   .bxf .window-content .bxf-costroll { width: 96px; max-width: 96px; flex: 0 0 96px; }
-}
-
-/* Board 116 A (owner 2026-12-12): categories on the left, the open category's pages beside them. */
-@layer bxf.features {
-  .bxf .bxf-config__cats { display: flex; flex-flow: row wrap; gap: 0; margin: 2px 0 4px; border-bottom: 1px solid var(--bxf-line); }
-  .bxf .window-content .bxf-config__cat { display: flex; align-items: center; gap: 4px; width: auto; min-height: 28px; height: auto; padding: 4px 6px; border: 0; border-radius: 0; background: none; color: var(--bxf-ink-muted); text-align: left; cursor: pointer; transition: none; font: 12.5px var(--bxf-font-sans); }
-  .bxf .window-content .bxf-config__cat:hover { background: var(--bxf-surface-1); }
-  .bxf .bxf-config__cat .bxf-config__gl em { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="basic"]) .bxf-config__cat[data-cfg-cat="basic"],
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="effects"]) .bxf-config__cat[data-cfg-cat="effects"],
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="gear"]) .bxf-config__cat[data-cfg-cat="gear"],
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="secrets"]) .bxf-config__cat[data-cfg-cat="secrets"],
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="story"]) .bxf-config__cat[data-cfg-cat="story"] { background: var(--bxf-surface-2); box-shadow: inset 0 -2px 0 var(--bxf-accent); }
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="basic"]) .bxf-config__cat[data-cfg-cat="basic"] .bxf-config__gl b,
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="effects"]) .bxf-config__cat[data-cfg-cat="effects"] .bxf-config__gl b,
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="gear"]) .bxf-config__cat[data-cfg-cat="gear"] .bxf-config__gl b,
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="secrets"]) .bxf-config__cat[data-cfg-cat="secrets"] .bxf-config__gl b,
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="story"]) .bxf-config__cat[data-cfg-cat="story"] .bxf-config__gl b { color: var(--bxf-text-strong); }
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="basic"]) .bxf-config__nav [data-cat]:not([data-cat="basic"]):not(.is-used),
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="effects"]) .bxf-config__nav [data-cat]:not([data-cat="effects"]):not(.is-used),
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="gear"]) .bxf-config__nav [data-cat]:not([data-cat="gear"]):not(.is-used),
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="secrets"]) .bxf-config__nav [data-cat]:not([data-cat="secrets"]):not(.is-used),
-  .bxf .bxf-config__side:has(.bxf-config__group.is-active[data-cat="story"]) .bxf-config__nav [data-cat]:not([data-cat="story"]):not(.is-used) { display: none; }
-  .bxf .bxf-config__notused.is-add { margin-top: 10px; }
-  .bxf .bxf-config__none { margin: 2px 10px; color: var(--bxf-ink-faint); font-size: 12px; }
-}
-
-/* Board 116 A in a narrow window: the categories become a row above the pages, so the page keeps its width. */
-@layer bxf.features {
-  @container bxfcfg (max-width: 900px) {
-    .bxf .bxf-config__side { width: 224px; }
-  }
 }
 
 /* Board 118 A: editing on the live preview. */

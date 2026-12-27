@@ -1,6 +1,5 @@
-<header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Rp.Group"}}</h2></div></header>
 <div class="bxf-card2 bxf-rpc">
-  <div class="bxf-trow bxf-trow--stack"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Journal"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.JournalHint"}}</div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Journal"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.JournalHint"}}</div></div>
     <select data-path="roleplay.journal" aria-label="{{localize "BUXA.Rp.Journal"}}">{{#each journal.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
 </div>
 {{#if legacy}}<div class="bxf-card2 bxf-rpc">
@@ -19,7 +18,7 @@
     <div class="bxf-seg bxf-seg--sm">{{#each fit}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
   <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.SizeLabel"}}</div></div>
     <div class="bxf-seg bxf-seg--sm">{{#each size}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
-  <div class="bxf-trow bxf-trow--stack"><div class="bxf-trow__title">{{localize "BUXA.Rp.TitleLabel"}}</div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.TitleLabel"}}</div></div>
     <div class="bxf-rpc__title"><div class="bxf-seg bxf-seg--sm">{{#each title}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
     {{#if custom}}<input type="text" class="{{#if err.titleText}}is-invalid{{/if}}" data-path="roleplay.image.titleText" value="{{titleText}}" maxlength="{{titleMax}}" aria-label="{{localize "BUXA.Rp.TitleLabel"}}">{{/if}}</div></div>
   <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Card"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.CardHint"}}</div></div>

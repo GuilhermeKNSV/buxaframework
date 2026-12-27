@@ -15,7 +15,7 @@ import { readZone } from "./zones.mjs";
 export const AREA_VERSION = 1;
 export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named"]);
 export const NAMED_STYLES = Object.freeze(["center", "corner", "cinematic"]);
-export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", named: "#c8a0ff", button: "#ff9f5a" });
+export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", fall: "#ff8a4a", named: "#c8a0ff", button: "#ff9f5a" });
 
 /** The `area` flag, read safely (unknown versions or kinds are ignored, ADR 0001). */
 export function readArea(flag) {
@@ -40,9 +40,12 @@ export function readNamed(n) {
   };
 }
 
-/** What a region is: "teleport" (linked or not), "roleplay", "forbidden", "shop", or null (a plain region). */
+/** What a region is: "teleport" (linked or not), "fall" (drawn in the map editor), "roleplay", "forbidden", "shop", or null (a plain region). */
 export function kindOfRegion(flags) {
-  if (readZone(flags?.zone)) return "teleport";
+  // A trapdoor is its own thing (core/mapping/trapdoors), also while it is open and lets tokens fall.
+  if (flags?.mapping?.kind === "trapdoor") return null;
+  const zone = readZone(flags?.zone);
+  if (zone) return zone.level ? "fall" : "teleport";
   return readArea(flags?.area)?.kind ?? null;
 }
 
@@ -74,6 +77,20 @@ export function firstForbidden(samples, zones) {
   for (const z of zones) {
     if (z.inside) continue;
     if (samples.some((p) => z.test(p))) return z.id;
+  }
+  return null;
+}
+
+/**
+ * Where a walk first steps into a fall: → { i, t, x, y } (leg i of `points`, how far along it 0–1, the center there) | null.
+ * points: [{ x, y, elevation, over }] centers; over: that leg passes above (flying, jumping, a teleport).
+ */
+export function firstDrop(points, step, test) {
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    if (b.over) continue;
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, step)));
+    for (let k = 1; k <= n; k++) { const t = k / n, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, elevation: b.elevation ?? 0 }; if (test(p)) return { i, t, x: p.x, y: p.y }; }
   }
   return null;
 }

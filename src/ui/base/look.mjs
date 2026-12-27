@@ -1,5 +1,6 @@
 import { lookStyle } from "../../core/items/display-defaults.mjs";
 import { installMaterials } from "../rarity/material-element.mjs";
+import { installPlates } from "../rarity/plate-element.mjs";
 import { installInks } from "../rarity/rarity-inks.mjs";
 
 /**
@@ -12,6 +13,7 @@ export function applyLook(doc, look) {
   for (const [name, on] of Object.entries(classes)) doc.body.classList.toggle(name, on);
   for (const [name, value] of Object.entries(vars)) doc.body.style.setProperty(name, value);
   const first = !installed;
+  if (first) installPlates(doc.defaultView);
   installed ??= installMaterials(doc.defaultView);
   installed.setLook({ still: classes["bxf-look-still"], strength: Number(vars["--bxf-look-k"]), brightness: ((look?.bgBrightness ?? 100) - 100) / 100, everywhere: classes["bxf-look-full"] });
   if (first) installInks(doc.defaultView, installed.painter);

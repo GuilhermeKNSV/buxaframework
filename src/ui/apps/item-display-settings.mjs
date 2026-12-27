@@ -1,15 +1,19 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { pointerRest } from "../base/pointer-rest.mjs";
 import { deepClone, deepEqual } from "../../core/deep.mjs";
-import { setPath, coerce } from "../../core/forms.mjs";
-import { normalizeItemDisplay, overrideCounts } from "../../core/items/display-defaults.mjs";
+import { setPath, getPath, coerce, errorsByPath } from "../../core/forms.mjs";
+import { defaultItemDisplay, normalizeItemDisplay, overrideCounts } from "../../core/items/display-defaults.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { prepareItemDisplayView } from "./item-display-settings-context.mjs";
 
+/** What Reset puts back, per section. */
+const PARTS_OF = { "ids-item": ["item", "weightUnit", "treeIcons"], "ids-line": ["line"], "ids-look": ["look"], "ids-newItem": ["newItem"] };
+
 /**
- * GM "Item display defaults" (ADR 0015; items R87-R88, R95; design m2d/WorldDefaults).
- * Edits a draft of the world setting; Save validates, writes it, and redraws open item sheets and configs.
- * Items that set their own value are counted per option ("2 items differ").
+ * How items look in this world (ADR 0015; items R87-R88, R95): sections of the Buxa settings window (settings-embed).
+ * A choice saves at once and redraws the open item sheets; a value that is not allowed stays in its box with the
+ * reason until it is right. Items that set their own value are counted per option ("2 items differ").
  * deps: { registry, env }
  */
 export function createItemDisplaySettingsClass({ api }, BuxaAppMixin, { registry, env }) {
@@ -25,72 +29,85 @@ export function createItemDisplaySettingsClass({ api }, BuxaAppMixin, { registry
   }
 
   return class BuxaItemDisplaySettings extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-    static DEFAULT_OPTIONS = {
-      id: "bxf-item-display-settings",
-      classes: ["bxf", "bxf-progression-settings", "bxf-item-display-settings"],
-      window: { title: "BUXA.IDS.Title", resizable: true },
-      position: { width: 900, height: 700 },
-      actions: { save: BuxaItemDisplaySettings.#save, discard: BuxaItemDisplaySettings.#discard }
-    };
+    static DEFAULT_OPTIONS = { id: "bxf-item-display-settings", classes: ["bxf", "bxf-item-display-settings"], window: { title: "BUXA.IDS.Title" } };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-display-settings.hbs` } };
+    // Changed somewhere else (another GM, a macro): show it.
+    static BXF_SUBSCRIPTIONS = [{ event: "setting.changed", parts: ["body"], filter: (app, p) => p?.key === "itemDisplay" && app.#take() }];
 
-    draft = deepClone(registry.get("itemDisplay"));
-    saved = deepClone(this.draft);
-    errors = [];
+    saved = deepClone(registry.get("itemDisplay"));
+    draft = deepClone(this.saved);
+    errors = {};
+    #rest = async () => {};
 
     get bxfStateKey() { return "item-display-settings"; }
+    /** Only a value that is not allowed waits; everything else is saved already. */
+    get bxfDirty() { return !deepEqual(this.draft, this.saved); }
+    get bxfProblems() { return Object.entries(this.errors).map(([path, msg]) => ({ sec: `ids-${path.split(".")[0]}`, path, text: `${this.#nameOf(path)}: ${msg}` })); }
 
-    async _prepareContext(options) {
-      const context = await super._prepareContext(options);
-      return { ...context, ...prepareItemDisplayView({ draft: this.draft, counts: overrideCounts(allRules()), errors: this.errors, dirty: !deepEqual(this.draft, this.saved), localize: L, format: F }) };
+    #view() { return prepareItemDisplayView({ draft: this.draft, counts: overrideCounts(allRules()), errors: this.errors, localize: L, format: F }); }
+    #nameOf(path) {
+      const { sections } = prepareItemDisplayView({ draft: this.draft, localize: L, format: F });
+      return sections.flatMap((s) => [...s.rows.map((r) => [r.path, r.name]), ...(s.grids ?? []).flatMap((g) => g.cells.map((c) => [c.path, c.label]))]).find(([p]) => p === path)?.[1] ?? path;
     }
+
+    #take() {
+      const now = registry.get("itemDisplay");
+      if (deepEqual(now, this.saved)) return false;
+      this.saved = deepClone(now);
+      this.draft = deepClone(now);
+      this.errors = {};
+      return true;
+    }
+
+    async _prepareContext(options) { return { ...(await super._prepareContext(options)), ...this.#view() }; }
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
-      const onEdit = (event) => {
+      this.#rest = pointerRest(this.element, this.bxfScope);
+      this.bxfScope.listen(this.element, "change", (event) => {
         const el = event.target.closest?.("[data-path]");
-        if (!el || !this.element.contains(el)) return;
-        const isChoice = el.tagName === "SELECT" || el.type === "checkbox";
-        if (event.type === "input" && isChoice) return;
-        const raw = el.type === "checkbox" ? el.checked : el.value;
-        this.draft = setPath(this.draft, el.dataset.path, coerce(raw, el.dataset.type ?? "text"));
-        if (isChoice || event.type === "change") this.render({ parts: ["body"] });
-      };
-      this.bxfScope.listen(this.element, "input", onEdit);
-      this.bxfScope.listen(this.element, "change", onEdit);
+        if (el && this.element.contains(el)) this.#set(el.dataset.path, coerce(el.type === "checkbox" ? el.checked : el.value, el.dataset.type ?? "text"));
+      });
       this.bxfScope.listen(this.element, "click", (event) => {
-        const b = event.target.closest?.("[data-ids-path]");
+        const b = event.target.closest?.("[data-seg-path]");
         if (!b || !this.element.contains(b)) return;
-        const { idsPath: path, idsValue: value } = b.dataset;
+        const path = b.dataset.segPath;
+        if ("segReset" in b.dataset) return this.#set(path, getPath(defaultItemDisplay(), path));
         // Condition: "auto" / "hide", or "custom" which keeps (or starts) a text.
-        if (path === "line.conditionMode") {
-          const cur = this.draft.line.condition;
-          this.draft = setPath(this.draft, "line.condition", value === "custom" ? (["auto", "hide"].includes(cur) ? "" : cur) : value);
-        } else this.draft = setPath(this.draft, path, value);
-        this.render({ parts: ["body"] });
+        const own = !["auto", "hide"].includes(this.draft.line.condition);
+        this.#set(path, path === "line.condition" && b.dataset.segValue === "custom" ? (own ? this.draft.line.condition : "") : b.dataset.segValue);
       });
     }
 
-    static #discard() {
-      this.draft = deepClone(this.saved);
-      this.errors = [];
-      this.close();
+    #set(path, value) {
+      this.draft = setPath(this.draft, path, value);
+      return this.bxfSave();
     }
 
-    static async #save() {
+    /** → false when a value is not allowed (it says so under its box). */
+    async bxfSave() {
       const { value, errors } = normalizeItemDisplay(this.draft);
-      this.errors = errors;
-      if (errors.length) return this.render({ parts: ["body"] });
-      const res = await registry.set("itemDisplay", value);
-      if (!res.ok) return notices.error(L("BUXA.PS.SaveFailed"));
+      this.errors = errorsByPath(errors);
+      if (errors.length) { await this.#rest(); await this.render({ parts: ["body"] }); return false; }
       this.saved = deepClone(value);
       this.draft = deepClone(value);
-      notices.info(L("BUXA.IDS.Saved"));
+      const res = await registry.set("itemDisplay", value);
+      if (!res.ok) { notices.error(L("BUXA.PS.SaveFailed")); return false; }
       // Restyle what is open now: item sheets, item configurations, player sheets (tooltips, tiles).
       for (const app of env.foundry.applications.instances.values()) {
         if (app !== this && (app.document?.documentName === "Item" || app.document?.documentName === "Actor" || app.item)) app.render();
       }
-      return this.render({ parts: ["body"] });
+      await this.#rest();
+      await this.render({ parts: ["body"] });
+      return true;
+    }
+
+    async bxfDiscard() { this.draft = deepClone(this.saved); this.errors = {}; await this.render({ parts: ["body"] }); }
+
+    async bxfReset(sections) {
+      const base = defaultItemDisplay();
+      for (const part of sections.flatMap((s) => PARTS_OF[s] ?? [])) this.draft = setPath(this.draft, part, base[part]);
+      return this.bxfSave();
     }
   };
 }

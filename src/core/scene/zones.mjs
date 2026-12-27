@@ -3,10 +3,11 @@
  * through one module flag. A token that stops inside it either gets asked ("ask") or sees a button over it
  * ("button"); yes moves it to the linked zone in the same scene, optionally behind a black screen. Pure.
  *
- * Flag `zone` on the RegionDocument: { schemaVersion: 1, to: regionId, type: "ask"|"button", text, button, fade }
+ * Flag `zone` on the RegionDocument: { schemaVersion: 1, to: regionId, type: "ask"|"button"|"instant", text, button, fade }
+ * instant: it goes at once (stairs). A fall (Buxa Mapping) has no `to` but `level`: "below" or a level id, one way, same spot.
  */
 export const ZONE_VERSION = 1;
-export const ZONE_TYPES = ["ask", "button"];
+export const ZONE_TYPES = ["ask", "button", "instant"];
 const MAX_TEXT = 120;
 
 const clip = (v) => (typeof v === "string" ? v.trim().slice(0, MAX_TEXT) : "");
@@ -14,8 +15,10 @@ const clip = (v) => (typeof v === "string" ? v.trim().slice(0, MAX_TEXT) : "");
 /** The zone settings stored on a region, or null when it is not a zone (unknown versions are ignored, ADR 0001). */
 export function readZone(flag) {
   if (!flag || typeof flag !== "object" || flag.schemaVersion !== ZONE_VERSION) return null;
-  if (typeof flag.to !== "string" || !flag.to) return null;
+  const level = typeof flag.level === "string" ? flag.level : "";
+  if (typeof flag.to !== "string" || (!flag.to && !level)) return null;
   return {
+    ...(level && !flag.to ? { level } : {}),
     to: flag.to,
     type: ZONE_TYPES.includes(flag.type) ? flag.type : "ask",
     text: clip(flag.text),

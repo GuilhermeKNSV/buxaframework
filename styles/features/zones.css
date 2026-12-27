@@ -25,7 +25,7 @@
   .bxf-economy .window-content { padding: 0; overflow: hidden; }
   .bxf-economy .bxf-econ { display: flex; flex-direction: column; height: 100%; min-height: 0; }
   .bxf-economy .bxf-econ__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
-  .bxf-economy .bxf-econ__cap { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  .bxf-economy .bxf-econ__cap { color: var(--bxf-text-body); font: 500 14px var(--bxf-font-sans); }
   .bxf-economy .bxf-econ__modes { display: inline-flex; }
   .bxf-economy .bxf-econ__mode { display: inline-flex; align-items: center; gap: 7px; height: 32px; min-height: 0; margin: 0; padding: 0 14px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink-muted); font: 600 12.5px var(--bxf-font-sans); line-height: 1; transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
   .bxf-economy .bxf-econ__mode + .bxf-econ__mode { margin-left: -1px; }

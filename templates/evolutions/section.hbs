@@ -1,12 +1,14 @@
-{{!-- The Evolutions section of an item or skill sheet (board 70 A). Partial "bxf-evo-section". --}}
+{{!-- The Evolutions section of an item or skill sheet (board 70 A; since board 136 each line is a band of its rarity's plate). Partial "bxf-evo-section". --}}
 <div class="bxf-evos">
   {{#each evolutions}}
-  <div class="bxf-evo{{#if open}} is-open{{/if}}{{#if gmSecret}} is-secret{{/if}}{{#if unlocked}} is-unlocked{{/if}}" style="--q: {{color}}; --qn: {{nameColor}}">
+  <div class="bxf-evo{{#if open}} is-open{{/if}}{{#if gmSecret}} is-secret{{/if}}{{#if unlocked}} is-unlocked{{/if}}{{#if waits}} is-waiting{{/if}}" style="--q: {{color}}; --qn: {{nameColor}}">
     <button type="button" class="bxf-evo__head" data-evo-toggle="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">
-      <span class="bxf-evo__ic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-dna" inert></i>{{/if}}</span>
-      <span class="bxf-evo__name"><b>{{name}}</b><small>{{#if gmSecret}}<span class="bxf-evo__secret">{{localize "BUXA.Evo.Sheet.secret"}}</span> · {{/if}}{{sub}}</small></span>
-      {{#if showCount}}<span class="bxf-evo__count"><b>{{approved}} / {{needed}}</b><span class="bxf-evo__segs" aria-hidden="true">{{#each segs}}<i{{#if on}} class="is-on"{{/if}}></i>{{/each}}</span></span>{{/if}}
+      {{#if plate}}<bxf-plate r="{{rarity}}"></bxf-plate>{{else}}<bxf-material r="{{rarity}}" mode="strip"></bxf-material>{{/if}}
+      {{#if img}}<img class="bxf-evo__img" src="{{img}}" alt="">{{/if}}
+      <span class="bxf-evo__name"><b>{{name}}</b><small>{{#if gmSecret}}<span class="bxf-evo__secret">{{localize "BUXA.Evo.Sheet.secret"}}</span>{{/if}}<span>{{#if unlocked}}<i class="fa-solid fa-check" inert></i>{{/if}}{{sub}}</span></small></span>
+      {{#if showCount}}<b class="bxf-evo__count">{{approved}} / {{needed}}</b>{{/if}}
       <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+      {{#if showCount}}<span class="bxf-evo__segs" aria-hidden="true">{{#each segs}}<i{{#if on}} class="is-on"{{/if}}></i>{{/each}}</span>{{/if}}
     </button>
     {{#if canAsk}}<div class="bxf-evo__ask"><span>{{localize "BUXA.Evo.Sheet.ready"}}</span><button type="button" class="bxf-evo__askbtn" data-evo-ask="{{id}}">{{localize "BUXA.Evo.Sheet.askUnlock"}}</button></div>{{/if}}
     {{#if canUnlock}}<div class="bxf-evo__ask"><span>{{localize "BUXA.Evo.Sheet.ready"}}</span><button type="button" class="bxf-evo__askbtn" data-evo-unlock="{{id}}">{{localize "BUXA.Evo.Cfg.unlockNow"}}</button></div>{{/if}}

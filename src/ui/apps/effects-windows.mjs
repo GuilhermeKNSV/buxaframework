@@ -15,6 +15,7 @@ import { openPopover } from "../base/popover.mjs";
 import { cycleDtype, toggleStatus, toggleBlock } from "./effects-extras-view.mjs";
 import { esc } from "../../core/html.mjs";
 import { plusLists, plusEdit } from "../options/plus-page.mjs";
+import { registerSettingsRun } from "./settings-runs.mjs";
 
 /**
  * The Effects windows (M5-5; owner pick board 10 B, design m5/EffectWindow board 11): a list of every effect and a
@@ -379,5 +380,6 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
     }
   }
 
+  registerSettingsRun("openEffects", () => (showList ?? openList)());
   return { openList, openEditor, EffectsMenu, EffectList };
 }

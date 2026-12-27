@@ -1,17 +1,16 @@
 <div class="bxf-ps__part">
-<section class="bxf-tab-panel bxf-ps__panel{{#if npcSheet}} is-npc-inv{{/if}}" data-bxf-tab-group="sheet" data-bxf-tab="{{#if npcSheet}}basic{{else}}inventory{{/if}}">
-  <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
+{{#unless npcSheet}}
+{{!-- Board 136 A: the equipment slots stand around the character in its column; the inventory has the page. --}}
+{{#unless sumNoEq}}<section class="bxf-tab-panel bxf-ps__gear" style="--cols: {{inv.eq.cols}}; --rows: {{inv.eq.rows}}" data-bxf-tab-group="sheet" data-bxf-tab="inventory">{{> bxf-inv-eq}}</section>{{/unless}}
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
   <div class="bxf-invpage">
-  {{#unless sumNoEq}}{{> bxf-inv-eq}}{{/unless}}
-  {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
-  {{!-- Owner 2026-11-29: the inventory and the skills stay in one column, so a small inventory beside the equipment
-       does not leave the skills alone at the bottom. --}}
   <div class="bxf-invpage__side">
-  {{#unless inv.floating}}{{#unless sumNoInv}}{{> bxf-inv-grid}}{{/unless}}{{/unless}}
+  {{#if inv.floating}}<div class="bxf-ps__floats"><h3 class="bxf-ps__h">{{localize "BUXA.Sheet.Inventory"}}</h3><p>{{localize "BUXA.Bag.InWindow"}}</p><button type="button" class="bxf-btn" data-inv-action="dock">{{localize "BUXA.Bag.BringBack"}}</button></div>{{else}}{{#unless sumNoInv}}{{> bxf-inv-grid}}{{/unless}}{{/if}}
   {{#if sk}}{{> bxf-skills-panel}}{{/if}}
   {{#if cmp}}{{> bxf-companions}}{{/if}}
   </div>
   {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
   </div>
 </section>
+{{/unless}}
 </div>

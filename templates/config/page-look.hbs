@@ -1,0 +1,84 @@
+{{!-- Configure → Look: the card, the small picture, the picture of a stack, the picture on the map. --}}
+{{#if nav.page.look}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="look">
+  <h2 class="bxf-config__title">{{nav.page.look.label}}</h2>
+  {{#> bxf-cfg-sec sec=nav.sec.visuals}}
+<div class="bxf-trow bxf-trow--top"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.TintLabel"}}</div></div>
+  <div class="bxf-tints bxf-wide" style="--r: {{header.rarityColor}}">{{#each display.tint}}<button type="button" class="bxf-tint bxf-tint--{{swatch}}{{#if selected}} is-on{{/if}}" data-seg-path="display.tint" data-seg-value="{{value}}"><span class="bxf-tint__swatch"></span>{{label}}</button>{{/each}}</div></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.MainDiceLabel"}}</div></div><select data-path="display.mainDice" aria-label="{{localize "BUXA.Config.MainDiceLabel"}}">{{#each display.mainDice}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.RollNoteLabel"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.rollNote}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.rollNote" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.RarityInSubtitle"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.rarityInSubtitle}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.rarityInSubtitle" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div><span class="bxf-config__desc">{{localize "BUXA.Config.Explain.rarityInSubtitle"}}</span></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.ShowWeight"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.weight}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.weight" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div><span class="bxf-config__desc">{{display.weightUnitText}}</span></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.ShowActorLevel"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.actorLevelOnRequirement}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.actorLevelOnRequirement" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div><span class="bxf-config__desc">{{localize "BUXA.Config.Explain.actorLevel"}}</span></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.FramedArt"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.framedArt}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.framedArt" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.PlainIcon"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.plainIcon}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.plainIcon" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div><span class="bxf-config__desc">{{localize "BUXA.Config.Explain.plainIcon"}}</span></div>
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.GiveIcons"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.giveIcons}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.giveIcons" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div><span class="bxf-config__desc">{{localize "BUXA.Config.Explain.giveIcons"}}</span></div>
+  {{/bxf-cfg-sec}}
+  {{!-- Board 90 A: one framing for every small box (DNA fields, collection, directory). --}}
+  {{#> bxf-cfg-sec sec=nav.sec.thumb}}
+<div class="bxf-card2__body bxf-thumbed" data-thumb-ed data-zoom="{{thumb.zoom}}" data-x="{{thumb.x}}" data-y="{{thumb.y}}" data-rot="{{thumb.rot}}" data-fit="{{thumb.fit}}">
+  <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{thumb.style}}"><img src="{{header.img}}" alt="" draggable="false"></div>
+  <div class="bxf-thumbed__ctl">
+    <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Zoom"}}<em data-thumb-val>{{thumb.zoom}}%</em></span><input type="range" min="25" max="400" step="5" data-thumb-zoom value="{{thumb.zoom}}" aria-label="{{localize "BUXA.Thumb.Zoom"}}"></label>
+    <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Turn"}}<em data-thumb-rotval>{{thumb.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-thumb-rot value="{{thumb.rot}}" aria-label="{{localize "BUXA.Thumb.Turn"}}"></label>
+    <label class="bxf-thumbed__fit"><span class="bxf-switch"><input type="checkbox" data-thumb-fit {{#if thumb.whole}}checked{{/if}}><span></span></span><span>{{localize "BUXA.Thumb.Whole"}}</span></label>
+    <p class="bxf-config__desc">{{localize "BUXA.Thumb.How"}}</p>
+    <span class="bxf-look__lbl">{{localize "BUXA.Text.ShowsAs"}}</span>
+    <div class="bxf-thumbed__previews">
+      <span class="bxf-thumb bxf-thumbed__p is-40" style="{{thumb.style}}"><img src="{{header.img}}" alt=""></span>
+      <span class="bxf-thumb bxf-thumbed__p is-56" style="{{thumb.style}}"><img src="{{header.img}}" alt=""></span>
+      <span class="bxf-thumb bxf-thumbed__p is-24" style="{{thumb.style}}"><img src="{{header.img}}" alt=""></span>
+      {{#if thumb.set}}<button type="button" class="bxf-btn bxf-btn--quiet" data-thumb-reset>{{localize "BUXA.Thumb.Reset"}}</button>{{/if}}
+    </div>
+  </div>
+</div>
+  {{/bxf-cfg-sec}}
+  {{#> bxf-cfg-sec sec=nav.sec.stacklook}}
+{{#each looks.stack}}
+<div class="bxf-looks__stack">
+  <div class="bxf-looks__row">
+    <span class="bxf-chip">{{label}}</span>
+    <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.FromQty"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.min" data-type="int" value="{{min}}" aria-label="{{localize "BUXA.Looks.FromQty"}}"></label>
+    <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-wr="stackMode" data-i="{{../i}}" data-mode="{{value}}">{{label}}</button>{{/each}}</div>
+    <button type="button" class="bxf-ibtn bxf-looks__del" data-wr="removeStack" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+  </div>
+  <div class="bxf-looks__body">
+    <div class="bxf-looks__preview">{{#each preview}}<img src="{{src}}" alt="" style="{{style}}">{{/each}}</div>
+    <div class="bxf-looks__edit">
+      {{#if isPile}}
+      <div class="bxf-looks__row"><span class="bxf-config__desc">{{localize "BUXA.Looks.Copies"}}</span><div class="bxf-stepper"><button type="button" data-wr="stackCount" data-i="{{i}}" data-delta="-1" aria-label="−">−</button><span class="bxf-stepper__val">{{count}}</span><button type="button" data-wr="stackCount" data-i="{{i}}" data-delta="1" aria-label="+">+</button></div></div>
+      <div class="bxf-looks__layers">
+        <span></span><span class="bxf-looks__lbl">X</span><span class="bxf-looks__lbl">Y</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Size"}}</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Turn"}}</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Opacity"}}</span>
+        {{#each layers}}<span class="bxf-looks__lbl">{{number}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.x" data-type="int" value="{{x}}" aria-label="X {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.y" data-type="int" value="{{y}}" aria-label="Y {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.size" data-type="int" value="{{size}}" aria-label="size {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.rot" data-type="int" value="{{rot}}" aria-label="turn {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.opacity" data-type="int" value="{{opacity}}" aria-label="opacity {{number}}">{{/each}}
+      </div>
+      {{else}}
+      <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="{{path}}.img" value="{{img}}" placeholder="{{localize "BUXA.Looks.ImagePath"}}" aria-label="{{localize "BUXA.Looks.ImagePath"}}"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="{{path}}.img">{{localize "BUXA.Looks.Browse"}}</button></div>
+      {{/if}}
+    </div>
+  </div>
+</div>
+{{/each}}
+<button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addStack"><span>+</span>{{localize "BUXA.Looks.AddStack"}}</button>
+  {{/bxf-cfg-sec}}
+  {{#> bxf-cfg-sec sec=nav.sec.map}}
+<div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Looks.OwnMap"}}</div></div><label class="bxf-switch"><input type="checkbox" data-wr="sceneOn" {{#if looks.scene.on}}checked{{/if}} aria-label="{{localize "BUXA.Looks.Scene"}}"><span></span></label></div>
+{{#if looks.scene.on}}
+<div class="bxf-looks__body bxf-pad2">
+  <div class="bxf-looks__map">
+    <span class="bxf-looks__token" aria-hidden="true"></span>
+    <span class="bxf-looks__beam" style="{{looks.scene.beamStyle}}"></span>
+    <span class="bxf-looks__art" data-looks-art style="{{looks.scene.artStyle}}"><img src="{{looks.scene.previewImg}}" alt=""><i class="bxf-looks__h" data-looks-h="scale" aria-hidden="true"></i><i class="bxf-looks__rot" data-looks-h="rot" aria-hidden="true"></i></span>
+    <span class="bxf-looks__name" style="{{looks.scene.nameStyle}}">{{name}}</span>
+  </div>
+  <div class="bxf-looks__edit">
+    <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="scene.img" value="{{looks.scene.img}}" placeholder="{{localize "BUXA.Looks.SameImage"}}" aria-label="{{localize "BUXA.Looks.MapImage"}}"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="scene.img">{{localize "BUXA.Looks.Browse"}}</button></div>
+    <div class="bxf-looks__grid">
+      <label class="bxf-looks__slide"><span>{{localize "BUXA.Looks.Size"}}<em data-looks-val="scale">{{looks.scene.scale}}%</em></span><input type="range" min="20" max="400" step="1" data-path="scene.scale" data-type="int" value="{{looks.scene.scale}}" aria-label="{{localize "BUXA.Looks.Size"}}"></label><label class="bxf-looks__slide"><span>{{localize "BUXA.Looks.Turn"}}<em data-looks-val="rot">{{looks.scene.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-path="scene.rot" data-type="int" value="{{looks.scene.rot}}" aria-label="{{localize "BUXA.Looks.Turn"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.Opacity"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.opacity" data-type="int" value="{{looks.scene.opacity}}" aria-label="{{localize "BUXA.Looks.Opacity"}}"></label>
+      <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamX"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.x" data-type="int" value="{{looks.scene.beam.x}}" aria-label="{{localize "BUXA.Looks.BeamX"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamY"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.y" data-type="int" value="{{looks.scene.beam.y}}" aria-label="{{localize "BUXA.Looks.BeamY"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamSize"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.scale" data-type="int" value="{{looks.scene.beam.scale}}" aria-label="{{localize "BUXA.Looks.BeamSize"}}"></label>
+      <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameX"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.x" data-type="int" value="{{looks.scene.name.x}}" aria-label="{{localize "BUXA.Looks.NameX"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameY"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.y" data-type="int" value="{{looks.scene.name.y}}" aria-label="{{localize "BUXA.Looks.NameY"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameSize"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.scale" data-type="int" value="{{looks.scene.name.scale}}" aria-label="{{localize "BUXA.Looks.NameSize"}}"></label>
+    </div>
+    <button type="button" class="bxf-btn" data-wr="sceneReset">{{localize "BUXA.Looks.Reset"}}</button>
+  </div>
+</div>
+{{/if}}
+  {{/bxf-cfg-sec}}
+</section>{{/if}}

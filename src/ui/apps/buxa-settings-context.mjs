@@ -1,37 +1,42 @@
 /**
- * One Buxa settings window (M11a; reworked 2026-12-12 into tabs and pages, settings-pages.mjs; vision pillar 2). Pure.
- * Every Buxa setting lives on one page; each row says World (GM, everyone) or Just me (this browser).
+ * One Buxa settings window (M11a; reworked 2026-12-26, docs/settings-rework-plan.md: one list of pages, each a stack
+ * of folding sections, settings-pages.mjs). Pure.
  * Row kinds: toggle (Boolean), invert (Boolean shown the other way round), choice (String with choices),
- * number (Number with min/max), range (the same as a slider). An editor page shows one of Buxa's editors (GM only).
+ * number (Number with min/max), range (the same as a slider), path, vision, tokenGroups, action (a button).
  */
 import { safeFxPath, safeSoundPath } from "../../core/media/fx-path.mjs";
 import { VISION_KINDS, visionEdit, normalizeVision } from "../../core/scene/vision.mjs";
 import { isPlainObject } from "../../core/deep.mjs";
 import { tokenGroupsRow, tokenGroupsValue } from "./token-groups-row.mjs";
-import { SETTINGS_TABS, WINDOW_KEYS } from "./settings-pages.mjs";
+import { SETTINGS_PAGES, WINDOW_KEYS, findPlace } from "./settings-pages.mjs";
 
-export { SETTINGS_TABS, WINDOW_KEYS };
+export { SETTINGS_PAGES, WINDOW_KEYS };
 
 /** A path setting is a Sequencer video or image, or a sound when its definition says media: "sound". */
 const pathOk = (def, v) => (def?.media === "sound" ? safeSoundPath(v) : safeFxPath(v));
 
-/** Settings whose name already says it: their words only help the search (owner 2026-12-22: no filler text). */
-const PLAIN = new Set(["lootShadows", "carouselDefeated", "turnMarkerStyle", "menuHideExport", "menuSceneExtras"]);
+/** Kinds with one plain default to go back to. */
+const PLAIN_VALUE = new Set(["toggle", "invert", "choice", "number", "range", "path"]);
+export const hasDefault = (def, kind) => PLAIN_VALUE.has(kind) && def?.default !== undefined;
+
+const wordsOf = (defs, r, L) => {
+  if (r.kind === "tokenGroups") return { name: L("BUXA.Settings.TokenGroups.Name"), hint: L("BUXA.Settings.TokenGroups.Hint") };
+  if (r.kind === "action") return { name: L(`BUXA.Set.Action.${r.key}.Name`), hint: L(`BUXA.Set.Action.${r.key}.Hint`) };
+  const def = defs[r.key];
+  return { name: L(r.label ? `${r.label}.Name` : def.name), hint: L(r.label ? `${r.label}.Hint` : `${def.name.replace(/.Name$/, "")}.Hint`) };
+};
 
 /** One setting row's view. */
 function rowView(defs, value, r, L) {
   if (r.kind === "tokenGroups") return tokenGroupsRow(r.key, value(r.key), L);
-  // Owner 2026-12-13: a button that runs a job (ui/apps/settings-runs), GM only.
-  if (r.kind === "action") return { kind: "action", key: r.key, world: true, scopeText: L("BUXA.Set.World"), name: L(`BUXA.Set.Action.${r.key}.Name`), hint: L(`BUXA.Set.Action.${r.key}.Hint`), button: L(`BUXA.Set.Action.${r.key}.Button`) };
+  if (r.kind === "action") return { kind: "action", key: r.key, open: r.open === true, ...wordsOf(defs, r, L), button: L(`BUXA.Set.Action.${r.key}.Button`) };
   const def = defs[r.key];
-  const base = def.name.replace(/.Name$/, "");
-  const row = {
-    kind: r.kind, key: r.key, world: def.scope === "world", scopeText: L(def.scope === "world" ? "BUXA.Set.World" : "BUXA.Set.JustMe"),
-    name: L(r.label ? `${r.label}.Name` : def.name), hint: PLAIN.has(r.key) ? "" : L(r.label ? `${r.label}.Hint` : `${base}.Hint`), reload: def.requiresReload === true
-  };
+  const w = wordsOf(defs, r, L);
   const v = value(r.key);
+  const row = { kind: r.kind, key: r.key, name: w.name, hint: w.hint, reload: def.requiresReload === true, changed: hasDefault(def, r.kind) && v !== undefined && v !== def.default };
   if (r.kind === "toggle") row.on = v === true;
   if (r.kind === "invert") row.on = v !== true;
+  row.beside = r.kind === "toggle" || r.kind === "invert";
   if (r.kind === "choice") row.options = Object.entries(def.choices ?? {}).map(([id, label]) => ({ id, label: L(label), on: v === id }));
   if (r.kind === "path") Object.assign(row, { value: v ?? "", bad: Boolean(v) && !pathOk(def, v), sound: def.media === "sound" });
   if (r.kind === "range") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 100, step: def.range?.step ?? 1 });
@@ -41,47 +46,58 @@ function rowView(defs, value, r, L) {
   return row;
 }
 
-/** Name and hint of a row, for search, without building its controls. */
-function rowWords(defs, r, L) {
-  if (r.kind === "tokenGroups") return { name: L("BUXA.Settings.TokenGroups.Name"), hint: L("BUXA.Settings.TokenGroups.Hint") };
-  if (r.kind === "action") return { name: L(`BUXA.Set.Action.${r.key}.Name`), hint: L(`BUXA.Set.Action.${r.key}.Hint`) };
-  const def = defs[r.key];
-  const base = def.name.replace(/.Name$/, "");
-  return { name: L(r.label ? `${r.label}.Name` : def.name), hint: L(r.label ? `${r.label}.Hint` : `${base}.Hint`) };
-}
-
 /**
- * The window's view. defs: SETTING_DEFINITIONS · value(key) · o: { isGM, localize, tab, page } (page may also name a
- * tab: its first page; "group" is the old name of page).
- * Players see only pages with rows they may change (their own settings); editors are the GM's.
- * → { tabs, pages, tab, page, group (= page), title, desc, editor: { id, section, tabGroup } | null, rows, empty, index }
- * index: everything search can find: [{ tab, page, key?, name, hint, crumb }].
+ * The window's view. defs: SETTING_DEFINITIONS · value(key) · o: { isGM, localize, format, page (a page or section name,
+ * old names too), open: Map section → true/false (what was folded or opened) }.
+ * The GM sees every page; a player only the settings kept on their own computer.
+ * → { pages: [{ id, label, on, gap, subs }], page, title, solo, reset, blocks, index }
+ * blocks, in order: { rows: true, sec, items } or { editor, solo, sections: [ids] } (editor sections that follow each
+ * other share one block). index: everything search can find: [{ page, sec, key?, text?, name, hint, crumb }].
  */
-export function buildSettingsView(defs, value, { isGM, localize: L, tab = null, page = null, group = null }) {
-  const rowOk = (r) => isGM || (r.kind !== "action" && defs[r.key]?.scope !== "world");
-  const pageOk = (p) => (p.editor ? isGM : p.rows.some(rowOk));
-  const tabs = SETTINGS_TABS.map((t) => ({ id: t.id, pages: t.pages.filter(pageOk) })).filter((t) => t.pages.length);
-  const want = page ?? group;
-  let at = tabs.find((t) => t.pages.some((p) => p.id === want)) ?? tabs.find((t) => t.id === want) ?? tabs.find((t) => t.id === tab) ?? tabs[0] ?? null;
-  const active = at?.pages.find((p) => p.id === want) ?? at?.pages[0] ?? null;
-  const rows = active?.rows ? active.rows.filter(rowOk).map((r) => rowView(defs, value, r, L)) : [];
+export function buildSettingsView(defs, value, { isGM, localize: L, format: F = (k) => L(k), page = null, open = new Map() }) {
+  const rowOk = (r) => isGM || r.anyone === true || (r.kind !== "action" && defs[r.key]?.scope !== "world");
+  const secOk = (s) => (s.editor ? isGM : s.rows.some(rowOk));
+  const seen = SETTINGS_PAGES.map((p) => ({ ...p, sections: p.sections.filter(secOk) })).filter((p) => p.sections.length);
+  const at = seen.find((p) => p.id === findPlace(page)?.page) ?? seen[0] ?? null;
+  const secName = (p, s) => (p.solo ? L(`BUXA.Set.Page.${p.id}`) : L(`BUXA.Set.Sec.${s.id}`));
+
+  const blocks = [];
+  for (const s of at?.sections ?? []) {
+    if (s.editor) {
+      const last = blocks.at(-1);
+      if (last?.editor === s.editor) last.sections.push(s.id);
+      else blocks.push({ editor: s.editor, solo: at.solo === true, sections: [s.id] });
+      continue;
+    }
+    const items = s.rows.filter(rowOk).map((r) => rowView(defs, value, r, L));
+    const n = items.filter((r) => r.changed).length;
+    blocks.push({ rows: true, sec: { id: s.id, label: secName(at, s), bare: s.bare === true, note: s.note ? L(s.note) : "", sub: n ? F("BUXA.Set.Changed", { n }) : "", open: open.get(s.id) ?? s.closed !== true }, items });
+  }
+
   const index = [];
-  for (const t of tabs) {
-    const tl = L(`BUXA.Set.Tab.${t.id}`);
-    for (const p of t.pages) {
-      const pl = L(p.label);
-      index.push({ tab: t.id, page: p.id, name: pl, hint: L(p.desc), crumb: tl });
-      for (const r of (p.rows ?? []).filter(rowOk)) index.push({ tab: t.id, page: p.id, key: r.key, ...rowWords(defs, r, L), crumb: `${tl} › ${pl}` });
+  for (const p of seen) {
+    const pl = L(`BUXA.Set.Page.${p.id}`);
+    index.push({ page: p.id, sec: null, name: pl, hint: p.solo ? L(`BUXA.Set.Find.${p.id}`) : "", crumb: "" });
+    for (const s of p.sections) {
+      const sl = secName(p, s);
+      const crumb = `${pl} › ${sl}`;
+      if (!p.solo) index.push({ page: p.id, sec: s.id, name: sl, hint: "", crumb: pl });
+      for (const k of s.find ?? []) index.push({ page: p.id, sec: s.id, text: L(k), name: L(k), hint: "", crumb });
+      for (const r of (s.rows ?? []).filter(rowOk)) index.push({ page: p.id, sec: s.id, key: r.key, ...wordsOf(defs, r, L), crumb });
     }
   }
   return {
-    tabs: tabs.map((t) => ({ id: t.id, label: L(`BUXA.Set.Tab.${t.id}`), on: t === at })),
-    pages: (at?.pages ?? []).map((p) => ({ id: p.id, label: L(p.label), on: p === active })),
-    tab: at?.id ?? null, page: active?.id ?? null, group: active?.id ?? null,
-    title: active ? L(active.label) : "", note: active?.note ? L(active.note) : "", crumb: at ? L(`BUXA.Set.Tab.${at.id}`) : "",
-    editor: active?.editor ? { id: active.editor, section: active.section ?? null, tabGroup: active.tabGroup ?? null } : null,
-    rows, empty: Boolean(active && !active.editor && !rows.length), index
+    pages: seen.map((p) => ({ id: p.id, label: L(`BUXA.Set.Page.${p.id}`), on: p === at, gap: p.gap === true, subs: p === at && p.sections.length > 1 ? p.sections.map((s) => ({ id: s.id, label: secName(p, s) })) : [] })),
+    page: at?.id ?? null, title: at ? L(`BUXA.Set.Page.${at.id}`) : "", solo: at?.solo === true, reset: Boolean(at) && !at.solo, blocks, index
   };
+}
+
+/** The plain settings of a page (or of one section), with their kinds: what "Reset" puts back. */
+export function resettable(defs, pageId, { isGM }) {
+  const p = SETTINGS_PAGES.find((x) => x.id === pageId);
+  const rows = (p?.sections ?? []).flatMap((s) => s.rows ?? []).filter((r) => hasDefault(defs[r.key], r.kind) && (isGM || defs[r.key].scope !== "world"));
+  const editors = isGM ? [...new Set((p?.sections ?? []).map((s) => s.editor).filter(Boolean))].map((id) => ({ id, sections: p.sections.filter((s) => s.editor === id).map((s) => s.id) })) : [];
+  return { rows, editors };
 }
 
 /** The value a control writes. kind: toggle | invert | choice | number. Returns { ok, value } or { ok: false }. */

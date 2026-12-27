@@ -1,6 +1,4 @@
 {{!-- Configure → Effects (board 128, 2026-12-23): each effect once, every way the item gives it under it. Partial "bxf-attach-panel": context `att`. --}}
-<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="effects">
-  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Att.Group"}}</h2></div><button type="button" class="bxf-btn bxf-btn--quiet" data-att="open">{{localize "BUXA.Att.OpenList"}}</button></header>
   <div class="bxf-att" data-att-drop>
     <div class="bxf-att__cards" data-att-list-rows>
       {{#each att.cards}}
@@ -40,5 +38,5 @@
       {{/each}}
     </div>
     <button type="button" class="bxf-att__new" data-att="add" {{#if att.full}}disabled{{/if}}><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Att.Add"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet bxf-att__list" data-att="open">{{localize "BUXA.Att.OpenList"}}</button>
   </div>
-</section>

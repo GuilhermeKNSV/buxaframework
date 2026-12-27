@@ -1,0 +1,52 @@
+/* The item sheet's stage (board 136 A, owner 2026-12-26: "o de item A está incrível"): the rarity's plate or material,
+   the picture big on it, the name over it, and the window's own buttons in its corner. --c and --n0 come inline. */
+@layer bxf.features {
+  .bxf .bxf-card__stage { position: relative; order: -3; flex: none; box-sizing: border-box; min-height: 186px; margin: 0 -18px; padding: 62px 18px 13px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bxf .bxf-card.is-solid .bxf-card__stage { background: var(--g); }
+  .bxf bxf-plate { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; opacity: min(1, calc(var(--tk) * var(--bxf-look-k, 1))); }
+  .bxf bxf-plate > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+  .bxf .bxf-card__art { position: absolute; left: calc(71.5% - min(103px, 28%)); top: 4px; width: min(206px, 56%); height: 178px; pointer-events: none; }
+  .bxf .bxf-card__art img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: none; object-fit: contain; filter: drop-shadow(0 9px 9px rgba(0, 0, 0, 0.55)); }
+  /* A picture with a background of its own covers the side, cut on a slant. */
+  .bxf .bxf-card__art.is-fill { left: auto; right: 0; top: 0; bottom: 0; width: 62%; height: auto; clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
+  .bxf .bxf-card__art.is-fill img { position: absolute; inset: 0; object-fit: cover; filter: none; }
+  .bxf .bxf-card__art.is-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, rgba(5, 7, 12, 0.82), transparent 52%); }
+  .bxf .bxf-card__art.is-framed { left: auto; right: 18px; top: 40px; width: 128px; height: 128px; box-sizing: border-box; padding: 6px; background: var(--bxf-surface-0); outline: 2px solid var(--c); outline-offset: -2px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5); }
+  .bxf .bxf-card__art.is-framed img { filter: none; }
+  /* Items R84: a light icon on a flat dark square: the square disappears into the plate. */
+  .bxf .bxf-card__art img.bxf-plain-icon { filter: none; }
+
+  /* The light in front of the picture (fronts.mjs), added over everything on the card, and the light that runs across it. */
+  .bxf .bxf-card > bxf-material[mode="front"] { z-index: 3; mix-blend-mode: screen; }
+  .bxf .bxf-card__shine { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask: var(--pic) center / contain no-repeat; }
+  .bxf .bxf-card__art.is-fill .bxf-card__shine { mask: none; }
+  .bxf .bxf-card__art.is-framed .bxf-card__shine { display: none; }
+  .bxf .bxf-card__shine > b { position: absolute; inset: -20% auto -20% 0; width: 26%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, transparent) 40%, rgba(255, 255, 255, 0.85) 54%, transparent); opacity: 0; transform: translateX(-140%) skewX(-18deg); animation: bxf-art-shine 5.5s var(--at, 0s) linear infinite; }
+  .bxf-look-still .bxf .bxf-card__shine { display: none; }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-card__shine { display: none; } }
+  @keyframes bxf-art-shine { 0%, 12% { opacity: 0; transform: translateX(-160%) skewX(-18deg); } 15% { opacity: 0.6; } 25% { opacity: 0.6; } 30%, 100% { opacity: 0; transform: translateX(480%) skewX(-18deg); } }
+
+  .bxf .bxf-card__head { position: relative; width: 59%; min-width: 0; }
+  .bxf .bxf-card__name { margin: 0 0 5px; padding: 0; border: none; font: 700 31px/0.97 var(--bxf-font-display); letter-spacing: 0; text-transform: none; text-wrap: balance; overflow-wrap: anywhere; color: color-mix(in srgb, var(--n) 45%, white); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5); }
+  .bxf .bxf-card__name.is-long { font-size: 25px; }
+  .bxf .bxf-card__kind { font: 500 14px/1.25 var(--bxf-font-sans); color: color-mix(in srgb, var(--n) 50%, white); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); overflow-wrap: anywhere; }
+  .bxf .bxf-card__badge, .bxf .bxf-card__field { display: inline-block; margin: 3px 2px 0 0; padding: 1px 6px; background: rgba(6, 8, 13, 0.62); color: white; font: 600 12px/1.4 var(--bxf-font-sans); }
+  .bxf .bxf-card__field { color: color-mix(in srgb, var(--n) 60%, white); }
+
+  /* What using it takes, and how many are in this pile. */
+  .bxf .bxf-card__top { position: absolute; left: 18px; top: 12px; max-width: calc(100% - 128px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .bxf .bxf-card__count { font: 700 40px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); font-variant-numeric: tabular-nums; }
+  .bxf .bxf-card__use { display: flex; flex-wrap: wrap; gap: 5px; }
+  .bxf .bxf-card__use > span { padding: 4px 8px; background: color-mix(in srgb, var(--uc, transparent) 26%, var(--bxf-surface-0)); box-shadow: inset 3px 0 0 var(--uc, var(--bxf-line-strong)); color: var(--bxf-text-strong); font: 600 13.5px/1.1 var(--bxf-font-sans); }
+
+  .bxf .bxf-card__tags { order: -1; display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .bxf .bxf-card__tags > span:not(.bxf-card__granted) { padding: 2px 8px; color: color-mix(in srgb, var(--t) 60%, var(--bxf-text-strong)); background: color-mix(in srgb, var(--t) 16%, transparent); font: 600 13px/1.4 var(--bxf-font-sans); }
+
+  /* ---- the window: its bar lies on the stage ---- */
+  .bxf.application.bxf-item-sheet:not(.bxf-fx-sheet, .bxf-rp-sheet, .minimized, .minimizing) > .window-header { position: absolute; inset: 0 0 auto; z-index: 6; height: 40px; padding: 7px 8px; gap: 2px; border: 0; background: none; box-shadow: none; }
+  .bxf.application.bxf-item-sheet:not(.bxf-fx-sheet, .bxf-rp-sheet, .minimized, .minimizing) > .window-header > .window-icon { display: none; }
+  .bxf.application.bxf-item-sheet:not(.bxf-fx-sheet, .bxf-rp-sheet, .minimized, .minimizing) > .window-header > .window-title { flex: 1; opacity: 0; }
+  .bxf.application.bxf-item-sheet:not(.bxf-fx-sheet, .bxf-rp-sheet, .minimized, .minimizing) > .window-header .header-control { width: auto; min-width: 26px; height: 26px; margin: 0; padding: 0 5px; border: 0; background: rgba(6, 8, 13, 0.62); color: white; font-size: 12.5px; }
+  .bxf.application.bxf-item-sheet:not(.bxf-fx-sheet, .bxf-rp-sheet, .minimized, .minimizing) > .window-header .header-control:hover { background: var(--bxf-surface-0); color: var(--bxf-accent); }
+}

@@ -4,6 +4,18 @@ import { formatIncrease } from "../../core/items/increases.mjs";
 const SKILL_TYPES = ["magic", "passive", "branch", "form"];
 
 /**
+ * One row per thing: a bonus or unique effect line also carries what players see of it while it is not revealed
+ * (they were two pages with the same rows until 2026-12-26). open: Map "see:<id>" → the GM folded or opened it.
+ */
+export function withLineLooks(entries, lines = [], open = new Map()) {
+  const by = new Map(lines.map((l) => [`${l.path}.discovery`, l]));
+  return entries.map((e) => {
+    const line = by.get(e.path) ?? null;
+    return { ...e, line, open: Boolean(line) && (open.get(`see:${e.id}`) ?? (e.state !== "revealed" || line.isCustomCondition === true)) };
+  });
+}
+
+/**
  * Discovery group, item kind, world item vs. copy, spent uses (items R62-R63, R69, R71; design m2d/Discovery). Pure.
  * copy: null for a world item, else { actorName, templateRules|null, isGM, usageUsed }.
  */

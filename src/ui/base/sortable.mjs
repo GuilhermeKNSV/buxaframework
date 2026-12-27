@@ -78,7 +78,7 @@ export function makeSortable(root, { list, item, handle, canDrag = () => true, i
   }
 
   function autoScroll(e) {
-    const scroller = drag.listEl.closest(".bxf-ps__panel, .window-content");
+    const scroller = drag.listEl.closest(".bxf-ps__panel, [data-set-main], .window-content");
     if (!scroller) return;
     const b = scroller.getBoundingClientRect();
     if (e.clientY < b.top + 30) scroller.scrollTop -= 12;

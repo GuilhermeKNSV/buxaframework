@@ -1,6 +1,7 @@
 import { setGives, invalidateGives } from "./base/gives.mjs";
 import { createGiveIconsClass } from "./apps/give-icons.mjs";
 import { createCategoriesClass } from "./apps/categories-window.mjs";
+import { registerSettingsRun } from "./apps/settings-runs.mjs";
 import { createEconomyClass } from "./apps/economy-window.mjs";
 
 /**
@@ -22,6 +23,7 @@ export function setupGives({ env, registry, BuxaAppMixin }) {
     if (env.ui.sidebar && !env.ui.sidebar.expanded) env.ui.sidebar.expand();
     return dir.showSegment("categories");
   };
+  registerSettingsRun("openCategories", openCategories);
   env.Hooks.on("buxa.openCategories", () => { if (env.game.user.isGM) openCategories(); });
   return { GiveIcons, Categories, Economy, openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories, openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
 }

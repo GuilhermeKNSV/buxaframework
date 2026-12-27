@@ -60,12 +60,12 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
   const fields = cfg.fields.map((f) => ({
     id: f.id, label: f.label, width: f.width, isName: f.id === "name", isDna: f.type === "dna",
     value: f.id === "name" ? actor.name : actor.fields?.[f.id] ?? ""
-  }));
+  })).map((f) => (f.isName ? { ...f, nameLen: Math.max(4, f.value.length) } : { ...f, size: Math.max(3, Math.min(30, String(f.value).length + 1)) }));
 
   const resources = state.resources.map((r) => {
     const def = cfg.resources.find((d) => d.id === r.id);
     return {
-      id: r.id, label: r.label, color: def.color, value: r.value, max: r.max,
+      id: r.id, label: r.label, color: def.color, value: r.value, max: r.max, valueLen: String(r.value).length, maxLen: String(r.max).length,
       pct: Math.round(100 * r.pct)
     };
   });
@@ -173,7 +173,7 @@ export function drView(show, base, fixed, bonus = [], format = (k) => k) {
   const extra = total - damageReductionOf(base, []);
   // Owner 2026-12-13: say where each part comes from ("5: 3 own + 2 from items"), not a formula-looking line.
   const own = damageReductionOf(base, []);
-  return { show, value: base, fixed, total, extra: extra ? format(own ? "BUXA.Sheet.DRWith" : "BUXA.Sheet.DRItems", { total, own, n: `${extra > 0 ? "+" : "−"}${Math.abs(extra)}` }) : "" };
+  return { show, value: base, fixed, total, len: String(total).length, extra: extra ? format(own ? "BUXA.Sheet.DRWith" : "BUXA.Sheet.DRItems", { total, own, n: `${extra > 0 ? "+" : "−"}${Math.abs(extra)}` }) : "" };
 }
 
 export function resourceBreakdown(r, localize) {

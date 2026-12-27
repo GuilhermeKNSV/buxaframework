@@ -1,4 +1,4 @@
-import { rarityColorVar } from "../../core/rarity.mjs";
+import { rarityColorVar, isAnimated } from "../../core/rarity.mjs";
 import { evolutionStatus, questProgress, questOpen, visibleParts } from "../../core/items/evolutions.mjs";
 
 /**
@@ -39,7 +39,8 @@ export function buildEvolutionView(rules, progress, o) {
     return {
       id: evo.id, name: evo.name, text: evo.text, img: evo.img, sub, open, unlocked,
       gmSecret: secret && isGM, color: rarityColorVar(evo.rarity), nameColor: `var(--bxf-rarity-${evo.rarity}-name)`,
-      showCount: parts.quests, approved: st.approved, needed: st.needed,
+      rarity: evo.rarity, plate: !isAnimated(evo.rarity), waits: Boolean(st.blocked) && !unlocked,
+      showCount: parts.quests && !unlocked, approved: st.approved, needed: st.needed,
       segs: Array.from({ length: st.needed }, (_, i) => ({ on: i < st.approved })),
       // Ready but nobody asked (a "Not yet" before, fewer needed now, its "After" unlocked later): the owner asks
       // again; the GM can unlock at once.
@@ -64,7 +65,7 @@ export function questView(evo, quest, index, progress, o) {
   return {
     id: quest.id, evo: evo.id, evoName: evo.name, name: quest.name, text: quest.text, img: quest.img,
     rarityLabel: look.accent || look.frame ? L("BUXA.Evo.Sheet.customLook") : L(`BUXA.Rarity.${quest.rarity}`),
-    optional: quest.optional, frame, custom: Boolean(look.accent), banner: look.banner || "",
+    optional: quest.optional, frame, plate: !isAnimated(frame), custom: Boolean(look.accent), banner: look.banner || "",
     color: look.accent || rarityColorVar(frame), counter: quest.type === "counter",
     value: qp.value, max: qp.max, pct: Math.round((qp.value / qp.max) * 100), done: qp.done,
     state, locked: state === "locked", approved: state === "approved", asked: state === "asked",

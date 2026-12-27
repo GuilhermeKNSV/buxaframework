@@ -1,5 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readZone, enteredZones, leftZones, relativeOffset, zoneRef, parseRegionUuid, usersToPull, crossScene } from "../core/scene/zones.mjs";
+import { firstDrop } from "../core/scene/areas.mjs";
+import { fallLevel } from "../core/mapping/areas.mjs";
 import { esc } from "../core/html.mjs";
 import { isPicture } from "../core/summons/summon.mjs";
 
@@ -14,6 +16,9 @@ export const ZONE_OP = "zone.teleport";
  * Owner 2026-12-05: a zone may lead to a zone in another scene. Moving a token between scenes needs the right to create
  * and delete tokens, so a player's jump is done by the active GM (authority channel), who checks the link, moves the
  * token and pulls the player (and players who were only watching it) to the other scene, like Foundry's Teleport.
+ *
+ * Buxa Mapping (2026-12-26): an "instant" zone goes at once (stairs between floors), and a zone with a `level` is a fall:
+ * one way, straight down on the same spot. A walk that would cross a fall stops there and drops; flying and jumping pass over it.
  *
  * Linking is made in the Zones panel (board 115 B, ui/scene/teleport-link.mjs).
  * deps: { env, authority?, L, notify }
@@ -191,13 +196,61 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
     // The landing zone counts as already entered: arriving must not ask again.
     inside.set(token.id, new Set([dest.id]));
     if (zone.fade) await fade(true);
+    // To another floor: Foundry's own teleport would keep the token's old height.
+    const level = dest.levels?.size === 1 ? [...dest.levels][0] : null;
     try {
-      await dest.teleportToken(token, { placement: "relative", offset, snap: true, pan: zone.fade ? { duration: 0, force: true } : true });
+      if (level && level !== token._source.level) {
+        const c = token.getCenterPoint(token._source), b = dest.bounds, { x, y } = token._source;
+        const at = { x: b.x + offset.x * b.width - (c.x - x), y: b.y + offset.y * b.height - (c.y - y) };
+        await toFloor(token, { x: Math.round(at.x), y: Math.round(at.y), level });
+      } else await dest.teleportToken(token, { placement: "relative", offset, snap: zone.type !== "instant", pan: zone.fade ? { duration: 0, force: true } : true });
     } catch (err) {
       notify("warn", L("BUXA.Zone.Failed"));
       env.console?.warn?.("Buxa | teleport failed", err);
     }
     if (zone.fade) { await wait(150); await fade(false); }
+  }
+
+  // ── Falls ─────────────────────────────────────────────────────────────────────────────────
+  const OVER = new Set(["fly", "jump", "blink", "displace"]);
+  const floor = (sc, id) => { const l = sc.levels?.get(id); return l?.elevation?.base ?? l?.elevation?.bottom ?? 0; };
+  const falls = (token) => [...zonesOf(token.parent).values()].filter((z) => z.zone?.level && (z.doc.includedInLevel?.(token._source.level) ?? true));
+
+  /** Before a walk: one that crosses a fall ends at its edge instead. */
+  function onPreMove(token, move) {
+    if (isPicture(token)) return true;
+    const list = falls(token).filter((z) => !token.regions?.has?.(z.doc));
+    if (!list.length) return true;
+    const path = [move.origin, ...(move.passed?.waypoints ?? []), ...(move.pending?.waypoints ?? [])].filter(Boolean);
+    const base = floor(token.parent, token._source.level);
+    const points = path.map((w) => { const c = token.getCenterPoint(w); return { x: c.x, y: c.y, elevation: w.elevation ?? 0, over: OVER.has(w.action) || (w.elevation ?? 0) > base }; });
+    const hit = firstDrop(points, (token.parent.grid?.size ?? 100) / 8, (p) => list.some((z) => z.doc.testPoint(p)));
+    // The last step of the walk is in it: nothing to cut short.
+    if (!hit || (hit.i === path.length - 1 && hit.t === 1)) return true;
+    const a = path[hit.i - 1], b = path[hit.i], at = (k) => a[k] + (b[k] - a[k]) * hit.t;
+    const way = [...path.slice(1, hit.i), { ...b, x: at("x"), y: at("y") }].map(({ x, y, elevation, action }) => ({ x, y, elevation, action, explicit: true, snapped: false }));
+    env.setTimeout(() => token.move(way).catch((err) => env.console?.warn?.("Buxa | fall", err)), 0);
+    return false;
+  }
+
+  /** Another floor. Players' screens follow by themselves; the GM's only does here, when it was on the token. */
+  async function toFloor(token, at) {
+    const sc = token.parent, follow = env.game.user.isGM && sc.isView && token.object?.controlled && env.canvas.level?.id === token._source.level;
+    await token.move({ ...at, elevation: floor(sc, at.level), action: "displace" });
+    if (follow && token._source.level === at.level) await sc.view({ level: at.level, controlledTokens: [token.id] });
+  }
+
+  /** Down it goes, and on if there is another fall right below. */
+  async function drop(token) {
+    for (let i = 0; i < 12; i++) {
+      const z = falls(token).find((f) => token.regions?.has?.(f.doc));
+      const level = z && fallLevel(token.parent._source, token._source.level, z.zone.level);
+      if (!level) return;
+      const { x, y } = token._source;
+      await toFloor(token, { x, y, level });
+      if (token._source.level !== level) return;
+      inside.set(token.id, zoneIdsOf(token));
+    }
   }
 
   async function onMove(token, movement, _op, user) {
@@ -214,17 +267,25 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
     if (displaced) return;
     const id = enteredZones(before, now)[0];
     const z = id ? zonesOf(token.parent).get(id)?.zone : null;
-    if (z) show(token, id, z);
+    if (z?.level) { if (movement?.passed?.waypoints?.at?.(-1)?.action !== "fly" && token._source.elevation <= floor(token.parent, token._source.level)) await drop(token); } else if (z?.type === "instant") await go(token, id, z);
+    else if (z) show(token, id, z);
   }
 
   function mount() {
     authority?.register(ZONE_OP, ({ payload, senderId }) => crossNow(payload ?? {}, senderId));
     env.Hooks.on("canvasReady", () => { if (fadeAfterArrival) { fadeAfterArrival = false; env.setTimeout(() => fade(false), 150); } });
+    env.Hooks.on("preMoveToken", onPreMove);
     env.Hooks.on("moveToken", (...a) => { onMove(...a).catch((e) => env.console?.warn?.("Buxa | zone", e)); });
     env.Hooks.on("canvasPan", place);
     env.Hooks.on("refreshToken", (t) => { if (ui && t.document?.id === ui.tokenId) place(); });
     // A token that already stands in a zone is not asked when it shuffles inside it.
     env.Hooks.on("canvasReady", () => { close(false); inside.clear(); for (const t of scene()?.tokens ?? []) if (t.isOwner) inside.set(t.id, zoneIdsOf(t)); });
+    // A trapdoor opens under whoever stands on it. The GM's client wrote it, and may move every token.
+    env.Hooks.on("updateRegion", async (region, changed, _options, userId) => {
+      if (userId !== env.game.user.id || changed.flags?.[MODULE_ID]?.mapping?.state !== "open" || !readZone(region._source.flags?.[MODULE_ID]?.zone)?.level) return;
+      const base = floor(region.parent, region._source.levels[0]);
+      for (const t of [...region.parent.tokens]) if (region._source.levels.includes(t._source.level) && t._source.elevation <= base && t.regions?.has?.(region) && !isPicture(t)) await drop(t).catch((e) => env.console?.warn?.("Buxa | trapdoor", e));
+    });
     env.Hooks.on("deleteToken", (t) => { inside.delete(t.id); if (ui?.tokenId === t.id) close(); });
   }
 

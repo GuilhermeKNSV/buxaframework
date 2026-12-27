@@ -9,6 +9,8 @@ import { resolveRarity } from "../core/rarity.mjs";
 import { createLootBeams } from "./loot-beams.mjs";
 import { createLootDrag } from "./loot-drag.mjs";
 import { createLootShop } from "./loot-shop.mjs";
+import { createPinnedLoot } from "./loot-pinned.mjs";
+import { drawnBox, floorOf, inBox } from "../core/loot/floor.mjs";
 import { createDropRange } from "./loot-range.mjs";
 
 /**
@@ -44,7 +46,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  let layer = null;
+  let layers = new Map(); // height → container: a floor's items lie on that floor's picture, under those above
   const sprites = new Map(); // record id → { box, rec }
   let overlay = null;
   let overlayRaf = 0;
@@ -68,7 +70,13 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const { loot: l, problem } = readLoot(scene?._source?.flags?.[MODULE_ID]?.loot);
     if (problem === "malformed" && env.game.user.isGM) notify("error", L("BUXA.Loot.Damaged"));
     const buttons = readSceneButtons(scene?._source?.flags?.[MODULE_ID]?.buttons);
-    return Object.values(l.items).filter((r) => !isButtonChest(buttons, r)).map(publicView);
+    // Items on this floor, and those on floors seen from it (through a hole or beyond the walls), which are only looked at.
+    const here = env.canvas?.level, height = (id) => scene.levels.get(id)?.elevation.bottom;
+    return Object.values(l.items).filter((r) => !isButtonChest(buttons, r)).map((r) => {
+      const at = floorOf(r, scene.levels), far = Boolean(at && here && at !== here.id);
+      if (far && !(here.visibility?.levels?.has?.(at) && height(at) < height(here.id))) return null;
+      return { ...publicView(r), far, high: Number.isFinite(height(at)) ? height(at) : 0 };
+    }).filter(Boolean);
   }
 
   /**
@@ -84,15 +92,17 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     for (const s of list) { s.unseen = !canSee(s.rec); if (!s.box.destroyed) s.box.renderable = !s.unseen; }
   }
 
-  function ensureLayer() {
+  function ensureLayer(high = 0) {
     const c = env.canvas;
     if (!c?.primary) return null;
-    if (layer && !layer.destroyed && layer.parent === c.primary) return layer;
-    layer = new (PIXI().Container)();
-    layer.elevation = 0;
+    const old = layers.get(high);
+    if (old && !old.destroyed && old.parent === c.primary) return old;
+    const layer = new (PIXI().Container)();
+    layer.elevation = high;
     layer.sortLayer = 650; // between drawings (600) and tokens (700) — PrimaryCanvasGroup.SORT_LAYERS
     layer.sort = 0;
     layer.eventMode = "none";
+    layers.set(high, layer);
     c.primary.addChild(layer);
     c.primary.sortDirty = true;
     return layer;
@@ -119,7 +129,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     shadow.position.set(rec.size / 2, rec.size * 0.86);
     shadow.filters = [new P.BlurFilter(4)];
     // Hidden by the GM (board 35): no shadow, no beam; it looks like part of the scene.
-    shadow.visible = rec.quiet !== true && show().shadows !== false; // world switch (owner 2026-11-14)
+    shadow.visible = rec.quiet !== true && !rec.pinned && show().shadows !== false; // world switch (owner 2026-11-14)
     box.addChild(shadow);
     // Items R79-R80: the item's own map image, else its stack art for this quantity, else its image;
     // a composite stack draws its copies as layers. Size, turn and opacity from the item's scene look.
@@ -151,7 +161,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     art.position.set(rec.size / 2 + ((look.x ?? 0) / 100) * rec.size, rec.size / 2 + ((look.y ?? 0) / 100) * rec.size);
     const ay = art.y; // the picture's resting height (its map look may move it off-centre)
     const rules = getRules();
-    const beam = rules.look === "pillar" && rec.quiet !== true && show().beams !== false
+    const beam = rules.look === "pillar" && rec.quiet !== true && !rec.pinned && show().beams !== false
       ? beams.make({ rarity: rec.rarity, size: rec.size, grid: env.canvas.grid?.size || rec.size, height: rules.beamHeight, strength: beamStrength(rec.rarity) })
       : null;
     if (beam) {
@@ -170,8 +180,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (beam) beam.visible = false;
       if (env.game.user.isGM) { const CM = P.ColorMatrixFilter ?? P.filters?.ColorMatrixFilter; if (CM) { const f = new CM(); f.greyscale(0.55, false); art.filters = [f]; } box.alpha = 0.45; } else box.alpha = 0;
     }
-    ensureLayer().addChild(box);
-    const made = { box, art, shadow, beam, rec, fit, ay };
+    ensureLayer(rec.high).addChild(box);
+    const made = { box, art, inner: innerBox, shadow, beam, rec, fit, ay, aspect: (tex?.width || 1) / (tex?.height || 1) };
     sprites.set(rec.id, made);
     refreshSeen([made]);
     // Optional Sequencer effect where it lands (R30), never on a hidden one (board 35).
@@ -210,7 +220,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   /** Bring sprites in line with the scene flag; new ones fall in, gone ones are collected. */
   async function sync(animate = true) {
     const scene = env.canvas?.scene;
-    if (!scene || !ensureLayer()) return;
+    if (!scene || !env.canvas.primary) return;
     const list = records(scene);
     const ids = new Set(list.map((r) => r.id)), added = [];
     for (const id of [...sprites.keys()]) if (!ids.has(id)) removeSprite(id, animate);
@@ -218,7 +228,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       const s = sprites.get(rec.id);
       if (!s) { added.push(addSprite(rec, animate)); continue; }
       // Its look changed (GM tools: hidden, map size): redraw it in place.
-      if (s.rec.quiet !== rec.quiet || s.rec.invisible !== rec.invisible || s.rec.locked !== rec.locked || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
+      if (relook(s, rec)) continue;
+      if (s.rec.pinned !== rec.pinned || s.rec.high !== rec.high || s.rec.far !== rec.far || s.rec.quiet !== rec.quiet || s.rec.invisible !== rec.invisible || s.rec.locked !== rec.locked || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
       if (s.rec.x !== rec.x || s.rec.y !== rec.y) {
         const from = { x: s.box.x, y: s.box.y };
         s.rec = rec;
@@ -230,6 +241,18 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     names();
     // An item exists only once its picture is loaded: its name comes then.
     if (added.length) Promise.allSettled(added).then(() => { if (env.canvas?.scene === scene) names(); });
+  }
+
+  /** Only its size or turn changed (the map editor): it grows and turns in place. → done? */
+  function relook(s, rec) {
+    const a = s.rec, { scale: _s, rot: _r, ...was } = a.look, { scale, rot, ...now } = rec.look;
+    if ((a.look.scale === scale && a.look.rot === rot) || JSON.stringify(was) !== JSON.stringify(now)) return false;
+    if (["x", "y", "pinned", "quiet", "invisible", "locked", "high", "far"].some((k) => a[k] !== rec[k])) return false;
+    const f0 = s.fit, r0 = s.inner.angle, turn = ((rot - r0 + 540) % 360) - 180;
+    s.rec = rec;
+    s.fit = scale / 100;
+    tween(140, (t) => { s.art.scale.set(f0 + (scale / 100 - f0) * t); s.inner.angle = r0 + turn * t; }, () => !s.box.destroyed && s.rec === rec);
+    return true;
   }
 
   /** Rebuild every ground item (beam settings changed). */
@@ -251,6 +274,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     overlay.className = "bxf bxf-loot-overlay";
     // World switch (owner 2026-11-14): name tags off means no banner at all; right-click still shows the beams.
     for (const { rec, unseen } of show().names === false ? [] : sprites.values()) {
+      if (rec.far) continue;
       if (only && rec.id !== only) continue;
       // An invisible item has no name tag for players.
       if ((rec.invisible && !env.game.user.isGM) || (unseen && rec.id === only)) continue;
@@ -279,8 +303,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       doc: env.document, anchor: { left: tl.x, top: tl.y, right: br.x, bottom: br.y }, title: s.rec.name,
       subtitle: [L(`BUXA.Rarity.${s.rec.rarity}`), s.rec.bag.locked ? L("BUXA.Open.Locked") : ""].filter(Boolean).join(" · "),
       color: `var(--bxf-rarity-${s.rec.rarity})`,
-      entries: [{ key: "open", label: L("BUXA.Open.OpenBag"), icon: "bag" }, { key: "hint", label: L("BUXA.Open.DragHint"), disabled: true }]
+      entries: [{ key: "open", label: L("BUXA.Open.OpenBag"), icon: "bag" }, ...fixed.entries(s.rec), s.rec.pinned ? null : { key: "hint", label: L("BUXA.Open.DragHint"), disabled: true }]
     });
+    fixed.picked(pick, id);
     if (pick === "open") { hideOverlay(); openGround(id, s); }
   }
 
@@ -359,8 +384,10 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   function hit(clientX, clientY, padding = 0.1) {
     const p = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
     let best = null;
-    for (const { rec, unseen } of sprites.values()) {
-      if (unseen) continue;
+    for (const { rec, unseen, aspect } of sprites.values()) {
+      if (unseen || rec.far) continue;
+      // Fixed storage is as large as its picture.
+      if (rec.pinned) { const b = drawnBox(rec, aspect), d = Math.hypot(b.x - p.x, b.y - p.y); if (inBox(b, p) && (!best || d < best.d)) best = { rec, d }; continue; }
       const pad = rec.size * padding;
       if (p.x >= rec.x + pad && p.x <= rec.x + rec.size - pad && p.y >= rec.y + pad && p.y <= rec.y + rec.size - pad) {
         const d = Math.hypot(centerOf(rec).x - p.x, centerOf(rec).y - p.y);
@@ -370,12 +397,16 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     return best?.rec ?? null;
   }
 
+  const fixed = createPinnedLoot({ env, loot, hit: (x, y) => hit(x, y, 0), spriteOf: (id) => sprites.get(id), tokenAt: (x, y) => otherTokenAt(env.canvas.canvasCoordinatesFromClient({ x, y })), notify, L });
+
   // ---- Wiring ---------------------------------------------------------------------------------
 
   function start() {
     const H = env.Hooks;
-    H.on("canvasReady", () => { sprites.clear(); layer = null; sync(false); });
-    H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); hideDropRange(); layer = null; });
+    H.on("canvasReady", () => { sprites.clear(); layers = new Map(); sync(false); });
+    H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); hideDropRange(); layers = new Map(); });
+    // A floor moved up or down, or shows other floors.
+    H.on("updateLevel", (level, changes) => { if (level.parent === env.canvas?.scene && env.canvas.ready && (changes.elevation || changes.visibility)) rebuild(); });
     H.on("sightRefresh", () => { if (sprites.size && !env.game.user.isGM) refreshSeen(); });
     H.on("updateScene", (scene, changes) => {
       if (scene.id !== env.canvas?.scene?.id) return;
@@ -390,7 +421,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       // A DNA is never ground loot (ADR 0017): its guard injects it into a character's token, or says no.
       if (runCanvasDropGuards(data)) return false;
       if (data.type !== "Item" || !data.uuid || data.uuid.includes(".Item.") && data.uuid.startsWith("Actor.")) return true;
-      loot.place({ sceneId: env.canvas.scene.id, itemUuid: data.uuid, point: { x: data.x, y: data.y } }).then((r) => {
+      loot.place({ sceneId: env.canvas.scene.id, itemUuid: data.uuid, level: env.canvas.level?.id, point: { x: data.x, y: data.y } }).then((r) => {
         if (!r.ok) notify("warn", L(`BUXA.Loot.Why.${r.reason}`));
       });
       return false;
@@ -404,7 +435,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       return board()?.contains(e.target) ? hit(e.clientX, e.clientY, 0)?.id ?? null : null;
     };
     env.document.addEventListener("pointerdown", (e) => {
-      if (e.button !== 2 || !sprites.size || env.document.body.classList.contains("bxf-gm-tool")) return;
+      if (e.button !== 2 || !sprites.size || ["bxf-gm-tool", "bxf-mapping"].some((k) => env.document.body.classList.contains(k))) return;
       if (!board()?.contains(e.target) && !e.target.closest?.(".bxf-loot-tag")) return;
       // Board 98: an item for sale opens the shop menu instead.
       if (shopUi?.rightClick(e)) { rightDown = 0; hideOverlay(); return; }
@@ -448,6 +479,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       const tap = { id, t: performance.now(), x: e.clientX, y: e.clientY };
       if (!isDoubleTap(lastTap, tap)) { lastTap = id ? tap : null; return; }
       lastTap = null;
+      const s = sprites.get(id);
+      if (s?.rec.pinned) { if (!otherTokenAt(env.canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }))) { hideOverlay(); openGround(id, s); } return; }
       // The map's sprites keep only what is shown (publicView); the item itself is in the scene's loot record.
       const rec = readLoot(env.canvas?.scene?._source?.flags?.[MODULE_ID]?.loot).loot.items?.[id];
       if (!rec?.data) return;
@@ -480,6 +513,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     env.addEventListener?.("blur", hideOverlay);
     shopUi = loot.shop ? createLootShop({ env, shop: loot.shop, sprites: () => sprites, hit, board, openMenu, getEconomy: () => env.game.settings.get(MODULE_ID, "economy"), myActor: () => env.canvas?.tokens?.controlled?.[0]?.actor ?? env.game.user.character, L, F, notify: (k, t) => notify(k, t) }) : null;
     shopUi?.start();
+    fixed.start();
     createLootDrag({ env, loot, inventory, reduced, hit, forSale: (rec) => shopUi?.forSale(rec) === true, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
       onLift: (id) => { hideOverlay(); const s = sprites.get(id); if (s?.beam) s.beam.visible = false; },
       onSettle: () => refreshBeams() }).start();
@@ -493,7 +527,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   /** Drop handler for the sheet drag (inventory-tab "scene" target). */
   /** The token under a map point whose actor is not `self` (topmost first); hidden tokens only for the GM. */
   function otherTokenAt(point, self) {
-    const hits = (env.canvas?.tokens?.placeables ?? []).filter((t) => t.actor && t.actor.uuid !== self.uuid && t.visible !== false
+    const hits = (env.canvas?.tokens?.placeables ?? []).filter((t) => t.actor && t.actor.uuid !== self?.uuid && t.visible !== false
       && (env.game.user?.isGM || !t.document?.hidden) && point.x >= t.x && point.x <= t.x + t.w && point.y >= t.y && point.y <= t.y + t.h);
     return hits.sort((a, b) => (b.document?.sort ?? 0) - (a.document?.sort ?? 0))[0] ?? null;
   }
@@ -518,7 +552,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const quantity = await askQuantity(item);
     if (!quantity) return false;
     if (env.canvas?.scene?.id !== sceneId) return false;
-    const res = await loot.drop({ sceneId, actorUuid: actor.uuid, itemId: id, quantity, point });
+    const res = await loot.drop({ sceneId, actorUuid: actor.uuid, itemId: id, quantity, point, level: env.canvas.level?.id });
     if (!res.ok) notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
     return res.ok;
   }

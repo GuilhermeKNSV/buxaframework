@@ -1,0 +1,31 @@
+{{!-- Buxa Mapping's editor (board 135 B). Context `e` (ui/mapping/editor). --}}
+<header class="bxf-med__bar">
+  <b class="bxf-med__name"><i class="fa-solid fa-map" inert></i><span>{{e.scene}}</span></b>
+  <div class="bxf-med__quick">
+    <label class="bxf-med__sun"><i class="fa-solid fa-sun" inert></i><input type="range" name="dark" data-keep="dark" min="0" max="1" step="0.05" value="{{e.dark}}" aria-label="{{localize "BUXA.Mapping.Edit.Darkness"}}"><i class="fa-solid fa-moon" inert></i></label>
+    <div class="bxf-med__q"><span>{{localize "BUXA.Mapping.Edit.Grid"}}</span><label class="bxf-switch"><input type="checkbox" name="grid" data-keep="grid" aria-label="{{localize "BUXA.Mapping.Edit.Grid"}}"{{#if e.grid}} checked{{/if}}><span></span></label>{{#if e.grid}}<input class="bxf-med__num" type="number" name="size" data-keep="size" min="50" max="1000" step="1" value="{{e.size}}" aria-label="{{localize "BUXA.Mapping.Edit.GridSize"}}">{{/if}}</div>
+    <div class="bxf-med__q"><span>{{localize "BUXA.Mapping.Edit.Fog"}}</span><span class="bxf-seg">{{#each e.fog}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-act="fog" data-keep="fog{{id}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></div>
+    <div class="bxf-med__q"><span>{{localize "BUXA.Mapping.Edit.Vision"}}</span><label class="bxf-switch"><input type="checkbox" name="vision" data-keep="vision" aria-label="{{localize "BUXA.Mapping.Edit.Vision"}}"{{#if e.vision}} checked{{/if}}><span></span></label></div>
+    <label class="bxf-med__q"><span>{{localize "BUXA.Mapping.Edit.Background"}}</span><input type="color" name="color" data-keep="color" value="{{e.color}}"></label>
+  </div>
+  <div class="bxf-med__end">
+    <button type="button" class="bxf-btn bxf-med__ic" data-act="undo" data-keep="undo" aria-label="{{localize "BUXA.Mapping.Edit.Undo"}}"{{#unless e.undo}} disabled{{/unless}}><i class="fa-solid fa-rotate-left" inert></i></button>
+    <button type="button" class="bxf-btn bxf-med__ic" data-act="redo" data-keep="redo" aria-label="{{localize "BUXA.Mapping.Edit.Redo"}}"{{#unless e.redo}} disabled{{/unless}}><i class="fa-solid fa-rotate-right" inert></i></button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-act="done">{{localize "BUXA.Mapping.Edit.Done"}}</button>
+  </div>
+</header>
+<nav class="bxf-med__tower" aria-label="{{localize "BUXA.Mapping.Edit.Floors"}}">
+  <div class="bxf-med__maps">
+    <div class="bxf-med__maplist">
+      {{#each e.maps}}<button type="button" class="bxf-med__map{{#if on}} is-on{{/if}}" data-act="map" data-map="{{id}}" data-keep="map{{id}}" aria-pressed="{{on}}"><b>{{name}}</b></button>{{/each}}
+    </div>
+    <button type="button" class="bxf-btn" data-act="addMap" data-keep="addMap"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Mapping.Edit.Map"}}</button>
+  </div>
+  <div class="bxf-med__floors">
+    {{#each e.levels}}<button type="button" class="bxf-med__floor{{#if on}} is-on{{/if}}" data-act="level" data-level="{{id}}" data-keep="lv{{id}}" aria-pressed="{{on}}"><span class="bxf-med__slab" inert></span><b>{{name}}</b></button>{{/each}}
+  </div>
+  <div class="bxf-med__add"><button type="button" class="bxf-btn" data-act="addLevel" data-keep="add"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Mapping.Edit.Level"}}</button></div>
+</nav>
+<div class="bxf-med__dock" role="toolbar" aria-label="{{localize "BUXA.Mapping.Edit.Tools"}}">
+  {{#each e.tools}}<button type="button" class="{{#if on}}is-on{{/if}}" data-act="tool" data-tool="{{id}}" data-keep="t{{id}}" aria-pressed="{{on}}"><i class="fa-solid fa-{{icon}}" inert></i><b>{{label}}</b><kbd>{{key}}</kbd></button>{{/each}}
+</div>

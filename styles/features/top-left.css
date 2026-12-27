@@ -1,0 +1,85 @@
+/* Top left of the screen: the maps index and the two tool buttons (docs/MAPS_INDEX_AND_ATLAS_PLAN.md). */
+@layer bxf.features {
+  /* Maps index: one row of maps, the floors of the one on screen under it. It stops before the middle, where the pause tag and the combat carousel are. */
+  #ui-left-column-2:has(> .bxf-nav) { flex: 1 1 0; min-width: 0; }
+  #scene-navigation.bxf-nav { flex: none; width: 100%; max-width: max(260px, min(calc(100% - 96px), calc(var(--bxf-cr-left, 9999px) - 84px))); padding: 0; gap: 4px; }
+  .bxf-nav [role="button"]:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: -2px; }
+  .bxf-nav .scene { position: relative; display: flex; align-items: center; gap: 7px; width: auto; max-width: none; margin: 0; padding: 0 11px; color: var(--bxf-ink); font: 500 13px/18px var(--bxf-font-sans); cursor: pointer; pointer-events: auto; transition: background-color 0.1s, color 0.1s, border-color 0.1s; }
+  .bxf-nav .scene[hidden] { display: none; }
+  .bxf-nav .scene > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-nav .scene.is-hidden { color: var(--bxf-ink-muted); }
+
+  .bxf-nav__bar { position: relative; display: flex; align-items: flex-start; gap: 4px; max-width: 100%; }
+  .bxf-nav #scene-navigation-inactive { flex: 0 1 auto; display: flex; flex-flow: row wrap; gap: 4px; height: 32px; min-width: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; visibility: visible; }
+  .bxf-nav__tabs .scene { flex: 0 0 auto; height: 32px; max-width: 190px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); font-weight: 600; }
+  .bxf-nav__tabs .scene:hover { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  /* Green: where players land. */
+  .bxf-nav__tabs .scene.is-active { border-left: 3px solid var(--bxf-valid); padding-left: 9px; }
+  .bxf-nav .bxf-nav__tabs .scene.view { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); cursor: default; }
+  .bxf-nav .bxf-nav__tabs .scene.view.is-active { border-left-color: var(--bxf-valid); }
+  .bxf-nav .bxf-nav__open { flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); box-shadow: none; color: var(--bxf-ink-muted); font-size: 12px; pointer-events: auto; transition: border-color 0.1s, color 0.1s; }
+  .bxf-nav .bxf-nav__open[hidden] { display: none; }
+  .bxf-nav .bxf-nav__open:hover, .bxf-nav.expanded .bxf-nav__open { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf-nav__open i { transition: rotate 0.16s ease-out; }
+  .bxf-nav.expanded .bxf-nav__open i { rotate: 180deg; }
+
+  .bxf-nav .scene-levels { display: flex; flex-flow: row wrap; gap: 4px; height: auto; padding: 0; overflow: visible; scroll-snap-type: none; pointer-events: none; }
+  .bxf-nav__group { display: flex; min-width: 0; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); }
+  .bxf-nav__group .scene { flex: 0 1 auto; min-width: 0; height: 24px; padding: 0 10px; }
+  .bxf-nav__group .scene:hover { background: var(--bxf-surface-2); color: var(--bxf-accent); }
+  .bxf-nav .bxf-nav__group .scene.view { background: var(--bxf-accent); color: var(--bxf-accent-ink); font-weight: 600; cursor: default; }
+  /* An atlas: its maps by name, the one on screen followed by its floors. */
+  .bxf-nav__group .bxf-nav__map { font-weight: 600; }
+  .bxf-nav__group .bxf-nav__map.is-on { color: var(--bxf-accent); }
+  .bxf-nav__group .bxf-nav__map.is-on + .scene { border-left: 1px solid var(--bxf-line-strong); }
+
+  .bxf-nav__all { position: absolute; left: 0; top: 36px; z-index: 3; display: none; flex-direction: column; width: min(460px, 100%); min-width: 260px; max-height: min(60vh, 520px); border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); box-shadow: 0 14px 28px -8px rgb(0 0 0 / 0.8); pointer-events: auto; }
+  .bxf-nav.expanded { opacity: 1; transition: none; }
+  .bxf-nav.expanded .bxf-nav__all { display: flex; }
+  .bxf-nav .bxf-nav__all input { flex: none; width: auto; height: 32px; margin: 8px; padding: 0 9px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 500 14px var(--bxf-font-sans); }
+  .bxf-nav .bxf-nav__all input:focus { border-color: var(--bxf-accent); outline: 0; box-shadow: none; }
+  .bxf-nav__all > menu { flex: 0 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; min-height: 0; margin: 0; padding: 0 0 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
+  .bxf-nav__all .scene { height: 28px; min-width: 0; border-left: 3px solid transparent; }
+  .bxf-nav__all .scene > span:first-child { flex: 1 1 0; }
+  .bxf-nav__all .scene.is-active { border-left-color: var(--bxf-valid); }
+  .bxf-nav__all .scene:hover { background: var(--bxf-surface-2); color: var(--bxf-accent); }
+  .bxf-nav__all .scene.view { color: var(--bxf-accent); font-weight: 600; }
+  .bxf-nav__all small { flex: 0 1 auto; max-width: 45%; overflow: hidden; color: var(--bxf-ink-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-nav__all > p { margin: 0; padding: 0 11px 12px; color: var(--bxf-ink-muted); font-size: 13px; }
+  .bxf-nav__all > p[hidden] { display: none; }
+  .bxf-nav .scene:is(.drop-target-before, .drop-target-after)::before { content: ""; position: absolute; inset: -1px auto -1px -1px; width: 3px; border: 0; background: var(--bxf-text-strong); }
+  .bxf-nav .scene.drop-target-after::before { inset: -1px -1px -1px auto; }
+
+  .bxf-nav__pips { flex: none; display: flex; gap: 2px; }
+  .bxf-nav__pips i { width: 16px; height: 16px; border: 1px solid var(--pip); background: color-mix(in srgb, var(--pip) 45%, var(--bxf-surface-0)); color: var(--bxf-text-strong); font: 700 10px/14px var(--bxf-font-sans); text-align: center; }
+
+  /* A slow load (ui/scene/quiet-loading). */
+  .bxf.bxf-loadline { position: fixed; inset: 0 0 auto; z-index: 9999; height: 2px; background: var(--bxf-accent); transform-origin: 0 0; transition: transform 0.2s ease-out; pointer-events: none; }
+
+  /* Tools ------------------------------------------------------------------------------------------------------------- */
+  #scene-controls.bxf-tools { position: relative; flex-direction: column; gap: 12px; overflow: visible; }
+  .bxf-tools > menu.bxf-tools__modes { flex: none; height: auto; display: flex; flex-direction: column; gap: 4px; }
+  .bxf-tools > #scene-controls-tools { flex: 1 1 0; height: auto; min-height: 0; gap: 4px 8px; align-content: flex-start; }
+  .bxf-tools li { position: relative; margin: 0; }
+  .bxf-tools button.ui-control { width: var(--control-size, 32px); height: var(--control-size, 32px); margin: 0; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background-color: var(--bxf-surface-0); box-shadow: none; color: var(--bxf-ink); font-size: 15px; pointer-events: auto; transition: border-color 0.12s, color 0.12s, background-color 0.12s; }
+  .bxf-tools button.ui-control:hover { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf-tools button.ui-control[aria-pressed="true"] { border-color: var(--bxf-accent); background-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  /* A switch that is on stays on beside the tool in hand, so it does not look like the tool. */
+  .bxf-tools button.ui-control.toggle[aria-pressed="true"] { background-color: var(--bxf-surface-2); color: var(--bxf-accent); }
+  .bxf-tools button:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
+  .bxf-tools__modes button.ui-control { background-color: var(--bxf-surface-2); }
+
+  .bxf-tools.is-open { opacity: 1; transition: none; }
+  #ui-left-column-1:has(> .bxf-tools.is-open) { position: relative; z-index: 2; }
+  .bxf-tools .bxf-tools__list { position: absolute; left: calc(100% + 8px); top: -36px; width: 208px; margin: 0; padding: 4px 0; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); box-shadow: 0 14px 28px -8px rgb(0 0 0 / 0.8); list-style: none; pointer-events: auto; transform-origin: 0 48px; transition: opacity 0.12s ease-out, scale 0.12s ease-out; }
+  .bxf-tools .bxf-tools__list[hidden] { display: none; }
+  @starting-style { .bxf-tools .bxf-tools__list { opacity: 0; scale: 0.98; } }
+  .bxf-tools__list button { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--bxf-ink); font: 500 14px var(--bxf-font-sans); text-align: left; transition: background-color 0.1s, color 0.1s; }
+  .bxf-tools__list button i { flex: none; width: 18px; color: var(--bxf-ink-muted); text-align: center; }
+  .bxf-tools__list button span { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-tools__list button:hover { background: var(--bxf-surface-2); color: var(--bxf-accent); }
+  .bxf-tools__list button:hover i { color: inherit; }
+  .bxf-tools__list button[aria-pressed="true"] { background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf-tools__list button[aria-pressed="true"] i { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { .bxf-tools .bxf-tools__list, .bxf-nav__open i, .bxf-loadline { transition: none; } }
+}

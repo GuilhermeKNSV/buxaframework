@@ -1,0 +1,12 @@
+{{!-- Two buttons instead of a column of groups (ui/scene/tool-buttons). Every group keeps Foundry's button and data-control. --}}
+<menu class="bxf-tools__modes" data-tooltip-direction="RIGHT">
+  {{#if main}}<li><button type="button" class="control ui-control layer icon {{main.icon}}" data-action="control" data-control="{{main.name}}" data-tooltip aria-pressed="{{main.active}}" aria-label="{{localize main.title}}" aria-controls="scene-controls-tools"></button></li>{{/if}}
+  {{#if others}}
+  <li>
+    <button type="button" class="control ui-control icon bxf-tools__more" data-bxf-more data-tooltip aria-pressed="false" aria-expanded="false" aria-haspopup="menu" aria-label="{{localize "BUXA.Tools.All"}}"><i class="fa-solid fa-toolbox" inert></i></button>
+    <menu class="bxf-tools__list" hidden>
+      {{#each others as |c|}}<li><button type="button" class="control layer" data-action="control" data-control="{{c.name}}" aria-pressed="{{c.active}}" aria-controls="scene-controls-tools"><i class="{{c.icon}}" inert></i><span>{{c.short}}</span></button></li>{{/each}}
+    </menu>
+  </li>
+  {{/if}}
+</menu>

@@ -1,0 +1,5 @@
+{{!-- One folding section of the Buxa settings window (docs/settings-rework-plan.md). Block partial "bxf-set-sec": secId, secLabel, secSub, secOpen. --}}
+<section class="bxf-csec{{#if secOpen}} is-open{{/if}}" data-set-sec="{{secId}}">
+  <h3 class="bxf-csec__h"><button type="button" class="bxf-csec__head" data-set-toggle aria-expanded="{{#if secOpen}}true{{else}}false{{/if}}"><i class="bxf-csec__chev" aria-hidden="true"></i><b>{{secLabel}}</b><span class="bxf-csec__sub">{{secSub}}</span></button></h3>
+  <div class="bxf-csec__body">{{> @partial-block}}</div>
+</section>

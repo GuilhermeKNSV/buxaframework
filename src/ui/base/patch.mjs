@@ -36,6 +36,7 @@ const FIELD = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 function same(have, want) {
   if (have.nodeType !== 1) { if (have.nodeValue !== want.nodeValue) have.nodeValue = want.nodeValue; return; }
   if (have.nodeName === "BXF-MATERIAL") return;
+  if (have.nodeName === "BXF-PLATE") { if (have.getAttribute("r") !== want.getAttribute("r")) have.setAttribute("r", want.getAttribute("r")); return; }
   const painted = have.nodeName === "IMG" && have.nextSibling?.classList?.contains("bxf-matframe") === true;
   const rolls = want.hasAttribute("data-roll");
   for (const { name, value } of [...want.attributes]) if (have.getAttribute(name) !== value) have.setAttribute(name, value);

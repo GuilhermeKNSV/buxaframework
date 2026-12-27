@@ -32,7 +32,7 @@ const slot = (id, type, x, y, extra = {}) => ({
 
 /**
  * A new world starts with an ARPG paper-doll on one tab (owner reference 2026-11-09, design m5/Sheet):
- * 12 × 9; hands on both sides (weapon set I/II), helmet, amulet, body, rings, gloves, belt, boots, five flasks, two stack slots.
+ * 10 × 11; two columns with the character between them (board 136 A, 2026-12-26), five flasks and small things below.
  */
 export function defaultEquipmentLayout() {
   return {
@@ -42,14 +42,14 @@ export function defaultEquipmentLayout() {
     art: "diagonal",
     // Fade the picture edges into the slot: off by default (owner 2026-11-09: it cuts into the picture).
     fade: false,
-    tabs: [{ id: "main", label: "Main", cols: 12, rows: 9, bg: "", dim: 40 }],
+    tabs: [{ id: "main", label: "Main", cols: 10, rows: 11, bg: "", dim: 40 }],
     slots: [
-      slot("weapon-1", "weapon", 0.4, 0.7), slot("offhand-1", "offhand", 9.6, 0.7), slot("helmet-1", "helmet", 5, 0.3, { size: "large" }),
-      slot("necklace-1", "necklace", 7.3, 1.3), slot("chestplate-1", "chestplate", 5, 2.5), slot("ring-1", "ring", 3.7, 3.2),
-      slot("ring-2", "ring", 7.3, 3.2), slot("gloves-1", "gloves", 2.6, 4.7, { size: "large" }), slot("boots-1", "boots", 7.4, 4.7, { size: "large" }),
-      slot("belt-1", "belt", 5, 5.7),
-      ...[0, 1, 2, 3, 4].map((i) => slot(`potion-${i + 1}`, "potion", Math.round((3.5 + i * 1.05) * 20) / 20, 7, { size: "tall" })),
-      slot("misc-1", "misc", 0.4, 7.5), slot("misc-2", "misc", 1.45, 7.5)
+      slot("weapon-1", "weapon", 0.15, 3.45), slot("offhand-1", "offhand", 7.85, 3.45), slot("helmet-1", "helmet", 0.15, 0.15, { size: "large" }),
+      slot("necklace-1", "necklace", 2.3, 9.75), slot("chestplate-1", "chestplate", 7.85, 0.15), slot("ring-1", "ring", 0.15, 2.3),
+      slot("ring-2", "ring", 1.15, 2.3), slot("gloves-1", "gloves", 0.15, 7.6, { size: "large" }), slot("boots-1", "boots", 7.85, 7.6, { size: "large" }),
+      slot("belt-1", "belt", 3.45, 9.75),
+      ...[0, 1, 2, 3, 4].map((i) => slot(`potion-${i + 1}`, "potion", Math.round((2.4 + i * 1.05) * 20) / 20, 7.6, { size: "tall" })),
+      slot("misc-1", "misc", 5.6, 9.75), slot("misc-2", "misc", 6.75, 9.75)
     ]
   };
 }
