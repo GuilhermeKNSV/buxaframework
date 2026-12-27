@@ -1,8 +1,15 @@
 {{!-- The Place tool's list (plan decision 18). Context `p` (ui/mapping/place-panel). --}}
+{{#*inline "bxfPickThing"}}<button type="button" class="bxf-med__thing" data-uuid="{{uuid}}" aria-pressed="false"><img src="{{img}}" alt="" loading="lazy" decoding="async"><b{{#if color}} style="color: {{color}}"{{/if}}>{{name}}</b></button>{{/inline}}
+{{#*inline "bxfPickFolder"}}<section class="bxf-med__fold" data-fold="{{id}}" data-count="{{count}}" style="--d: {{depth}}; --f: {{#if main}}var(--bxf-invalid){{else if color}}{{color}}{{else}}var(--bxf-line-strong){{/if}}" hidden><button type="button" class="bxf-med__fhead" data-open="{{id}}" aria-expanded="false"><i class="fa-solid fa-folder" inert></i><b>{{name}}</b><small>{{count}}</small></button><div class="bxf-med__in" hidden>{{#each folders}}{{> bxfPickFolder this}}{{/each}}{{#each entries}}{{> bxfPickThing this}}{{/each}}</div></section>{{/inline}}
 <span class="bxf-seg bxf-med__wide"><button type="button" class="bxf-seg__opt{{#if p.token}} is-on{{/if}}" data-tab="token" aria-pressed="{{p.token}}">{{localize "BUXA.Mapping.Edit.Actors"}}</button><button type="button" class="bxf-seg__opt{{#unless p.token}} is-on{{/unless}}" data-tab="item" aria-pressed="{{#if p.token}}false{{else}}true{{/if}}">{{localize "BUXA.Mapping.Edit.Items"}}</button></span>
-<input class="bxf-med__text" type="text" name="find" value="{{p.find}}" autocomplete="off" placeholder="{{localize "BUXA.Mapping.Edit.Search"}}" aria-label="{{localize "BUXA.Mapping.Edit.Search"}}">
-<div class="bxf-med__list">
-  {{#each p.rows}}<button type="button" data-uuid="{{uuid}}" data-name="{{name}}" aria-pressed="false"><img src="{{img}}" alt="" loading="lazy" decoding="async"><b>{{name}}</b></button>{{/each}}
+<div class="bxf-med__find">
+  <input class="bxf-med__text" type="text" name="find" value="{{p.find}}" autocomplete="off" placeholder="{{localize "BUXA.Mapping.Edit.Search"}}" aria-label="{{localize "BUXA.Mapping.Edit.Search"}}">
+  <button type="button" data-view aria-pressed="{{p.tiles}}" title="{{localize "BUXA.Mapping.Edit.Pictures"}}" aria-label="{{localize "BUXA.Mapping.Edit.Pictures"}}"><i class="fa-solid fa-grip" inert></i></button>
+  <button type="button" data-fold-all title="{{localize "BUXA.Mapping.Edit.CloseFolders"}}" aria-label="{{localize "BUXA.Mapping.Edit.CloseFolders"}}"><i class="fa-solid fa-angles-up" inert></i></button>
+</div>
+<div class="bxf-med__recent"{{#unless p.recent}} hidden{{/unless}}>{{#each p.recent}}<button type="button" data-uuid="{{uuid}}" title="{{name}}"><img src="{{img}}" alt="{{name}}"></button>{{/each}}</div>
+<div class="bxf-med__list{{#if p.tiles}} is-tiles{{/if}}">
+  {{#each p.tree.folders}}{{> bxfPickFolder this}}{{/each}}{{#each p.tree.entries}}{{> bxfPickThing this}}{{/each}}
   <p class="bxf-med__none" hidden>{{localize "BUXA.Mapping.Edit.NoneFound"}}</p>
 </div>
 {{#if p.token}}<div class="bxf-med__row"><span>{{localize "BUXA.Mapping.Edit.ShowPlayers"}}</span><label class="bxf-switch"><input type="checkbox" name="show" aria-label="{{localize "BUXA.Mapping.Edit.ShowPlayers"}}"{{#if p.show}} checked{{/if}}><span></span></label></div>

@@ -7,9 +7,11 @@ import { openItemMenu, closeItemMenu } from "../base/item-menu.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { makeSortable } from "../base/sortable.mjs";
 import { confirmGlow, refuse } from "../base/feedback.mjs";
+import { holdItem } from "../base/held-items.mjs";
 import { find, numberOf } from "../base/kit.mjs";
 import { notices } from "../base/notices.mjs";
 import { patch } from "../base/patch.mjs";
+import { addItemPort } from "../../services/item-ports.mjs";
 import { frontHtml, setupHtml, barHtml, shown } from "./shop-view.mjs";
 import { openPriceEditor, closePriceEditor, askStock } from "./price-editor.mjs";
 
@@ -38,6 +40,7 @@ export function setupShopWindow({ env, service, myActor, getEconomy, infoHtml, a
     return out;
   }
 
+  const droppedItem = (e) => { try { const d = JSON.parse(e.dataTransfer.getData("text/plain")); return d?.type === "Item" ? d.uuid : null; } catch { return null; } };
   class ShopWindow extends BuxaAppMixin(applications.api.ApplicationV2) {
     static DEFAULT_OPTIONS = { classes: ["bxf", "bxf-shop"], window: { resizable: true }, position: { width: 900, height: 620 } };
     constructor(options) {
@@ -121,6 +124,9 @@ export function setupShopWindow({ env, service, myActor, getEconomy, infoHtml, a
       const on = (type, fn) => this.bxfScope.listen(this.element, type, fn);
       on("click", (e) => this.#click(e));
       on("contextmenu", (e) => this.#menu(e));
+      on("dragstart", (e) => this.#lift(e));
+      on("dragover", (e) => { if (env.game.user.isGM) e.preventDefault(); });
+      on("drop", (e) => { const uuid = droppedItem(e); if (uuid && env.game.user.isGM) this.#stock([{ uuid }]); });
       on("input", (e) => { if (e.target.matches("[data-find]")) { this.view.query = e.target.value.trim(); this.draw(); } });
       on("change", (e) => this.#typed(e.target));
       on("keydown", (e) => { if (e.key === "Enter" && e.target.matches("[data-num]")) e.target.blur(); });
@@ -187,16 +193,39 @@ export function setupShopWindow({ env, service, myActor, getEconomy, infoHtml, a
     }
     async #add() {
       const got = (await openPicker({ tab: "items", multi: true }))?.filter((p) => p.doc === "Item");
-      if (!got?.length) return;
+      if (got?.length) await this.#stock(got);
+    }
+    async #stock(got) {
       const items = got.map(({ uuid }) => ({ id: env.foundry.utils.randomID(), uuid, ...(thing(uuid) ?? {}), price: null, stock: 1 }));
       await this.edit({ kind: "add", items });
       if (this.view.tab !== "setup") { this.view.tab = "setup"; this.draw(); }
     }
 
+    /** Things let go on the shop: for sale here (the GM's own list; the item itself stays where it is). */
+    get port() { return env.game.user.isGM ? { el: this.element, put: (item) => { this.#stock([{ uuid: item._source.flags?.[MODULE_ID]?.origin ?? item.uuid }]); return false; } } : null; }
+    #lift(e) {
+      const card = e.target.closest?.(".bxf-shop__card[data-entry]"), entry = card && this.#entry(card);
+      if (!entry) return;
+      const img = card.querySelector("img");
+      e.dataTransfer.setData("text/plain", JSON.stringify({ type: "BuxaHeld" }));
+      e.dataTransfer.effectAllowed = "all";
+      if (img) e.dataTransfer.setDragImage(img, img.clientWidth / 2, img.clientHeight / 2);
+      const max = this.view.sel === entry.id ? this.view.qty : 1;
+      // Dragged to the buyer: bought, at the price on its card. Anyone else has to come and buy it themselves.
+      holdItem({ max, inside: this.element, actorsOnly: true, take: async (actor) => {
+        if (actor !== this.actor) { notices.warn(F("BUXA.BShop.OnlyBuyer", { actor: this.actor?.name ?? "" })); return null; }
+        if (this.view.sel !== entry.id) { Object.assign(this.view, { sel: entry.id, qty: 1, note: "" }); this.draw(); }
+        const go = this.element.querySelector(".bxf-shop__go");
+        if (go && !go.disabled) return this.#buy(go);
+        refuse(this.element.querySelector(`.bxf-shop__card[data-entry="${entry.id}"]`));
+        return null;
+      } });
+    }
+
     async #buy(el) {
       const actor = this.actor;
       const { sel, qty } = this.view;
-      if (!actor || !sel || this.view.busy) return;
+      if (!actor || !sel || this.view.busy) return null;
       this.view.busy = true;
       this.view.note = "";
       el.disabled = true;
@@ -207,11 +236,12 @@ export function setupShopWindow({ env, service, myActor, getEconomy, infoHtml, a
         notices.info(F("BUXA.BShop.Bought", { actor: res.actorName, name: res.quantity > 1 ? `${res.quantity} ${res.name}` : res.name }));
       } else if (res.reason === "price-changed") Object.assign(this.view, { qty: 1, note: L("BUXA.BShop.PriceChanged") });
       else if (res.reason !== "inventory-full") this.view.note = L(`BUXA.BShop.Why.${res.reason}`);
-      if (!this.element) return;
+      if (!this.element) return res;
       this.draw();
       if (res.ok) confirmGlow(this.element.querySelector(`.bxf-shop__card[data-entry="${sel}"]`), "var(--bxf-valid)");
       else refuse(this.element.querySelector(".bxf-shop__go"));
       if (res.reason === "inventory-full") await env.foundry.applications.api.DialogV2.prompt({ classes: ["bxf", "bxf-dialog"], window: { title: L("BUXA.BShop.FullTitle") }, content: `<p>${L("BUXA.BShop.FullText")}</p>`, ok: { label: L("BUXA.BShop.Ok") }, rejectClose: false });
+      return res;
     }
 
     async #menu(e) {
@@ -237,6 +267,8 @@ export function setupShopWindow({ env, service, myActor, getEconomy, infoHtml, a
       if (pick === "remove") this.edit({ kind: "remove", id: entry.id });
     }
   }
+
+  addItemPort((el) => env.foundry.applications.instances.get(el.closest(".application.bxf-shop")?.id)?.port ?? null);
 
   return {
     /** tab "setup" opens the GM's page. */

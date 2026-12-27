@@ -1,4 +1,6 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { stillOf } from "../../core/media/still.mjs";
+import { shownHp } from "../combat/shown-hp.mjs";
 import { PARTY_LIMITS } from "../../core/party/party.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 
@@ -11,16 +13,25 @@ import { pickImage } from "../base/image-pick.mjs";
  * deps: { env, party (services/party), invTab, floating (pop-out inventories), tabs: { people?, trees? } }
  *   each tab: { context(sheet) → object, wire?(sheet) (once), afterRender?(sheet) }
  */
-export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTab, floating, tabs = {}, inventory = null }) {
+export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTab, floating, tabs = {}, inventory = null, progression = null }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const TABS = [
-    { id: "inventory", icon: "fa-solid fa-boxes-stacked" },
-    { id: "people", icon: "fa-solid fa-users" },
-    { id: "trees", icon: "fa-solid fa-diagram-project" }
+    { id: "inventory" },
+    { id: "people" },
+    { id: "trees" },
+    ...(tabs.cities ? [{ id: "cities" }] : [])
   ];
   const mine = () => env.game.user?.character ?? null;
+  const crew = () => [...env.game.actors].filter((a) => a.type === "character" && a.hasPlayerOwner);
+  /** Who stands in the banner (owner 2026-12-27): the characters, with the health of those this user may look at. */
+  const face = (a) => {
+    const canOpen = env.game.user.isGM || a.testUserPermission(env.game.user, "OBSERVER");
+    const hp = canOpen && progression ? shownHp(a, progression) : null;
+    const part = hp?.max > 0 ? Math.round(Math.max(0, Math.min(1, hp.value / hp.max)) * 100) / 100 : 0;
+    return { id: a.id, name: a.name, img: stillOf(a.img), canOpen, hp: hp?.max > 0 ? { part, low: part <= 0.25, text: `${hp.value} / ${hp.max}` } : null };
+  };
 
   class PartySheet extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     static DEFAULT_OPTIONS = {
@@ -35,6 +46,7 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
           const img = await pickImage({ current: party.read().img, type: "image", allowNone: true });
           if (img !== null) await party.edit((p) => ({ ...p, img }), "party-settings");
         },
+        bxfPartyFace: function (_e, el) { return env.game.actors.get(el.dataset.id)?.sheet?.render({ force: true }); },
         bxfInvSort: function (_e, el) { return invTab.sort(this, el); }
       }
     };
@@ -60,14 +72,14 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
       if (!actor) return { ...context, missing: true, isGM };
       const p = party.read(actor);
       if (this.tab === "settings" && !isGM) this.tab = "inventory";
-      const list = [...TABS, ...(isGM ? [{ id: "settings", icon: "fa-solid fa-gear", gm: true }] : [])];
-      const members = [...env.game.actors].filter((a) => a.type === "character" && a.hasPlayerOwner);
+      const list = [...TABS, ...(isGM ? [{ id: "settings", gm: true }] : [])];
+      const members = crew();
       const gp = Number(actor.system?.currency?.gp) || 0;
       return {
         ...context, isGM,
         p, color: p.color, crest: p.img,
         sub: F(members.length === 1 ? "BUXA.Party.OneMember" : "BUXA.Party.Members", { n: members.length }),
-        gold: gp ? gp.toLocaleString() : "",
+        crew: members.map(face), gold: gp ? gp.toLocaleString() : "",
         tabs: list.map((t) => ({ ...t, label: L(`BUXA.Party.Tab.${t.id}`), on: t.id === this.tab })),
         tab: Object.fromEntries(list.map((t) => [t.id, t.id === this.tab])),
         inv: this.tab === "inventory" ? this.#inv(actor) : null,
@@ -110,6 +122,14 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
       invTab.wireNativeDrop(this);
       tabs.people?.wire?.(this);
       tabs.trees?.wire?.(this);
+      tabs.cities?.wire(this);
+      // The banner's health follows without redrawing the window.
+      this.crewHook = env.Hooks?.on("updateActor", (a) => {
+        const el = this.element?.querySelector(`[data-crew="${a.id}"]`);
+        if (!el) return;
+        const f = face(a), bar = el.querySelector(".bxf-party__hp");
+        if (bar && f.hp) { bar.style.setProperty("--hp", f.hp.part); bar.classList.toggle("is-low", f.hp.low); el.title = `${f.name} · ${f.hp.text}`; }
+      });
       // Party settings (GM): every field saves on change.
       this.element.addEventListener("change", (e) => {
         const f = e.target.dataset.partySet;
@@ -159,6 +179,8 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
     async _onClose(options) {
       const actor = party.actor();
       if (actor) delete actor.apps[this.id];
+      if (this.crewHook) env.Hooks.off("updateActor", this.crewHook);
+      this.crewHook = null;
       if (this.side?.rendered) await this.side.close();
       this.side = null;
       this.sideOpen = false;

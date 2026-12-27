@@ -1,7 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { createDuck } from "./duck.mjs";
 
-const KEY = "bxf-showcase-music";
 const DUCK = { quiet: 0.2, stop: 0, keep: 1 };
 
 /**
@@ -9,10 +8,10 @@ const DUCK = { quiet: 0.2, stop: 0, keep: 1 };
  * or a YouTube part, at the part's volume × the player's showcase share (Equalize sound), in the music channel.
  * While it plays, what the playlists play goes quiet / silent / stays, on this client only (nothing is written).
  * "back": it ends (fading) when the boss's first turn ends; "keep": it loops until the combat ends.
- * deps: { env, yt (integrations/youtube, for YouTube parts) }
+ * deps: { env, yt (integrations/youtube, for YouTube parts), key (its name in the YouTube player), onStop() }
  * → { start(music, { duck, after }), release(), stop(), active() }
  */
-export function createShowcaseMusic({ env, yt = null }) {
+export function createShowcaseMusic({ env, yt = null, key: KEY = "bxf-showcase-music", onStop = null }) {
   const duck = createDuck({ env, yt });
   let sound = null;
   let timer = null;
@@ -77,6 +76,7 @@ export function createShowcaseMusic({ env, yt = null }) {
     }
     yt?.stop(KEY);
     duck.up();
+    onStop?.();
   }
 
   return { start, release, stop, active: () => mode !== null };

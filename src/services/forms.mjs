@@ -9,14 +9,16 @@ import { readPlayedRules } from "../core/items/played.mjs";
  *   gateway, moduleId,
  *   resources: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) },
  *   effects: { apply(actor, uuid, o) } | null, skills: { teach(actor, uuid, { extra }) } | null,
- *   paint(actor, { token, art, anim }) (looks service), removeItems(actor, ids), announce(actor, kind, data), logger
+ *   paint(actor, { token, art, anim }), cardOf(actor, id, rules) → the look this form puts on | null (looks service), removeItems(actor, ids), announce(actor, kind, data), logger
  * }
  * Every change for one actor runs in order (one queue per actor).
  */
-export function createForms({ gateway, moduleId, resources, effects = null, skills = null, paint, removeItems, announce = () => {}, isGM = () => true, logger }) {
+export function createForms({ gateway, moduleId, resources, effects = null, skills = null, paint, removeItems, cardOf = () => null, announce = () => {}, isGM = () => true, logger }) {
   const flagOf = (actor) => readForms(actor?._source?.flags?.[moduleId]?.forms);
   const rulesOfItem = (item) => readPlayedRules(item?._source?.flags?.[moduleId]);
-  const rulesOf = (actor) => (id) => rulesOfItem(actor.items?.get?.(id));
+  // A form that puts on one of the character's looks (ui/looks) brings no pictures of its own: look-auto changes the look.
+  const own = (actor, id, rules) => (rules && cardOf(actor, id, rules) ? { ...rules, form: { ...formOf(rules), look: {} } } : rules);
+  const rulesOf = (actor) => (id) => own(actor, id, rulesOfItem(actor.items?.get?.(id)));
   const write = (actor, produce, action) => gateway.updateFlag(actor, "forms", (cur) => ({ ...produce(readForms(cur)), schemaVersion: FORMS_VERSION }), { context: { action } });
 
   const queues = new Map();
@@ -64,7 +66,7 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
     return serial(actor.uuid, async () => {
       // Already on (two uses that both passed the gate): starting it again would forget the skills it lent.
       if (isOn(flagOf(actor), item.id)) return { ok: true, already: true };
-      const rules = rulesOfItem(item);
+      const rules = own(actor, item.id, rulesOfItem(item));
       const plan = startPlan(flagOf(actor), item.id, rules, { rulesOf: rulesOf(actor), current: lookNow(actor) });
       for (const id of plan.replaced) await endNow(actor, id, "replaced");
       // Re-plan on the state after the replaced forms ended (their look may have been put back meanwhile).

@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
+import { AREA_COLORS, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
 import { createNamedZones } from "./named-zones.mjs";
 import { createZonesPage } from "../gm/page-zones.mjs";
 import { createTeleportLinks } from "./teleport-link.mjs";
@@ -99,7 +99,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   const zonesOn = () => page.armed();
   const zoneData = (region, data) => {
     const n = [...(region.parent?.regions ?? [])].filter((r) => kindOf(r) === nextKind).length + 1;
-    return { name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: areaFlag(nextKind) };
+    return { name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: page.flagFor(nextKind) };
   };
   function onPreCreate(region, data) {
     if (!zonesOn() || flagsOf(region).area || flagsOf(region).zone) return;

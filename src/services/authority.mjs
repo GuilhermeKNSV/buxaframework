@@ -26,7 +26,7 @@ export const AUTHORITY_ERRORS = Object.freeze({
 });
 
 /** Operations where asking twice at once is always a double click: things that take, buy or hand over items. */
-export const ONCE = /^(loot|bag|shop|items|inventory|kill|corpse)\b/;
+export const ONCE = /^(loot|bag|shop|items|inventory|kill|corpse|city)\b/;
 /** Operations a repeat must really run again: a claim renews its time. */
 const FRESH = /^item\.(claim|release)$/;
 export const REMEMBER = Object.freeze({ answers: 200, unansweredMs: 120000 });

@@ -12,11 +12,15 @@
 </div></div>
 <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
   <div class="bxf-card2__title">{{localize "BUXA.Form.Cfg.look"}}</div>
+  <label class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.card"}}</span><input type="text" class="bxf-formc__card" data-path="form.look.card" value="{{formc.look.card}}" placeholder="{{localize "BUXA.Form.Cfg.cardNone"}}" list="bxf-formc-looks" maxlength="60">
+    <datalist id="bxf-formc-looks">{{#each formc.look.known}}<option value="{{this}}"></option>{{/each}}</datalist></label>
   <div class="bxf-formc__looks">
     <button type="button" class="bxf-formc__pic" data-form-pick="token">{{#if formc.look.token}}<img src="{{formc.look.token}}" alt="">{{else}}<span>+</span>{{/if}}<em>{{localize "BUXA.Form.Cfg.token"}}</em></button>
     <button type="button" class="bxf-formc__pic" data-form-pick="art">{{#if formc.look.art}}<img src="{{formc.look.art}}" alt="">{{else}}<span>+</span>{{/if}}<em>{{localize "BUXA.Form.Cfg.art"}}</em></button>
   </div>
   <label class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.anim"}}</span><select data-path="form.look.anim" aria-label="{{localize "BUXA.Form.Cfg.anim"}}">{{#each formc.look.anims}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  {{#each formc.look.songs}}<div class="bxf-formc__row"><span class="bxf-formc__lbl">{{label}}</span><button type="button" class="bxf-formc__song{{#if on}} is-on{{/if}}" data-form-song="{{key}}"><b>{{title}}</b>{{#if list}}<small>{{list}}</small>{{/if}}</button>{{#if on}}<button type="button" class="bxf-formc__songx" data-form-song-off="{{key}}">{{localize "BUXA.Lk.Remove"}}</button>{{/if}}</div>{{/each}}
+  {{#if formc.look.when}}<label class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Lk.Music.when"}}</span><select data-path="form.look.in">{{#each formc.look.when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
   <p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.lookHint"}}</p>
 </div></div>
 <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">

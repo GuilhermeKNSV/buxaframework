@@ -10,13 +10,14 @@ import { esc } from "../../core/html.mjs";
  * A thing's doc is "Item" or "JournalEntry"; its kind (an item's Buxa kind) picks its tab.
  */
 export const PICK_TABS = Object.freeze(["items", "skills", "effects", "dna", "journals"]);
-const TAB_KINDS = { items: ["item", "form"], skills: ["magic", "passive", "branch"], effects: ["effect"], dna: ["dna"], journals: ["journal"] };
+/** People are only offered where somebody asks for people (a city); s.tabs says which tabs a picker shows. */
+const TAB_KINDS = { items: ["item", "form"], skills: ["magic", "passive", "branch"], effects: ["effect"], dna: ["dna"], journals: ["journal"], people: ["actor"] };
 const ROWS = 200;
 
 /** The tab a thing shows on. */
-export const pickTabOf = (thing) => PICK_TABS.find((t) => TAB_KINDS[t].includes(thing.kind)) ?? "items";
+export const pickTabOf = (thing) => Object.keys(TAB_KINDS).find((t) => TAB_KINDS[t].includes(thing.kind)) ?? "items";
 /** The folder type a tab browses. */
-const docOf = (tab) => (tab === "journals" ? "JournalEntry" : "Item");
+const docOf = (tab) => ({ journals: "JournalEntry", people: "Actor" })[tab] ?? "Item";
 
 /** The folders of one type in sidebar order, each with its depth and every folder inside it. */
 export function folderTree(folders, type) {
@@ -61,7 +62,7 @@ export function pickerHtml(s, data, { L, F }, bodyOnly = false) {
   const tray = s.multi && picked.size ? `<footer class="bxf-pk__tray"><span>${esc(F("BUXA.Picker.Picked", { n: picked.size }))}</span><button type="button" class="bxf-btn bxf-btn--primary" data-pk-done>${esc(L("BUXA.Picker.Choose"))}</button></footer>` : "";
   const body = `<div class="bxf-pk__body" data-pk-body><div class="bxf-pk__grid">${cards}</div>${say}${more}${tray}</div>`;
   if (bodyOnly) return body;
-  const tabs = PICK_TABS.map((t) => `<button type="button" class="bxf-pk__tab${s.tab === t ? " is-on" : ""}" role="tab" aria-selected="${s.tab === t}" data-pk-tab="${t}">${esc(L(`BUXA.Picker.Tab.${t}`))}</button>`).join("");
+  const tabs = (s.tabs ?? PICK_TABS).map((t) => `<button type="button" class="bxf-pk__tab${s.tab === t ? " is-on" : ""}" role="tab" aria-selected="${s.tab === t}" data-pk-tab="${t}">${esc(L(`BUXA.Picker.Tab.${t}`))}</button>`).join("");
   const row = (id, name, depth = 0) => `<button type="button" class="bxf-pk__fold${s.folder === id ? " is-on" : ""}" data-pk-folder="${esc(id)}" style="--d: ${depth}">${esc(name)}</button>`;
   const doc = docOf(s.tab);
   const side = [row("all", L("BUXA.Picker.All")), row("recent", L("BUXA.Picker.Recent")),

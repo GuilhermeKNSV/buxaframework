@@ -1,3 +1,4 @@
+import { readPlace } from "./places.mjs";
 import { readZone } from "./zones.mjs";
 
 /**
@@ -8,19 +9,21 @@ import { readZone } from "./zones.mjs";
  * - forbidden: walking in is refused before the token enters (black flash, the GM is told). Teleports get in.
  * - shop: ground items inside it are for sale (price on the loot record, services/shop).
  * - named (board 99): entering shows the place's name on the mover's screen (area.named, readNamed).
+ * - place (2026-12-26): a city's group lives here; its outline shows while Alt is held (area.place, core/scene/places).
  * Map buttons (board 105) are no longer zones (owner 2026-12-02): they live on the scene (core/scene/buttons); old button
  *   zones are converted when the GM opens their scene (ui/scene/buttons-setup).
  * A region with `area.kind = "teleport"` is a teleport zone not linked yet (drawn from the Zones tool).
  */
 export const AREA_VERSION = 1;
-export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named"]);
+export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named", "place"]);
 export const NAMED_STYLES = Object.freeze(["center", "corner", "cinematic"]);
-export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", fall: "#ff8a4a", named: "#c8a0ff", button: "#ff9f5a" });
+export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", fall: "#ff8a4a", named: "#c8a0ff", place: "#d9b45b", button: "#ff9f5a" });
 
 /** The `area` flag, read safely (unknown versions or kinds are ignored, ADR 0001). */
 export function readArea(flag) {
   if (!flag || typeof flag !== "object" || flag.schemaVersion !== AREA_VERSION || !AREA_KINDS.includes(flag.kind)) return null;
-  return flag.kind === "named" ? { kind: "named", named: readNamed(flag.named) } : { kind: flag.kind };
+  if (flag.kind === "named") return { kind: "named", named: readNamed(flag.named) };
+  return flag.kind === "place" ? { kind: "place", place: readPlace(flag.place) } : { kind: flag.kind };
 }
 
 /**
@@ -49,7 +52,7 @@ export function kindOfRegion(flags) {
   return readArea(flags?.area)?.kind ?? null;
 }
 
-export const areaFlag = (kind, extra = {}) => ({ schemaVersion: AREA_VERSION, kind, ...(kind === "named" ? { named: readNamed(extra.named) } : {}) });
+export const areaFlag = (kind, extra = {}) => ({ schemaVersion: AREA_VERSION, kind, ...(kind === "named" ? { named: readNamed(extra.named) } : kind === "place" ? { place: readPlace(extra.place) } : {}) });
 
 /**
  * Points along a path, every `step` pixels (and every waypoint), to test against forbidden zones.

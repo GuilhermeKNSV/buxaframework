@@ -1,0 +1,20 @@
+{{!-- NPC, mob and boss: its actions (board 110 A). The dice roll them; the name opens the action. Under them, what it drops. --}}
+<div class="bxf-nq__col is-acts">
+  {{#if actions}}
+  <section class="bxf-nq__sec" data-bxf-actions>
+    <header class="bxf-nq__h"><h3>{{localize "BUXA.Actions.Tab"}}</h3>{{#if actions.gm}}<button type="button" data-nq-add="actions">{{localize "BUXA.Npc.Card.Add"}}</button>{{/if}}</header>
+    <div class="bxf-nq__list">
+      {{#each actions.rows}}
+      <div class="bxf-nq__act" data-act-id="{{id}}" role="button" tabindex="0" draggable="{{#if ../actions.gm}}true{{else}}false{{/if}}">
+        <img class="bxf-nq__img" src="{{img}}" alt="" draggable="false">
+        <b class="bxf-nq__nm">{{name}}</b>
+        <button type="button" class="bxf-nq__roll" data-act-roll>{{#if dice}}{{dice}}{{else}}{{localize "BUXA.Actions.Roll"}}{{/if}}</button>
+      </div>
+      {{else}}
+      <p class="bxf-nq__none">{{actions.empty}}</p>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+  {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
+</div>

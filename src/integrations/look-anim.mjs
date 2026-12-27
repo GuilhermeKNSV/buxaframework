@@ -23,7 +23,8 @@ export function installLookAnim({ env, colorOf = () => null }) {
   const reduced = () => env.document?.documentElement?.classList?.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
 
   env.Hooks.on("updateToken", (doc, changes, options) => {
-    const anim = options?.buxa?.look;
+    const anim = options?.buxa?.look, sfx = options?.buxa?.sfx;
+    if (typeof sfx === "string" && sfx && doc.parent === env.canvas?.scene && (!doc.hidden || env.game.user.isGM)) env.foundry.audio?.AudioHelper?.play?.({ src: sfx, volume: 0.8, channel: "environment" }, false);
     if (!ANIMS.includes(anim) || changes?.texture?.src === undefined) return;
     playing.get(doc.id)?.(); // a change during a change starts from the picture it was going to
     swaps.free(pending.get(doc.id)?.swap);

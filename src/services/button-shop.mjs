@@ -103,5 +103,5 @@ export function createButtonShop({ authority, gateway, inventory, loot, shop, ge
     authority.register("shop.edit", (req) => shop.inLine(() => handleEdit(req)));
     authority.register("shop.take", (req) => shop.inLine(() => handleTake(req)));
   }
-  return { register, read, buttonOf, edit: (p) => shop.ask("shop.edit", p), take: (p) => shop.ask("shop.take", p), quote: shop.quote, holds: shop.holds, limit: SHOP_LIMITS.buy, handlers: { handleEdit, handleTake } };
+  return { register, read, buttonOf, edit: (p) => shop.ask("shop.edit", p), take: (p) => shop.ask("shop.take", p), quote: shop.quote, deliver, holds: shop.holds, limit: SHOP_LIMITS.buy, handlers: { handleEdit, handleTake } };
 }

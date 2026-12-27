@@ -5,11 +5,11 @@
   {{else}}
   <header class="bxf-party__ban">
     <button type="button" class="bxf-party__crest" {{#if isGM}}data-action="bxfPartyCrest"{{else}}disabled{{/if}} aria-label="{{localize "BUXA.Party.Crest"}}">{{#if crest}}<img src="{{crest}}" alt="">{{else}}<i class="fa-solid fa-flag" inert></i>{{/if}}</button>
-    <span class="bxf-party__nm"><b>{{p.name}}</b><small>{{sub}}</small></span>
-    {{#if gold}}<span class="bxf-party__gold"><i class="fa-solid fa-coins" inert></i> {{gold}} gp</span>{{/if}}
+    <span class="bxf-party__nm"><b>{{p.name}}</b>{{#if gold}}<small class="bxf-party__gold">{{gold}} gp</small>{{else}}<small>{{sub}}</small>{{/if}}</span>
+    <div class="bxf-party__crew">{{#each crew}}<button type="button" class="bxf-party__one" data-crew="{{id}}" {{#if canOpen}}data-action="bxfPartyFace" data-id="{{id}}"{{else}}disabled{{/if}} title="{{name}}{{#if hp}} · {{hp.text}}{{/if}}" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false">{{#if hp}}<i class="bxf-party__hp{{#if hp.low}} is-low{{/if}}" style="--hp: {{hp.part}}" inert></i>{{/if}}</button>{{/each}}</div>
   </header>
   <nav class="bxf-party__tabs" role="tablist">
-    {{#each tabs}}<button type="button" class="bxf-party__tab{{#if on}} is-on{{/if}}{{#if gm}} is-gm{{/if}}" role="tab" aria-selected="{{on}}" data-action="bxfPartyTab" data-tab="{{id}}"><i class="{{icon}}" inert></i> {{label}}</button>{{/each}}
+    {{#each tabs}}<button type="button" class="bxf-party__tab{{#if on}} is-on{{/if}}{{#if gm}} is-gm{{/if}}" role="tab" aria-selected="{{on}}" data-action="bxfPartyTab" data-tab="{{id}}">{{label}}</button>{{/each}}
   </nav>
   <div class="bxf-party__body">
     {{#if tab.inventory}}
@@ -33,20 +33,20 @@
     {{/if}}
     {{#if tab.people}}{{> bxf-party-people people}}{{/if}}
     {{#if tab.trees}}{{> bxf-party-trees trees}}{{/if}}
+    {{#if tab.cities}}<div class="bxf-party__cities bxf-k" data-party-cities></div>{{/if}}
     {{#if tab.settings}}
     <div class="bxf-party__set">
-      <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Name"}}</span><input type="text" name="partyName" data-party-set="name" value="{{settings.name}}" maxlength="{{settings.limits.name}}"></label>
-      <label class="bxf-field bxf-party__setcolor"><span>{{localize "BUXA.Party.Set.Color"}}</span><input type="color" name="partyColor" data-party-set="color" value="{{settings.color}}"></label>
+      <label class="bxf-party__setrow"><span>{{localize "BUXA.Party.Set.Name"}}</span><input type="text" name="partyName" data-party-set="name" value="{{settings.name}}" maxlength="{{settings.limits.name}}"></label>
+      <div class="bxf-party__setrow"><span>{{localize "BUXA.Party.Crest"}}</span><button type="button" class="bxf-party__crest is-set" data-action="bxfPartyCrest" aria-label="{{localize "BUXA.Party.Crest"}}">{{#if crest}}<img src="{{crest}}" alt="">{{else}}<i class="fa-solid fa-flag" inert></i>{{/if}}</button></div>
+      <label class="bxf-party__setrow"><span>{{localize "BUXA.Party.Set.Color"}}</span><input type="color" name="partyColor" data-party-set="color" value="{{settings.color}}"></label>
       <div class="bxf-party__setrow">
-        <span class="bxf-party__cap">{{localize "BUXA.Party.Set.Start"}}</span>
-        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Width"}}</span><input type="number" name="partyColumns" data-party-set="columns" min="{{settings.limits.columns.[0]}}" max="{{settings.limits.columns.[1]}}" value="{{settings.columns}}"></label>
-        <span class="bxf-party__x">×</span>
-        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.StartRows"}}</span><input type="number" name="partyRows" data-party-set="rows" min="{{settings.limits.rows.[0]}}" max="{{settings.limits.rows.[1]}}" value="{{settings.rows}}"></label>
+        <span>{{localize "BUXA.Party.Set.Start"}}</span>
+        <span class="bxf-party__size">
+          <input type="number" name="partyColumns" data-party-set="columns" min="{{settings.limits.columns.[0]}}" max="{{settings.limits.columns.[1]}}" value="{{settings.columns}}" aria-label="{{localize "BUXA.Party.Set.Width"}}">{{localize "BUXA.Party.Set.Wide"}}
+          <input type="number" name="partyRows" data-party-set="rows" min="{{settings.limits.rows.[0]}}" max="{{settings.limits.rows.[1]}}" value="{{settings.rows}}" aria-label="{{localize "BUXA.Party.Set.StartRows"}}">{{localize "BUXA.Party.Set.RowsWord"}}
+        </span>
       </div>
-      <p class="bxf-party__say">{{localize "BUXA.Party.Set.StartSay"}}</p>
-      <div class="bxf-party__sum"><span>{{localize "BUXA.Party.Set.Now"}}</span><b>{{settings.sum.start}}</b>{{localize "BUXA.Party.Set.Starting"}}<span>+</span><b>{{settings.sum.bonus}}</b>{{localize "BUXA.Party.Set.FromItems"}}<span>=</span><b class="is-total">{{settings.sum.total}}</b>{{localize "BUXA.Party.Set.Cells"}}</div>
-      <p class="bxf-party__say">{{localize "BUXA.Party.Set.SlotsSay"}}</p>
-      <p class="bxf-party__say">{{localize "BUXA.Party.Set.CrestSay"}}</p>
+      <div class="bxf-party__setrow is-sum"><span>{{localize "BUXA.Party.Set.Now"}}</span><span class="bxf-party__sum"><b class="is-total">{{settings.sum.total}}</b> {{localize "BUXA.Party.Set.Cells"}} <small>{{settings.sum.start}} {{localize "BUXA.Party.Set.Starting"}} + {{settings.sum.bonus}} {{localize "BUXA.Party.Set.FromItems"}}</small></span></div>
     </div>
     {{/if}}
   </div>

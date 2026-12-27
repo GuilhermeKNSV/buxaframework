@@ -45,6 +45,9 @@ export function actionRows(items, stats) {
     });
 }
 
+/** Every roll of an item as one line of text: "1d20+3 · 1d6+1". */
+export const diceText = (rules, stats = null) => rollableDice(rules).map((d) => short(d, stats)).filter(Boolean).join(" · ");
+
 /**
  * A one-off change to the first roll of a use (right-click on an action): advantage or disadvantage.
  * once: { rollMode?: "normal" | "advantage" | "disadvantage", bonus?: integer } → the entries to roll.

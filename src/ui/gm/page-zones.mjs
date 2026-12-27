@@ -23,6 +23,7 @@ export function createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage, ne
   const regions = () => [...(scene()?.regions ?? [])];
   const colorOf = (k) => (k ? AREA_COLORS[k] : "var(--bxf-ink-muted)");
   let drawer = null;
+  let places = null; // city places (ui/scene/place-editor), set once the cities exist
   let tags = null;
   let picked = null;
   let shape = "rectangle";
@@ -69,6 +70,7 @@ export function createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage, ne
       const t = links?.target(r);
       return t && !t.gone ? F("BUXA.Gmd.Zones.LeadsTo", { name: t.here ? t.name : t.map }) : L("BUXA.Area.NotLinked");
     }
+    if (k === "place" && places) return places.status(r);
     return k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain");
   }
 
@@ -78,6 +80,7 @@ export function createZonesPage({ env, gateway, L, F, kindOf, flagsOf, stage, ne
     let own = "";
     if (k === "teleport" && links) own = teleportFields(links.target(r), readZone(flagsOf(r).zone), { L, esc });
     if (k === "named") own = namedFields(r, L);
+    if (k === "place" && places) own = places.fields(r);
     if (k === "roleplay" && s) {
       const live = s.isLive(r.id);
       own = `<div class="bxf-gmd__btns">${btn("stage-open", L("BUXA.Stage.SetUp"))}${btn(live ? "stage-stop" : "stage-start", L(live ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"), { kind: live ? "" : "is-go", disabled: !live && !s.count(r.id) })}</div>`;
@@ -126,20 +129,17 @@ ${seg("shape", SHAPES.map((s) => [s, L(`BUXA.Gmd.Zones.Shape.${s}`)]), shape, { 
   function cornerOf(r) {
     const b = r?.bounds ?? r?.object?.bounds;
     if (!b) return null;
-    const p = env.canvas.clientCoordinatesFromCanvas({ x: b.x, y: b.y });
-    return { x: Math.round(p.x), y: Math.round(p.y) };
+    // The camera's own numbers: clientCoordinatesFromCanvas still answers for the last frame while canvasPan fires.
+    const { pivot, position, scale } = env.canvas.stage, z = scale.x;
+    return { x: Math.round(position.x + (b.x - pivot.x) * z), y: Math.round(position.y + (b.y - pivot.y) * z) };
   }
-  // Owner 2026-12-15 (lag): panning only moves the tags, once per frame; nothing is rebuilt.
-  let frame = 0;
+  // Owner 2026-12-15 (lag): panning only moves the tags; nothing is rebuilt. In the pan itself, not a frame later
+  // (owner 2026-12-27: the names slid behind the map).
   function follow() {
-    if (!tags || frame) return;
-    frame = env.requestAnimationFrame(() => {
-      frame = 0;
-      for (const tag of tags?.children ?? []) {
-        const p = cornerOf(scene()?.regions?.get?.(tag.dataset.tag));
-        if (p) { tag.style.left = `${p.x}px`; tag.style.top = `${p.y}px`; }
-      }
-    });
+    for (const tag of tags?.children ?? []) {
+      const p = cornerOf(scene()?.regions?.get?.(tag.dataset.tag));
+      if (p) { tag.style.left = `${p.x}px`; tag.style.top = `${p.y}px`; }
+    }
   }
 
   /** Opens a zone's settings (a tag, a new zone, a search result). */
@@ -170,6 +170,7 @@ ${seg("shape", SHAPES.map((s) => [s, L(`BUXA.Gmd.Zones.Shape.${s}`)]), shape, { 
     if (name === "name") { await gateway.update(r, { name: value.trim().slice(0, 80) || r.name }, { context: { action: "zone-name" } }); return true; }
     if (name === "kind") { await setKindOf(r, value); return true; }
     if (name.startsWith("named.")) { if (value !== null) await gateway.update(r, namedChange(r, name.slice(6), value), { context: { action: "zone-named" } }); return true; }
+    if (/^place[.-]/.test(name) && places) return places.on(name, value, r);
     if (name.startsWith("stage-") && stage()) { await stage()[name.slice(6)]?.(id); return true; }
     if (name === "named-sound") {
       const FP = env.foundry.applications.apps.FilePicker.implementation;
@@ -197,9 +198,10 @@ ${seg("shape", SHAPES.map((s) => [s, L(`BUXA.Gmd.Zones.Shape.${s}`)]), shape, { 
     return true;
   }
 
+  const flagFor = (k) => areaFlag(k, k === "place" && places ? { place: places.fresh() } : {});
   async function setKindOf(r, k) {
     const del = () => new env.foundry.data.operators.ForcedDeletion();
-    const changes = { [`flags.${MODULE_ID}.area`]: k ? areaFlag(k) : del() };
+    const changes = { [`flags.${MODULE_ID}.area`]: k ? flagFor(k) : del() };
     if (k) changes.color = AREA_COLORS[k];
     // A plain region or another kind is no longer a linked teleport; its partner is freed too.
     if (k !== "teleport" && flagsOf(r).zone) { if (links) await links.unlink(r); else changes[`flags.${MODULE_ID}.zone`] = del(); }
@@ -208,7 +210,7 @@ ${seg("shape", SHAPES.map((s) => [s, L(`BUXA.Gmd.Zones.Shape.${s}`)]), shape, { 
 
   const mine = (r) => r?.parent?.id === scene()?.id;
   return {
-    id: "zones", html, on, fields: (r) => fields(r), kindOf, setTool, pick, follow, armed: () => armed,
+    id: "zones", html, on, flagFor, setPlaces: (p) => { places = p; }, fields: (r) => fields(r), kindOf, setTool, pick, follow, armed: () => armed,
     setDrawer: (d) => { drawer = d; },
     shown() {
       tags = doc.createElement("div");

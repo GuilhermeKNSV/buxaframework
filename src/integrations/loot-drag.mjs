@@ -1,6 +1,7 @@
 import { makeCarry } from "./loot-carry.mjs";
 import { createDragMark } from "./loot-drag-mark.mjs";
 import { createLootShare } from "./loot-share.mjs";
+import { arrivedIn, lightPort, portAt } from "../services/item-ports.mjs";
 
 /**
  * Dragging ground items (owner feedback M4; spec scene-items R20, R40). Left-press an item on the map
@@ -14,6 +15,7 @@ import { createLootShare } from "./loot-share.mjs";
  *   not; on release a square flash in the item's rarity colour;
  * - on the map: it stays there (GM; players see it slide back);
  * - on a character sheet: picked up into the cell under the pointer (players: own characters, pick-up distance);
+ * - on a name in a list or a city's warehouse (services/item-ports): to that character, or through yours to the city;
  * - on the Items sidebar: becomes a world item and leaves the map (needs permission to create items, GM by default);
  * - anywhere else, or Escape: it slides back.
  *
@@ -21,7 +23,7 @@ import { createLootShare } from "./loot-share.mjs";
  */
 export const DROP_LIMIT_MS = 15000;
 
-export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = () => false, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
+export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = () => false, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null, myActor = null }) {
   // A missing translation comes back as its key: fall back to the reason itself.
   const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
@@ -194,6 +196,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
     if (!d) return null;
     cancelAnimationFrame(d.raf);
     markOn(d, null);
+    lightPort(null);
     share.release(d.rec);
     onSettle?.(d.rec.id);
     return d;
@@ -265,6 +268,19 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
       if (!ok) { d.s.silent = false; return goHome(); }
       stop();
       await d.carry.vanish();
+      return undefined;
+    }
+    const port = portAt(under);
+    if (port) {
+      const who = port.actor ?? myActor?.();
+      if (!who?.isOwner) { notify("warn", tr(`BUXA.Loot.Why.${who ? "not-allowed" : "no-character"}`)); return goHome(); }
+      d.s.silent = true;
+      const { res, id } = await arrivedIn(who, () => loot.pickup({ sceneId: d.sceneId, actorUuid: who.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity }));
+      if (!res.ok) { d.s.silent = false; notify("warn", why(res)); return goHome(); }
+      pickupNotice({ actor: who, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: picOf(d.rec) });
+      stop();
+      await d.carry.vanish();
+      if (port.put && (res.itemId ?? id)) await port.put(who.items.get(res.itemId ?? id), { x: e.clientX, y: e.clientY });
       return undefined;
     }
     if (sidebarAt(under)) {
@@ -363,6 +379,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
         drag.ptr = { x: e.clientX, y: e.clientY };
         drag.under = doc.elementFromPoint(e.clientX, e.clientY);
         drag.onBoard = onBoard(drag.under);
+        lightPort(drag.under);
       }
     }, true);
     // The button let go outside the window (no pointerup ever comes): the item goes back.

@@ -1,6 +1,6 @@
-import { createNpcTools } from "./npc-tools.mjs"; import { createStatRoll } from "./stat-roll.mjs";
+import { createNpcTools } from "./npc-tools.mjs"; import { createNpcSheet, QUICK_SIZE } from "./npc-sheet.mjs"; import { createStatRoll } from "./stat-roll.mjs";
 import { formBarView } from "../forms/form-bar.mjs";
-import { summonSheet, summonParts, isSummon } from "../summons/summon-sheet.mjs";
+import { summonSheet, summonParts, isSummon, summonWidth } from "../summons/summon-sheet.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -18,6 +18,7 @@ import { readTracker, withTracker } from "../../core/looks/looks.mjs";
 import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { createActorCategories } from "./actor-categories.mjs";
 import { createSheetFrame, sheetArtView } from "./sheet-frame.mjs";
+import { typedNumber } from "../../core/npc/quick-sheet.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -25,7 +26,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, tokenStamps = null, companions = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null, openSlots = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, tokenStamps = null, companions = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null, openSlots = null, inventory = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -33,6 +34,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
   // GM tools on NPC sheets (M7, board 30).
   const npcTools = npc ? createNpcTools({ env, npc, progression }) : null;
+  // Owner 2026-12-27: NPC, mob and boss on one compact page.
+  const quickNpc = npc && inventory ? createNpcSheet({ env, gateway, npc, progression, invTab, inventory, actionsTab, dropTable }) : null;
   // Board 109 A: the actor's own categories under the name.
   const actorCats = gateway ? createActorCategories({ env, gateway }) : null;
 
@@ -75,7 +78,17 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     // The header (effects strip) redraws when the user changes how effects are shown.
     static BXF_SUBSCRIPTIONS = [{ event: "setting.changed", parts: ["header"], filter: (_app, p) => String(p?.key).startsWith("effects") }];
 
-    _configureRenderParts(options) { return summonParts(super._configureRenderParts(options), this.document); }
+    _configureRenderParts(options) { const parts = summonParts(super._configureRenderParts(options), this.document); return quickNpc?.parts(parts, this.document) ?? parts; }
+
+    get title() { return quickNpc?.quick(this.actor) ? this.actor.name : super.title; }
+
+    _initializeApplicationOptions(options) {
+      const out = super._initializeApplicationOptions(options);
+      if (quickNpc?.quick(options.document)) out.position = { ...out.position, ...QUICK_SIZE, ...options.position };
+      const wide = summonWidth(options.document, env.innerWidth ?? 1920);
+      if (wide) out.position = { ...out.position, width: wide, ...options.position };
+      return out;
+    }
 
     #last = null;
     /** Board 118 A: the proficiency group shown when groups are tabs (this window only). */
@@ -129,6 +142,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       out.art = sheetArtView(actor, { panel: out.inv?.eq?.bg ?? "", dim: out.inv?.eq?.dim ?? 0, gear: actor.type !== "npc", canSlots: env.game.user.isGM && Boolean(openSlots) });
       // Board 100: a Summon shows only what the GM turned on.
       summonSheet(out, actor, { env, L, F });
+      quickNpc?.context(out, actor, tokenStamps?.portrait(actor) ?? actor.img);
       return out;
     }
 
@@ -147,6 +161,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       fxStrip?.wire(this);
       this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); if (e.target.closest?.("[data-summon-cfg]")) openSummonConfig?.(this.document); });
       npcTools?.wire(this);
+      quickNpc?.wire(this);
       frame?.wire(this);
       this.bxfScope.listen(this.element, "click", (e) => { if (e.target.closest?.("[data-ps-slots]")) openSlots?.(this); });
       actorCats?.wire(this);
@@ -168,6 +183,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (rp) this.element.dataset.rpText = L("BUXA.Area.RoleplaySheet");
       this.#pulse(context);
       this.element.classList.toggle("is-npc", this.actor.type === "npc");
+      quickNpc?.afterRender(this);
       frame?.afterRender(this);
       invTab?.afterRender(this);
       fxStrip?.afterRender(this);
@@ -228,10 +244,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       }
       if (t.dataset.bxfResource) {
         // A cleared field is not 0 (that would empty the bar, or hit for all of it): put the number back.
-        if (!String(t.value).trim()) return this.render({ parts: ["header"] });
+        const typed = "math" in t.dataset ? typedNumber(t.value, Number(t.defaultValue)) : Number(t.value);
+        if (!String(t.value).trim() || typed === null) return this.render({ parts: ["header"] });
         const res = t.dataset.field === "value"
-          ? await setResourceValue({ env, progression, actor, id: t.dataset.bxfResource, value: Number(t.value) })
-          : await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, Number(t.value));
+          ? await setResourceValue({ env, progression, actor, id: t.dataset.bxfResource, value: typed })
+          : await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, typed);
         if (res && res.ok === false) this.#explain(res);
         else if (res?.changed === false) this.render({ parts: ["header"] });
       }

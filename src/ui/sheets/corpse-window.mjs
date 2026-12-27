@@ -1,5 +1,6 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { holdItem } from "../base/held-items.mjs";
 import { rarityColorVar, cleanRarity } from "../../core/rarity.mjs";
 
 /**
@@ -55,12 +56,21 @@ export function createCorpseWindows({ api }, BuxaAppMixin, { env, kill, myActor 
         const b = e.target.closest("[data-receipt]");
         if (b) this.#take(b.dataset.receipt);
       });
+      // Dragged out: onto a sheet, a name, a token, a bag or the ground.
+      this.bxfScope.listen(this.element, "dragstart", (e) => {
+        const b = e.target.closest?.("[data-receipt]");
+        if (!b) return;
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "BuxaHeld" }));
+        e.dataTransfer.effectAllowed = "all";
+        const img = b.querySelector("img");
+        if (img) e.dataTransfer.setDragImage(img, img.clientWidth / 2, img.clientHeight / 2);
+        holdItem({ max: 1, inside: this.element, take: (actor) => this.#take(b.dataset.receipt, actor) });
+      });
     }
 
-    async #take(receipt) {
-      if (this.#busy.has(receipt)) return;
-      const actor = myActor();
-      if (!actor || actor === this.token?.actor) { notices.warn(why("no-character")); return; }
+    async #take(receipt, actor = myActor()) {
+      if (this.#busy.has(receipt)) return null;
+      if (!actor || actor === this.token?.actor) { notices.warn(why("no-character")); return null; }
       this.#busy.add(receipt);
       this.render();
       const res = await kill.take({ sceneId: this.sceneId, tokenId: this.tokenId, receipt, actorUuid: actor.uuid });
@@ -68,6 +78,7 @@ export function createCorpseWindows({ api }, BuxaAppMixin, { env, kill, myActor 
       if (res.ok) notices.info(F("BUXA.Corpse.Took", { name: res.name, qty: res.quantity, actor: res.actorName }));
       else notices.warn(why(res.reason));
       if (this.rendered) this.render();
+      return res;
     }
   }
 

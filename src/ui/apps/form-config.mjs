@@ -1,5 +1,8 @@
 import { formOf, FORM_LIMITS, isFormKind } from "../../core/forms/forms.mjs";
-import { ANIMS } from "../../core/looks/looks.mjs";
+import { ANIMS, readLooks } from "../../core/looks/looks.mjs";
+import { THEME_IN, readSongs } from "../../core/looks/worn.mjs";
+import { openSongBox } from "../looks/song-box.mjs";
+import { tracksOf } from "../sound/tracks.mjs";
 import { tagsOf } from "../../core/categories/categories.mjs";
 
 /**
@@ -34,7 +37,7 @@ export function formConfigView(draft, o) {
     upkeep: { on: Boolean(f.upkeep), amount: f.upkeep?.amount ?? 1, res: resOpts(f.upkeep?.resource ?? "", L("BUXA.Form.Cfg.noCost")) },
     below: { on: Boolean(f.below), pct: f.below?.pct ?? 25, res: resOpts(f.below?.resource ?? "", L("BUXA.Form.Cfg.noBelow")) },
     stacks: f.stacks === true, fight: f.fight === true, locked: f.locked === true,
-    look: { token: f.look?.token ?? "", art: f.look?.art ?? "", anims: ANIMS.map((a) => opt(a, L(`BUXA.Lk.Anims.${a}.Name`), (f.look?.anim || "flash") === a)) },
+    look: { ...lookView(f, o, L), token: f.look?.token ?? "", art: f.look?.art ?? "", anims: ANIMS.map((a) => opt(a, L(`BUXA.Lk.Anims.${a}.Name`), (f.look?.anim || "flash") === a)) },
     // Skills it lends, items and skills (or whole categories) it turns off, effects after it ends.
     lists: [
       { path: "form.on", label: L("BUXA.Form.Cfg.on"), ...list("on", o.choices.skills) },
@@ -46,6 +49,17 @@ export function formConfigView(draft, o) {
     ],
     summary: [f.lasts === "turns" ? F("BUXA.Form.Cfg.sumTurns", { n: f.turns }) : L("BUXA.Form.Cfg.lasts.ended"), f.upkeep ? F("BUXA.Form.Bar.upkeep", { n: f.upkeep.amount, res: o.resources.find((r) => r.id === f.upkeep.resource)?.label ?? f.upkeep.resource }) : ""].filter(Boolean).join(" · "),
     err: err("form.turns") || err("form.upkeep.amount") || err("form.below.pct") || err("form.on") || err("form.off") || err("form.after")
+  };
+}
+
+/** Which look of the character it puts on (by name), and the music it brings (owner 2026-12-27). */
+function lookView(f, o, L) {
+  const songs = readSongs(f.look);
+  const known = o.choices.looks ?? [], card = f.look?.card ?? "";
+  return {
+    card, known, isCard: Boolean(card),
+    songs: ["turn", "theme"].map((key) => ({ key, label: L(`BUXA.Lk.Music.${key}`), on: Boolean(songs[key]), ...(o.choices.song?.(songs[key]) ?? { title: L("BUXA.Lk.Music.none"), list: "" }) })),
+    when: songs.theme ? THEME_IN.map((v) => ({ value: v, label: L(`BUXA.Lk.Music.in.${v}`), selected: songs.in === v })) : null
   };
 }
 
@@ -65,7 +79,7 @@ export function formEdit(draft, path, raw) {
     case "form.upkeep.amount": return f.upkeep ? put({ upkeep: { ...f.upkeep, amount: int(raw, 1, FORM_LIMITS.amount, f.upkeep.amount) } }) : draft;
     case "form.below.resource": return put({ below: v ? { resource: v, pct: f.below?.pct ?? 25 } : null });
     case "form.below.pct": return f.below ? put({ below: { ...f.below, pct: int(raw, 1, 100, f.below.pct) } }) : draft;
-    case "form.look.token": case "form.look.art": case "form.look.anim": return put({ look: { ...f.look, [path.slice(10)]: v.trim() } });
+    case "form.look.token": case "form.look.art": case "form.look.anim": case "form.look.card": case "form.look.turn": case "form.look.theme": case "form.look.in": return put({ look: { ...f.look, [path.slice(10)]: v.trim() } });
     default: break;
   }
   // Effects / DNA while on live in the item's attached effects and DNA grants.
@@ -95,9 +109,15 @@ export const formEffects = (draft) => (Array.isArray(draft.attached) ? draft.att
 /** The DNA a form lends while it is on (its DNA grants "while the form is on"). */
 export const formDna = (draft) => (Array.isArray(draft.dnaGrants) ? draft.dnaGrants : []).filter((g) => g.mode === "give" && g.lasts === "form" && g.dna).map((g) => g.dna);
 
-/** The Form page's picture buttons (data-form-pick="token" | "art"). pickImage(current) → Promise<path | null> */
-export function wireFormConfig(root, { scope, get, set, pickImage }) {
+/** The Form page's picture buttons (data-form-pick="token" | "art") and its music. pickImage(current) → Promise<path | null> */
+export function wireFormConfig(root, { scope, env, get, set, pickImage }) {
   scope.listen(root, "click", async (event) => {
+    const song = event.target.closest?.("[data-form-song]"), off = event.target.closest?.("[data-form-song-off]");
+    if (off && root.contains(off)) return void set(formEdit(get(), `form.look.${off.dataset.formSongOff}`, ""));
+    if (song && root.contains(song)) {
+      const key = song.dataset.formSong, tracks = tracksOf(env);
+      return void openSongBox({ env, L: (k) => env.game.i18n.localize(k), at: song.getBoundingClientRect(), value: readSongs(formOf(get()).look)[key], listen: (uuid) => { if (uuid) tracks?.listen(uuid); else tracks?.hush(); return uuid; }, onPick: (uuid) => set(formEdit(get(), `form.look.${key}`, uuid)) });
+    }
     const b = event.target.closest?.("[data-form-pick]");
     if (!b || !root.contains(b)) return;
     const key = b.dataset.formPick;
@@ -116,6 +136,8 @@ export function formChoices(env, self, effects) {
     skills: world.filter((i) => skillKinds.includes(flag(i).kind)).map((i) => ({ value: i.uuid, label: i.name })).sort(byName),
     things: world.filter((i) => !["effect", "dna"].includes(flag(i).kind)).map((i) => ({ value: i.uuid, label: i.name })).sort(byName),
     effects: (effects?.list?.() ?? []).map((r) => ({ value: r.uuid, label: r.name })).sort(byName),
+    looks: self?.actor ? readLooks(self.actor.flags?.buxaframework?.looks).cards.map((c) => c.name) : [],
+    song: (uuid) => tracksOf(env)?.info(uuid) ?? null,
     dna: world.filter((i) => flag(i).kind === "dna").map((i) => ({ value: i.uuid, label: i.name })).sort(byName)
   };
 }

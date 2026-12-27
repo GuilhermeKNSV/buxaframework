@@ -14,9 +14,10 @@
  * @param {(el: HTMLElement) => boolean} [o.canDrag]
  * @param {(el: HTMLElement) => string} o.idOf
  * @param {(ids: string[]) => void} o.onDrop   called with the new order when it changed
+ * @param {"x"|"y"} [o.axis]   "x" for a row of items side by side
  * @param {{ listen: Function }} o.scope   lifecycle scope (all listeners are disposed with the window)
  */
-export function makeSortable(root, { list, item, handle, canDrag = () => true, idOf, onDrop, scope }) {
+export function makeSortable(root, { list, item, handle, canDrag = () => true, idOf, onDrop, scope, axis = "y" }) {
   const THRESHOLD = 5;
   let press = null;
   let drag = null;
@@ -69,7 +70,7 @@ export function makeSortable(root, { list, item, handle, canDrag = () => true, i
     let target = null;
     for (const r of others) {
       const b = r.getBoundingClientRect();
-      if (e.clientY < b.top + b.height / 2) { target = r; break; }
+      if (axis === "x" ? e.clientX < b.left + b.width / 2 : e.clientY < b.top + b.height / 2) { target = r; break; }
     }
     const next = target ?? null;
     if (row.nextElementSibling === next || (next === null && row === rowsOf(listEl).at(-1))) return;

@@ -34,7 +34,8 @@ export const SETTINGS_PAGES = Object.freeze([
     ps("attributes", "AttrPoints PointsLabel Starting PointsGain PlayersRefund Collapse AddAttribute", { closed: true }),
     ps("calculated", "AddCalc", { closed: true }),
     ps("proficiencies", "ProfOn ProfTabName ProfGroupsAs Mode ProfPoints PointsLabel Starting PointsGain PlayersRefund ProfGroups AddProficiency", { closed: true }),
-    ps("rebirths", "RebirthOf TierStyles", { closed: true }), ps("other", "DR Initiative", { closed: true })
+    ps("rebirths", "RebirthOf TierStyles", { closed: true }), ps("other", "DR Initiative", { closed: true }),
+    rows("npcs", [open("openNpcWork")])
   ] },
   { id: "items", sections: [
     ids("item", "BUXA.Config.RarityInSubtitle BUXA.Config.ShowFlavor BUXA.Config.ShowWeight WeightUnit BUXA.Config.ShowActorLevel BUXA.Config.TintLabel BUXA.Config.MainDiceLabel BUXA.Config.RollNoteLabel Ranges BUXA.Config.FramedArt BUXA.Config.GiveIcons TreeIcons"),

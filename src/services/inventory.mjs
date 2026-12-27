@@ -14,6 +14,7 @@ import { runTransaction } from "./transactions.mjs";
 import { equipModelOf } from "../core/equipment/item-rules.mjs";
 import { evaluate } from "../core/equipment/plans.mjs";
 import { defaultEquipmentLayout } from "../core/equipment/layout.mjs";
+import { summonLayout } from "../core/summons/summon.mjs";
 
 /**
  * Inventory on actors (spec inventory, ADR 0008). Placements live in the actor flag `inventory`
@@ -91,7 +92,9 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   function context(actor, placements = readPlacements(flagOf(actor))) {
     // The actor's level is only needed when an item has a level requirement: read once, on first use.
     let level;
-    return { layout: actorLayout?.(actor) ?? getLayout(), cfg: cfgFor(actor), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
+    const own = (actor?.isToken ? actor.baseActor : null) ?? actor;
+    const layout = actorLayout?.(actor) ?? summonLayout(own?._source?.flags?.[MODULE_ID], getLayout());
+    return { layout, cfg: cfgFor(actor), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
   }
 
   /** The grid: worn items are off it, equipped items' bonus cells are on it (equipment R10, D5). */

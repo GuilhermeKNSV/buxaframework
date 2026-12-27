@@ -1,0 +1,39 @@
+{{!-- NPC, mob and boss (owner 2026-12-27): who it is, its bars and its conditions. One compact strip. --}}
+<div class="bxf-nq__head">
+  <button type="button" class="bxf-nq__pic" data-action="bxfPortrait" aria-label="{{localize "BUXA.Sheet.Portrait"}}"><img src="{{nq.img}}" alt="" draggable="false"></button>
+  <div class="bxf-nq__who">
+    <input type="text" class="bxf-nq__name" data-bxf-field="name" value="{{nq.name}}" aria-label="{{localize "BUXA.Npc.Name"}}" {{#unless editable}}disabled{{/unless}}>
+    <div class="bxf-nq__sub">
+      {{#if nq.gm}}<div class="bxf-nq__kinds" role="radiogroup">{{#each nq.kinds}}<button type="button" role="radio" aria-checked="{{on}}" data-nq-kind="{{id}}">{{label}}</button>{{/each}}</div>
+      {{#if nq.edit}}<button type="button" class="bxf-nq__looks" data-action="bxfLooks">{{localize "BUXA.Npc.Looks"}}</button>{{/if}}
+      {{#if level.show}}<label class="bxf-nq__lvl" data-npc-lvl>{{level.label}}<input type="text" inputmode="numeric" data-nq-level value="{{level.value}}"></label>{{/if}}
+      {{else}}{{#if kindTag}}<b class="bxf-kt is-{{kindTag.id}}">{{kindTag.text}}</b>{{/if}}{{/if}}
+      {{#if actorCats}}<div class="bxf-acats">{{#each actorCats.chips}}<span class="bxf-acat" style="--c: {{color}}">{{name}}{{#if ../actorCats.gm}}<button type="button" class="bxf-acat__x" data-acat-off="{{id}}" aria-label="{{../actorCats.removeLabel}} {{name}}">×</button>{{/if}}</span>{{/each}}{{#if actorCats.gm}}<button type="button" class="bxf-acat__add" data-acat-add>+ {{localize "BUXA.Cat.One"}}</button>{{/if}}</div>{{/if}}
+    </div>
+  </div>
+  {{#if nq.bars}}
+  <div class="bxf-nq__bars">
+    {{#each resources}}
+    <div class="bxf-nq__bar" style="--res: {{color}}; --v: {{pct}}%">
+      <span>{{label}}</span>
+      <input type="text" inputmode="numeric" data-bxf-resource="{{id}}" data-field="value" data-math value="{{value}}" aria-label="{{label}}" data-tooltip="{{localize "BUXA.Npc.MathHint"}}" {{#unless ../editable}}disabled{{/unless}}><i>/</i><input type="text" inputmode="numeric" class="is-max" data-bxf-resource="{{id}}" data-field="max" value="{{max}}" aria-label="{{label}} max" {{#unless ../editable}}disabled{{/unless}}>
+    </div>
+    {{/each}}
+    {{#if otherStats.dr.show}}<div class="bxf-nq__bar is-dr"><span>{{localize "BUXA.Sheet.Reduction"}}</span><input type="text" inputmode="numeric" data-bxf-dr value="{{otherStats.dr.total}}" data-base="{{otherStats.dr.value}}" data-total="{{otherStats.dr.total}}" aria-label="{{localize "BUXA.PS.DR"}}" {{#if otherStats.dr.fixed}}disabled{{else}}{{#unless editable}}disabled{{/unless}}{{/if}}></div>{{/if}}
+  </div>
+  {{/if}}
+  {{#each formBar}}<div class="bxf-formbar" style="--c: var(--bxf-rarity-{{rarity}}-name)">{{#if img}}<img src="{{img}}" alt="">{{/if}}<div class="bxf-formbar__text"><b>{{name}}</b><span>{{line}}</span></div>{{#if canEnd}}<button type="button" class="bxf-btn" data-form-end="{{id}}">{{endLabel}}</button>{{/if}}</div>{{/each}}
+  {{#if fx.show}}{{> bxf-fx-strip}}{{/if}}
+  {{#if attributes.length}}
+  <div class="bxf-nq__attrs">
+    {{#each attributes}}
+    <div class="bxf-npcq__tile bxf-nq__attr{{#if edited}} is-edited{{/if}}" data-attr="{{id}}">
+      <span class="bxf-nq__tag">{{#if tag}}{{tag}}{{else}}{{label}}{{/if}}</span>
+      <input type="text" inputmode="numeric" data-nq-attr="{{id}}" value="{{value}}" aria-label="{{label}}" {{#unless ../nq.gm}}disabled{{/unless}}>
+      <button type="button" class="bxf-nq__mod" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}} {{dice}}">{{modifier}}</button>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{#if proficiencies.show}}{{#if proficiencies.rows.length}}<div class="bxf-npcq__chips">{{#each proficiencies.rows}}<button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}">{{label}} <b>{{modifier}}</b></button>{{/each}}</div>{{/if}}{{/if}}
+</div>

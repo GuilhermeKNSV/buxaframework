@@ -7,14 +7,19 @@ import { notices } from "../base/notices.mjs";
 import { createPartyPeople } from "./party-people.mjs";
 import { createPartyTrees } from "./party-trees.mjs";
 import { setupPartyClaims } from "./party-claims.mjs";
+import { setupCity } from "../city/city-setup.mjs";
+import { setupCityMaps } from "../city/city-maps.mjs";
+import { wireHeldItems } from "../base/held-items.mjs";
+import { createPartyCities } from "./party-cities.mjs";
 
 /**
  * The shared Party Sheet (board 64): the party service, the party storage's own size, "Pick up" in the party storage's
  * item menu, the Party button above My settings, and the sheet's tabs.
  * deps: { env, gateway, authority, BuxaAppMixin, registry, inventory, sheets ({ invTab, floating }), transfers,
- *         askQuantity(item), progression (optional: the player strip over the Party button), trees (services/trees, optional), treeSheet (ui/trees/sheet-trees, optional), itemUse (optional) }
+ *         askQuantity(item), progression (optional: the player strip over the Party button), trees (services/trees, optional), treeSheet (ui/trees/sheet-trees, optional), itemUse (optional),
+ *         loot, logger and myActor (optional: cities) }
  */
-export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, treeSheet = null, itemUse = null, progression = null, events = null }) {
+export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, treeSheet = null, itemUse = null, progression = null, events = null, loot = null, logger = null, myActor = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const party = createParty({
@@ -50,11 +55,15 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
     }
   });
 
+  const city = loot?.buttonShop && authority ? setupCity({ env, gateway, authority, BuxaAppMixin, registry, inventory, progression, loot, events, logger, myActor: myActor ?? (() => env.game.user?.character ?? null) }) : null;
+  if (loot && inventory) wireHeldItems({ env, inventory, loot, myActor: myActor ?? (() => env.game.user?.character ?? null), bagWindows: () => sheets.bagWindows, say: (r) => notices.warn(L(env.game.i18n.has(`BUXA.Loot.Why.${r}`) ? `BUXA.Loot.Why.${r}` : `BUXA.City.Why.${r}`)) });
+  if (city) setupCityMaps({ env, gateway, registry, city, zonesPage: sheets.zonesPage });
   const built = {
+    cities: city ? createPartyCities({ env, city }) : null,
     people: createPartyPeople({ env, party, authority, itemUse }),
     trees: createPartyTrees({ env, party, trees, treeSheet })
   };
-  const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, inventory, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
+  const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, inventory, progression, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
   const open = () => PartySheet.open();
 
   env.Hooks.once("ready", async () => {
@@ -67,5 +76,5 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
       events?.on("setting.changed", (p) => { if (["playerStrip", "progression"].includes(p?.key)) strip.draw(); });
     }
   });
-  return { party, open, PartySheet };
+  return { party, open, PartySheet, city };
 }

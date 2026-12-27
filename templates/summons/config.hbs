@@ -49,6 +49,10 @@
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="summon" data-bxf-tab="parts">
       <h2 class="bxf-config__title">{{localize "BUXA.Summon.Cfg.parts"}}</h2>
       <div class="bxf-sumcfg__tiles">{{#each parts}}<button type="button" class="bxf-sumcfg__tile{{#if on}} is-on{{/if}}" data-action="bxfSumToggle" data-field="{{field}}" aria-pressed="{{on}}"><b>{{label}}</b></button>{{/each}}</div>
+      {{#if slots.length}}
+      <div class="bxf-sumcfg__stat"><div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.CanWear"}}</div>
+        <div class="bxf-sumcfg__chips">{{#each slots}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="noSlots" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+      {{/if}}
       {{#if categories.length}}
       <div class="bxf-sumcfg__stat"><div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.CountsAs"}}</div>
         <div class="bxf-sumcfg__chips">{{#each categories}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="categories" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>

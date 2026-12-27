@@ -1,42 +1,56 @@
-/* My settings (owner 2026-11-14) — approved design: design/m5/project/PlayerSettings.dc.html (board 46, button A) */
+/* My settings (board 46; two pages and a drawing of the screen since 2026-12-27), its on-screen button and the music bar. */
 @layer bxf.features {
-  .bxf.bxf-my-window .window-content { padding: 0; background: var(--bxf-surface-0); overflow: auto; }
-  .bxf .bxf-my { display: flex; flex-direction: column; min-width: 0; }
-  .bxf .bxf-my__body { padding: 4px 14px 10px; }
-  .bxf .bxf-my__sec { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 14px 0 7px; padding: 0; border: none; color: var(--bxf-accent); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.12em; text-transform: uppercase; }
-  .bxf .bxf-my__sec small { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
-  .bxf .bxf-my__row { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; gap: 12px; min-height: 42px; padding: 4px 12px; border: 1px solid var(--bxf-line); border-top: none; background: var(--bxf-surface-1); }
-  .bxf .bxf-my__sec + .bxf-my__row { border-top: 1px solid var(--bxf-line); }
-  .bxf .bxf-my__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .bxf .bxf-my__name { color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); }
-  .bxf .bxf-my__hint { color: var(--bxf-ink-muted); font: 500 11px/1.35 var(--bxf-font-sans); }
-  .bxf .bxf-my__ctl { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex-wrap: wrap; }
-  .bxf .bxf-my__tag { justify-self: end; color: var(--bxf-ink-faint); font: 500 10.5px var(--bxf-font-sans); white-space: nowrap; }
-  .bxf .window-content button.bxf-my__tag.is-changed {
-    display: inline-flex; align-items: center; gap: 5px; width: auto; height: 22px; min-height: 0; margin: 0; padding: 0 6px;
-    border: 1px solid color-mix(in srgb, var(--bxf-accent) 60%, transparent); border-radius: 0; background: none; color: var(--bxf-accent);
-    font: 600 10.5px var(--bxf-font-sans); line-height: 1; box-shadow: none; transition: none; cursor: pointer;
-  }
-  .bxf .window-content button.bxf-my__tag.is-changed:hover { background: color-mix(in srgb, var(--bxf-accent) 14%, transparent); }
-  .bxf .bxf-my__num { display: inline-flex; align-items: center; gap: 4px; }
-  .bxf .window-content .bxf-my__num input { width: 56px; height: 26px; margin: 0; padding: 0 6px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-sans); text-align: right; }
-  .bxf .bxf-my__num em { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); font-style: normal; }
-  .bxf .window-content button.bxf-my__key, .bxf .bxf-my__key.is-static {
-    display: inline-flex; align-items: center; gap: 4px; width: auto; height: 28px; min-height: 0; margin: 0; padding: 0 4px;
-    border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; transition: none; cursor: pointer;
-    color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans);
-  }
-  .bxf .bxf-my__key.is-static { cursor: default; }
-  .bxf .window-content button.bxf-my__key:hover { border-color: var(--bxf-line-strong); }
-  .bxf .window-content button.bxf-my__key.is-listening { border-color: var(--bxf-accent); color: var(--bxf-accent); }
-  .bxf .bxf-my__key kbd { min-width: 22px; padding: 3px 7px; border: none; border-radius: 0; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong), 0 2px 0 var(--bxf-surface-0); color: var(--bxf-text-strong); font: 700 12px var(--bxf-font-display); text-align: center; }
-  .bxf .bxf-my__ft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
-  .bxf .bxf-my__gap { flex: 1; }
+  .bxf.application.bxf-my-window .window-header { background: var(--bxf-surface-0); }
+  .bxf.application.bxf-my-window .window-content { container-type: inline-size; padding: 0; overflow: hidden; }
+  .bxf .bxf-my { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .bxf .bxf-my__tabs { display: flex; flex: none; align-items: center; gap: 24px; padding: 0 20px; border-bottom: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
+  .bxf .window-content .bxf-my__tabs button { position: relative; width: auto; height: 46px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--bxf-ink-muted); font: 700 17px/1 var(--bxf-font-display); letter-spacing: 0.04em; cursor: pointer; transition: color 140ms ease; }
+  .bxf .window-content .bxf-my__tabs button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--bxf-accent); transform: scaleX(0); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .bxf .window-content .bxf-my__tabs button:is([aria-selected="true"], :hover) { color: var(--bxf-text-strong); }
+  .bxf .window-content .bxf-my__tabs button[aria-selected="true"]::after { transform: none; }
+  .bxf .bxf-my__who { margin-left: auto; overflow: hidden; color: var(--bxf-ink-muted); font: 600 13px/1.3 var(--bxf-font-body); text-overflow: ellipsis; white-space: nowrap; }
 
-  /* the slider (My settings and Buxa settings → Player defaults) */
-  .bxf .bxf-range { display: inline-flex; align-items: center; gap: 8px; }
-  .bxf .window-content .bxf-range input[type="range"] { width: 140px; height: 16px; margin: 0; padding: 0; border: none; background: none; accent-color: var(--bxf-accent); cursor: pointer; }
-  .bxf .bxf-range output { width: 40px; color: var(--bxf-text-body); font: 600 12px var(--bxf-font-sans); text-align: right; }
+  .bxf .bxf-my__body { display: grid; flex: 1; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+  .bxf .bxf-my__view { padding: 22px 18px; border-right: 1px solid var(--bxf-line); background: radial-gradient(90% 60% at 50% 20%, var(--bxf-surface-2), var(--bxf-surface-0)); }
+  .bxf .bxf-my__mini { position: relative; display: flex; flex-direction: column; align-items: center; aspect-ratio: 16 / 10; padding: 8px; overflow: hidden; border: 1px solid var(--bxf-line-strong); background: linear-gradient(var(--bxf-line) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, var(--bxf-line) 1px, transparent 1px) 0 0 / 18px 18px, var(--bxf-surface-0); }
+  .bxf .bxf-my__car, .bxf .bxf-my__bar { display: flex; gap: 3px; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .bxf .bxf-my__car { transform: scale(var(--car)); transform-origin: 50% 0; }
+  .bxf .bxf-my__car i { width: 15px; height: 24px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-3); }
+  .bxf .bxf-my__car i.is-on { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-surface-1)); }
+  .bxf .bxf-my__line { width: 52px; height: 4px; margin-top: calc(24px * var(--car) - 24px + 6px); background: var(--bxf-accent); }
+  .bxf .bxf-my__bar { margin-top: auto; transform: scale(var(--bar)); transform-origin: 50% 100%; }
+  .bxf .bxf-my__bar i { width: 13px; height: 13px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .bxf-my__mini.is-bottom { justify-content: flex-end; gap: 5px; }
+  .bxf .bxf-my__mini.is-bottom .bxf-my__car { transform-origin: 50% 100%; }
+  .bxf .bxf-my__mini.is-bottom :is(.bxf-my__line, .bxf-my__bar) { margin-top: 0; }
+
+  .bxf .bxf-my__list, .bxf .bxf-my__body.is-keys { min-width: 0; padding: 6px 20px 20px; overflow: hidden auto; }
+  .bxf .bxf-my__body.is-keys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-content: start; gap: 0 32px; }
+  .bxf .bxf-my__sec { margin: 16px 0 2px; border: 0; color: var(--bxf-accent); font: 700 18px/1.3 var(--bxf-font-display); letter-spacing: 0.02em; text-transform: none; }
+  .bxf .bxf-my__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .is-keys .bxf-my__row { min-height: 42px; }
+  .bxf .bxf-my__text { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .bxf .bxf-my__name { color: var(--bxf-text-strong); font: 600 14px/1.3 var(--bxf-font-body); }
+  .bxf .bxf-my__ctl { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; }
+  .bxf .window-content button.bxf-my__undo { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--bxf-accent); font: 600 13px/1 var(--bxf-font-body); white-space: nowrap; cursor: pointer; transition: color 140ms ease; }
+  .bxf .window-content button.bxf-my__undo:hover:not(:disabled) { color: var(--bxf-text-strong); }
+  .bxf .window-content button.bxf-my__undo:disabled { color: var(--bxf-ink-muted); opacity: 0.6; cursor: default; }
+  /* the slider (also Buxa settings → Player defaults) */
+  .bxf .bxf-range { display: inline-flex; align-items: center; gap: 12px; }
+  .bxf .window-content .bxf-range input[type="range"] { width: 160px; height: 16px; margin: 0; padding: 0; border: none; background: none; accent-color: var(--bxf-accent); cursor: pointer; }
+  .bxf .bxf-range output { width: 44px; color: var(--bxf-text-strong); font: 700 14px/1 var(--bxf-font-body); font-variant-numeric: tabular-nums; text-align: right; }
+  .bxf .bxf-my__num { display: inline-flex; align-items: center; gap: 10px; color: var(--bxf-ink-muted); font: 400 14px/1 var(--bxf-font-body); }
+  .bxf .window-content .bxf-my__num input { width: 60px; height: 32px; padding: 0 8px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 14px/1 var(--bxf-font-body); text-align: center; }
+  .bxf .window-content .bxf-my__key { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; width: auto; min-width: 64px; height: 30px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font: 600 13px/1 var(--bxf-font-body); cursor: pointer; transition: border-color 140ms ease; }
+  .bxf .window-content .bxf-my__key:is(:hover, .is-listening) { border-color: var(--bxf-accent); }
+  .bxf .window-content .bxf-my__key.is-static { border-color: var(--bxf-line); background: none; cursor: default; }
+  .bxf .bxf-my__key kbd { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
+  .bxf .bxf-my__ft { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 20px; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
+  @container (max-width: 600px) {
+    .bxf .bxf-my__body:not(.is-keys) { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+    .bxf .bxf-my__view { display: grid; justify-items: center; padding: 12px; border-right: 0; border-bottom: 1px solid var(--bxf-line); }
+    .bxf .bxf-my__mini { width: 190px; }
+  }
 
   /* the on-screen button above the players list (board 46 A) */
   .bxf.bxf-my-btn {

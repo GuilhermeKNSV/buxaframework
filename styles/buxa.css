@@ -49,6 +49,7 @@
 @import url("./features/bags.css");
 @import url("./features/storage-config.css");
 @import url("./features/npc.css");
+@import url("./features/npc-sheet.css");
 @import url("./features/hotbar.css");
 @import url("./features/gm-drawer.css");
 @import url("./features/teleport-zones.css");
@@ -60,6 +61,7 @@
 @import url("./features/sidebar-buttons.css");
 @import url("./features/movement.css");
 @import url("./features/looks.css");
+@import url("./features/wardrobe.css");
 @import url("./features/my-settings.css");
 @import url("./features/boss-showcase.css");
 @import url("./features/showcase-config.css");
@@ -95,6 +97,9 @@
 @import url("./features/map-buttons.css");
 @import url("./features/top-left.css");
 @import url("./features/button-shop.css");
+@import url("./features/city.css");
+@import url("./features/city-more.css");
+@import url("./features/city-places.css");
 @import url("./features/named-zones.css");
 @import url("./features/journal-tab.css");
 @import url("./features/journal-page.css");

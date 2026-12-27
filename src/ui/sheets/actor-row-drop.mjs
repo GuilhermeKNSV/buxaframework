@@ -6,17 +6,28 @@
  * something is held over it.
  */
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
+import { addItemPort } from "../../services/item-ports.mjs";
 import { notices } from "../base/notices.mjs";
 
 const ROWS = "#actors, .bxf-dir-panels, .bxf-dir-view";
 
 export function wireActorRowDrops({ env, invTab = null, actionsTab = null, skillsPanel = null, fxStrip = null, played = () => null }) {
   const doc = env.document;
+  /** A name in a list, or a player's row on the screen. A city there is no character: its own window takes things. */
+  const idOf = (row) => row?.dataset.entryId ?? row?.dataset.actor;
   const rowAt = (target) => {
-    const row = target?.closest?.("[data-entry-id]");
-    return row?.closest(ROWS) && env.game.actors?.get(row.dataset.entryId) ? row : null;
+    const row = target?.closest?.("[data-entry-id], .bxf-ps__row[data-actor]");
+    const actor = row && (row.matches(".bxf-ps__row") || row.closest(ROWS)) ? env.game.actors?.get(idOf(row)) : null;
+    return actor && actor.type !== "group" ? row : null;
   };
-  const actorAt = (target) => { const row = rowAt(target); return row ? env.game.actors.get(row.dataset.entryId) : null; };
+  const actorAt = (target) => { const row = rowAt(target); return row ? env.game.actors.get(idOf(row)) : null; };
+  // The same places for things dragged out of an inventory, a bag, a warehouse or off the map.
+  addItemPort((el) => {
+    const face = el.closest("[data-pp-face]"), who = face && env.foundry.utils.fromUuidSync?.(face.dataset.ppFace);
+    if (who?.items && who.type !== "group") return { el: face, actor: who };
+    const row = rowAt(el);
+    return row ? { el: row, actor: actorAt(el) } : null;
+  });
   /** The parts of the sheet the drop code reads, for a sheet that is not drawn. */
   const pseudo = (actor) => ({ actor, element: doc.createElement("div") });
 
@@ -67,10 +78,10 @@ export function wireActorRowDrops({ env, invTab = null, actionsTab = null, skill
     if (data?.type !== "Item" || typeof data.uuid !== "string") return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const id = row.dataset.entryId;
+    const id = idOf(row);
     const { n } = await give(env.game.actors.get(id), data.uuid);
     // The list may have been redrawn meanwhile: every place that shows this actor says it arrived.
-    if (n) for (const el of doc.querySelectorAll(`[data-entry-id="${id}"]`)) if (el.closest(ROWS)) { el.classList.add("is-got"); env.setTimeout(() => el.classList.remove("is-got"), 700); }
+    if (n) for (const el of doc.querySelectorAll(`[data-entry-id="${id}"], .bxf-ps__row[data-actor="${id}"]`)) if (el.closest(`${ROWS}, .bxf-ps`)) { el.classList.add("is-got"); env.setTimeout(() => el.classList.remove("is-got"), 700); }
   }, true);
 
   // On a token of someone you own: it gets the item, instead of the item lying on the ground under it.

@@ -1,0 +1,19 @@
+{{!-- NPC, mob and boss: what it carries, one line each. No grid, no slots, no limits. --}}
+<div class="bxf-nq__col is-gear">
+  <section class="bxf-nq__sec">
+    <header class="bxf-nq__h"><h3>{{localize "BUXA.Npc.Items"}}</h3>{{#if nq.edit}}{{#if nq.wearAll}}<button type="button" data-nq-all="{{nq.wearAll}}">{{nq.wearAllLabel}}</button>{{/if}}{{#if nq.gm}}<button type="button" data-nq-add="gear">{{localize "BUXA.Npc.Card.Add"}}</button>{{/if}}{{/if}}</header>
+    <div class="bxf-nq__list">
+      {{#each nq.gear}}
+      <div class="bxf-inv__item is-tray bxf-nq__item{{#if on}} is-on{{/if}}" data-item-id="{{id}}" data-stack="{{stackKey}}" style="--c: {{color}}; --n: {{nameColor}}" role="button" tabindex="0" aria-label="{{name}}">
+        <img class="bxf-nq__img" src="{{img}}" alt="" draggable="false">
+        <b class="bxf-nq__nm">{{name}}</b>
+        {{#if note}}<span class="bxf-nq__note">{{note}}</span>{{/if}}
+        {{#if qty}}<label class="bxf-nq__qty">×<input type="text" inputmode="numeric" data-nq-qty="{{id}}" value="{{qty}}" aria-label="{{localize "BUXA.Drops.Quantity"}}" {{#unless ../nq.edit}}disabled{{/unless}}></label>{{/if}}
+        {{#if can}}<button type="button" class="bxf-nq__eq" data-nq-equip="{{id}}" aria-pressed="{{on}}" {{#unless ../nq.edit}}disabled{{/unless}}>{{eqLabel}}</button>{{/if}}
+      </div>
+      {{else}}
+      <p class="bxf-nq__none">{{localize "BUXA.Npc.NoItems"}}</p>
+      {{/each}}
+    </div>
+  </section>
+</div>

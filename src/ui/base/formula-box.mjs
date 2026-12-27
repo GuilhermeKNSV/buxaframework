@@ -13,7 +13,7 @@ import { esc } from "../../core/html.mjs";
  */
 const L = (k, fallback) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Formula.${k}`); return v && v !== `BUXA.Formula.${k}` ? v : fallback; };
 const OP_SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷", "(": "(", ")": ")", ",": ",", "=": "=" };
-const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["lv", "Progression"], ["l", "Last roll"]];
+const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["w", "NPC proficiencies"], ["lv", "Progression"], ["l", "Last roll"]];
 // Board 119: a follow-up dice group (data-flast) can use the roll it came after.
 // 2026-12-24: an item with charges can count the ones left and the ones this use takes.
 const withCharges = (el, opts) => (el.dataset.fcharges === undefined ? opts : { ...opts, names: [...(opts.names ?? []), { ref: "l:charges", kind: "l", label: L("ChargesLeft", "Charges left"), long: "" }, { ref: "l:spent", kind: "l", label: L("ChargesSpent", "Charges spent"), long: "" }] });

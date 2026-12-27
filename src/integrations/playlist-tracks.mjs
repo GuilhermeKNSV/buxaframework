@@ -33,7 +33,9 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
     get bxfTrack() { return readTrack(this.bxfFlags.track); }
     get bxfTurn() { return readTurn(this.bxfFlags.turn); }
     get bxfYouTube() { return this.bxfTrack?.source === "youtube"; }
-    get bxfLoops() { return this.repeat || this.bxfTurn?.on === true; }
+    /** Playing for someone's turn or as a look's theme: it goes on until that is over. */
+    get bxfHeld() { return this.bxfTurn?.on === true || this.bxfFlags.hold === true; }
+    get bxfLoops() { return this.repeat || this.bxfHeld; }
     /** The volume the GM set on the track itself (this.volume already has the playlist's in it). */
     get bxfVolume() { return this._source.volume ?? 0.5; }
     /** Seconds this change fades over, when the change asked for it. */
@@ -83,7 +85,7 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
 
     get #isPart() {
       const t = this.bxfTrack;
-      return this.bxfTurn?.on === true || Boolean(t && (t.start > 0 || t.end !== null || t.fadeOut > 0 || t.fadeIn > 0));
+      return this.bxfHeld || Boolean(t && (t.start > 0 || t.end !== null || t.fadeOut > 0 || t.fadeIn > 0));
     }
 
     /** Foundry fades out before the file's own end; a part or a loop has its own end. */

@@ -1,0 +1,25 @@
+/* City places: the outlines Alt shows on the map, their card, and a place's own window (docs/CITY_PLAN.md, step 6). */
+@layer bxf.features {
+  .bxf.bxf-itip.bxf-places__card { pointer-events: none; }
+
+  .bxf-place-tip ul, .bxf-place ul { margin: 0; padding: 0; list-style: none; }
+  .bxf-place-tip__who { display: grid; gap: 4px; }
+  .bxf-place-tip__who li { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--bxf-text-strong); }
+  .bxf-place-tip__who :is(img, .bxf-city__nopic) { flex: none; width: 26px; height: 26px; border: 0; object-fit: cover; object-position: top; }
+  .bxf-place-tip__who span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-place-tip__who b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bxf-place-tip__who .is-off { opacity: 0.55; }
+  .bxf-place-tip__who .is-dead b { color: var(--bxf-invalid); }
+  .bxf-place-tip__who .is-more { color: var(--bxf-ink-muted); }
+  .bxf-place__work { display: grid; gap: 5px; }
+  .bxf-place__work li { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; margin: 0; color: var(--bxf-ink-muted); }
+  .bxf-place__work .is-idle { opacity: 0.6; }
+
+  .bxf-place .bxf-place__head { position: relative; isolation: isolate; display: flex; flex: none; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--bxf-line); border-left: 3px solid var(--c, var(--bxf-line-strong)); background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--bxf-surface-1)) 14%, var(--bxf-surface-1)), var(--bxf-surface-1)); }
+  .bxf-place .bxf-place__head > :is(img:not(.bxf-city__back), .bxf-city__nopic) { flex: none; width: 72px; height: 72px; border: 1px solid var(--c, var(--bxf-line-strong)); object-fit: cover; }
+  .bxf-place .bxf-place__head > span { display: grid; flex: 1; gap: 3px; min-width: 0; }
+  .bxf-place .bxf-place__head h2 { overflow: hidden; margin: 0; border: 0; color: var(--bxf-text-strong); font: 700 27px/1.1 var(--bxf-font-display); letter-spacing: 0.03em; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-place .bxf-place__head small { color: var(--bxf-ink-muted); font-size: 13.5px; }
+  .bxf-place .bxf-place__main { padding: 16px 12px 20px; overflow-y: auto; }
+  .bxf-place .bxf-city__over { inset: 0; }
+}

@@ -1,5 +1,6 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { lightPort, portAt } from "../../services/item-ports.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { normalizeShape } from "../../core/inventory/geometry.mjs";
@@ -215,7 +216,19 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
         },
         // Out of the bag: onto an equipment slot (taken and worn), onto the map (dropped there), or onto one of your
         // character's windows (taken in near where it was let go).
+        onOutside: (drag) => lightPort(drag.target),
+        onOutsideEnd: () => lightPort(null),
         onDropOutside: async (drop) => {
+          const port = portAt(drop.target);
+          if (port) {
+            const who = port.actor ?? myActor();
+            if (!who?.isOwner) { notices.warn(why(who ? "not-allowed" : "no-character")); return false; }
+            if (port.actor) return take(this, drop.id, who, null);
+            const res = await bagAccess.take({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: who.uuid, entryId: drop.id });
+            if (!res.ok) { notices.warn(why(res.reason)); return false; }
+            await port.put(who.items.get(res.itemId), { x: drop.clientX, y: drop.clientY });
+            return true;
+          }
           const slot = drop.target?.closest?.("[data-eq-slot]");
           const appEl = drop.target?.closest?.(".application");
           const app = appEl && instance(appEl.id);

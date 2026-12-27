@@ -514,7 +514,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     shopUi = loot.shop ? createLootShop({ env, shop: loot.shop, sprites: () => sprites, hit, board, openMenu, getEconomy: () => env.game.settings.get(MODULE_ID, "economy"), myActor: () => env.canvas?.tokens?.controlled?.[0]?.actor ?? env.game.user.character, L, F, notify: (k, t) => notify(k, t) }) : null;
     shopUi?.start();
     fixed.start();
-    createLootDrag({ env, loot, inventory, reduced, hit, forSale: (rec) => shopUi?.forSale(rec) === true, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
+    createLootDrag({ env, loot, inventory, reduced, hit, forSale: (rec) => shopUi?.forSale(rec) === true, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto, myActor,
       onLift: (id) => { hideOverlay(); const s = sprites.get(id); if (s?.beam) s.beam.visible = false; },
       onSettle: () => refreshBeams() }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.

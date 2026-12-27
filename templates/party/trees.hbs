@@ -29,7 +29,7 @@
   {{else}}
   <header class="bxf-pt__head">
     <span class="bxf-pt__cap">{{localize "BUXA.PartyTrees.Title"}}</span>
-    {{#if isGM}}<button type="button" class="bxf-pt__add{{#if picking}} is-on{{/if}}" data-pt="pick" aria-expanded="{{#if picking}}true{{else}}false{{/if}}"><i class="fa-solid {{#if picking}}fa-xmark{{else}}fa-plus{{/if}}" inert></i> {{localize (ifThen picking "BUXA.Common.Cancel" "BUXA.PartyTrees.Assign")}}</button>{{/if}}
+    {{#if isGM}}<button type="button" class="bxf-pt__add{{#if picking}} is-on{{/if}}" data-pt="pick" aria-expanded="{{#if picking}}true{{else}}false{{/if}}">{{localize (ifThen picking "BUXA.Common.Cancel" "BUXA.PartyTrees.Assign")}}</button>{{/if}}
   </header>
   {{#if picking}}
   <section class="bxf-pt__pick">
@@ -75,14 +75,13 @@
           <div class="bxf-pt__opts"><div class="bxf-pt__seg" role="group">{{#each refunds}}<button type="button" class="bxf-pt__o{{#if on}} is-on{{/if}}" data-pt="rule" data-key="refunds" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
         </div>
       </div>
-      <footer class="bxf-pt__foot"><button type="button" class="bxf-pt__drop" data-pt="unassign"><i class="fa-solid fa-link-slash" inert></i> {{localize "BUXA.PartyTrees.Unassign"}}</button></footer>
+      <footer class="bxf-pt__foot"><button type="button" class="bxf-pt__drop" data-pt="unassign">{{localize "BUXA.PartyTrees.Unassign"}}</button></footer>
       {{else}}
       <p class="bxf-pt__line">{{line}}</p>
       {{/if}}
     </article>
     {{/each}}
   </div>
-  {{#if isGM}}<p class="bxf-pt__say">{{localize "BUXA.PartyTrees.Say"}}</p>{{/if}}
   {{/if}}
   {{/if}}
 </div>

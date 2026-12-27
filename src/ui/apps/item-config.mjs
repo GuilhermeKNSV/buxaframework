@@ -280,7 +280,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, lev
         await evolutionService()?.progress.set(this.item, evo, box.dataset.evoGmValue, Number(box.value));
         this.render({ parts: ["body"] });
       });
-      wireCategoryConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) }); wireFormConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) }); wirePlus(this.element, { scope: this.bxfScope, edit: (path, v) => set(plusEdit(this.draft, path, v) ?? this.draft), pickGive: (a, c, f) => this.#pickGive(a, c, f) });
+      wireCategoryConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) }); wireFormConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) }); wirePlus(this.element, { scope: this.bxfScope, edit: (path, v) => set(plusEdit(this.draft, path, v) ?? this.draft), pickGive: (a, c, f) => this.#pickGive(a, c, f) });
       wireRoleplayConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) });
       wireStackRows(this.element, { scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k),
         stacks: () => (effects?.list?.() ?? []).filter((r) => isStack(r.effect)).map((r) => ({ uuid: r.uuid, name: r.name, img: r.img, rarity: r.rarity, line: shortLine(r.effect, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d) }) })) });

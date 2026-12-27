@@ -1,4 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
+import { readNpc } from "../npc/npc.mjs";
 import { BODIES, readPose } from "./pose.mjs";
 
 /**
@@ -74,10 +75,24 @@ export function readSummon(flag) {
   const f = isPlainObject(flag) && flag.schemaVersion === SUMMON_VERSION ? flag : {};
   return {
     schemaVersion: SUMMON_VERSION, attributes: ids(f.attributes), resources: ids(f.resources), categories: ids(f.categories),
-    skills: f.skills === true, effects: f.effects === true, inventory: f.inventory === true, equipment: f.equipment === true,
+    skills: f.skills === true, effects: f.effects === true, inventory: f.inventory === true, equipment: f.equipment === true, noSlots: ids(f.noSlots),
     auras: (Array.isArray(f.auras) ? f.auras : []).map(readAura).filter(Boolean).slice(0, SUMMON_LIMITS.auras),
     grow: readGrow(f.grow), body: BODIES.includes(f.body) ? f.body : "physical", picture: str(f.picture, 500), pose: readPose(f.pose)
   };
+}
+
+/**
+ * A Summon and a creature bound to a character are played by players, so they wear things by the players' rules: slots,
+ * levels, types (owner 2026-12-27). Other NPCs are the GM's: anything can be put on, no slots.
+ */
+export const wearsLikePlayers = (flags) => readNpc(flags?.npc).kind === "summon" || Boolean(flags?.boundTo);
+
+/** The equipment slots one Summon has: none when its Equipment is off, else all but the ones the GM took away. */
+export function summonLayout(flags, layout) {
+  if (readNpc(flags?.npc).kind !== "summon") return layout;
+  const s = readSummon(flags?.summon);
+  if (s.equipment && !s.noSlots.length) return layout;
+  return { ...layout, slots: s.equipment ? layout.slots.filter((x) => !s.noSlots.includes(x.id)) : [] };
 }
 
 /** Summon setup edits. op: { kind: "toggle" | "list" | "addAura" | "aura" | "removeAura", ... } → next setup */
@@ -85,7 +100,7 @@ export function summonEdit(s, op) {
   switch (op.kind) {
     case "toggle": return ["skills", "effects", "inventory", "equipment"].includes(op.field) ? { ...s, [op.field]: !s[op.field] } : s;
     case "list": {
-      if (!["attributes", "resources", "categories"].includes(op.field)) return s;
+      if (!["attributes", "resources", "categories", "noSlots"].includes(op.field)) return s;
       const has = s[op.field].includes(op.id);
       return { ...s, [op.field]: has ? s[op.field].filter((x) => x !== op.id) : [...s[op.field], op.id] };
     }

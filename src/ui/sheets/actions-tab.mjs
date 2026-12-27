@@ -93,6 +93,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
       if (!panel) return;
       const row = e.target.closest("[data-act-id]");
       if (!row) return;
+      if (e.target.closest("[data-act-roll]")) { void use(actorOf(), row.dataset.actId); return; }
       if (isGM()) { const item = actorOf().items.get(row.dataset.actId); if (item) openItemConfig?.(item); return; }
       void use(actorOf(), row.dataset.actId);
     });

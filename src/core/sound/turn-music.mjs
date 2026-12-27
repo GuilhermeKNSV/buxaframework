@@ -47,7 +47,7 @@ export function songFor(keys, tracks) {
 
 export function readCombatMusic(flag) {
   const f = isPlainObject(flag) && flag.schemaVersion === TURN_VERSION ? flag : {};
-  return { begun: f.begun === true, turn: typeof f.turn === "string" ? f.turn : null, held: spots(f.held), list: typeof f.list === "string" ? f.list : null, before: spots(f.before) };
+  return { ...(f.theme === true ? { theme: true } : {}), begun: f.begun === true, turn: typeof f.turn === "string" ? f.turn : null, held: spots(f.held), list: typeof f.list === "string" ? f.list : null, before: spots(f.before) };
 }
 
 /**
@@ -69,6 +69,10 @@ export function planTurn(state, song, last, playing) {
   const back = state.turn && !others.length && (last?.turn?.after ?? "back") === "back";
   return { ...out, resume: back ? state.held : [], state: { ...state, turn: null, held: [] } };
 }
+
+/** What a look's own songs do (owner 2026-12-27): its turn song starts over each turn; a theme keeps its place. */
+export const LOOK_TURN = Object.freeze({ who: [], each: "restart", after: "back", fade: TURN_FADE.initial, on: false });
+export const LOOK_THEME = Object.freeze({ ...LOOK_TURN, each: "resume", fade: 1.5 });
 
 /** The fight is over: the turn's song and the combat playlist stop, and what played before comes back. */
 export function planEnd(state, playing) {

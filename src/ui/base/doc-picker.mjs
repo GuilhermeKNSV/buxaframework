@@ -64,10 +64,10 @@ export function dropOnto(zone, { uuid, doc }) {
   }
 }
 
-/** Opens the picker → Promise<[{ uuid, doc }] | null>. */
-export function openPicker({ tab = "items", multi = false } = {}, env = globalThis) {
+/** Opens the picker → Promise<[{ uuid, doc }] | null>. toggle: a plain click picks and unpicks, until Choose. */
+export function openPicker({ tab = "items", multi = false, toggle = false } = {}, env = globalThis) {
   Picker ??= makePickerClass(env);
-  return new Promise((resolve) => new Picker({ tab, multi, resolve }).render({ force: true }));
+  return new Promise((resolve) => new Picker({ tab, multi: multi || toggle, toggle, resolve }).render({ force: true }));
 }
 
 function makePickerClass(env) {
@@ -85,6 +85,7 @@ function makePickerClass(env) {
       sub: [L(`BUXA.Rarity.${cleanRarity(rules.rarity, "common")}`), kind === "item" ? "" : kindName(kind)].filter(Boolean).join(" · ") };
   };
   const journalOf = (d) => ({ uuid: d.uuid, name: d.name ?? "?", img: "", kind: "journal", doc: "JournalEntry", folder: d._source?.folder ?? d.folder?.id ?? d.folder ?? null, sub: "" });
+  const actorOf = (d) => ({ uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: "common", kind: "actor", doc: "Actor", folder: d._source?.folder ?? null, sub: "" });
   let packs = null;
   const packsLoad = () => (packs ??= Promise.all([...(env.game.packs ?? [])].filter((p) => p.documentName === "Item" || p.documentName === "JournalEntry").map((p) => {
     const item = p.documentName === "Item";
@@ -102,14 +103,14 @@ function makePickerClass(env) {
 
     constructor(options) {
       super(options);
-      this.state = { tab: options.tab, multi: options.multi, folder: "all", query: "", picked: [] };
+      this.state = { tab: options.tab, multi: options.multi, folder: "all", query: "", picked: [], tabs: options.tab === "people" ? ["people"] : undefined };
       packsLoad().then((list) => { this.packList = list; if (this.rendered) this.#draw(true); });
     }
 
     #data() {
       return {
-        folders: [...(env.game.folders ?? [])].filter((f) => f.type === "Item" || (f.type === "JournalEntry" && !isInternalFolder(f))).map((f) => ({ id: f.id, name: f.name, parent: f._source?.folder ?? null, sort: f.sort ?? 0, type: f.type })),
-        things: [...[...(env.game.items ?? [])].map(itemOf).filter(Boolean), ...realJournals(env.game.journal).map(journalOf)],
+        folders: [...(env.game.folders ?? [])].filter((f) => f.type === "Item" || (f.type === "Actor" && this.state.tab === "people") || (f.type === "JournalEntry" && !isInternalFolder(f))).map((f) => ({ id: f.id, name: f.name, parent: f._source?.folder ?? null, sort: f.sort ?? 0, type: f.type })),
+        things: this.state.tab === "people" ? [...(env.game.actors ?? [])].filter((a) => ["character", "npc"].includes(a.type)).map(actorOf).sort((a, b) => a.name.localeCompare(b.name)) : [...[...(env.game.items ?? [])].map(itemOf).filter(Boolean), ...realJournals(env.game.journal).map(journalOf)],
         packs: this.packList, recent: recent()
       };
     }
@@ -151,7 +152,7 @@ function makePickerClass(env) {
         if (t.dataset.pkFolder) { this.state.folder = t.dataset.pkFolder; this.state.query = ""; this.#draw(); return; }
         if (t.matches("[data-pk-done]")) { this.#finish(this.state.picked.map((u) => ({ uuid: u, doc: this.docs.get(u) ?? "Item" }))); return; }
         const uuid = t.dataset.pkUuid;
-        if (this.state.multi && e.shiftKey) {
+        if (this.state.multi && (e.shiftKey || this.options.toggle)) {
           const p = this.state.picked;
           this.docs.set(uuid, t.dataset.pkDoc);
           this.state.picked = p.includes(uuid) ? p.filter((x) => x !== uuid) : [...p, uuid];

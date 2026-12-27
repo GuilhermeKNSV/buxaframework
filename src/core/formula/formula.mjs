@@ -11,7 +11,7 @@
  */
 export const FORMULA_MAX = 400;
 export const FUNCTIONS = Object.freeze(["min", "max", "floor", "ceil", "round", "abs"]);
-const REF = /^\{(a|r|c|p|l):([A-Za-z0-9_-]{1,40})(?:\.(mod|max))?\}|^\{lv\}|^\{res\}/;
+const REF = /^\{(a|r|c|p|l|w):([A-Za-z0-9_-]{1,40})(?:\.(mod|max))?\}|^\{lv\}|^\{res\}/;
 const OPS = { "+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "/": "/", "÷": "/", "(": "(", ")": ")", ",": ",", "=": "=" };
 
 /** Tokens of a formula. → { ok, tokens } | { ok: false, at, message } */

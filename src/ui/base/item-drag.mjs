@@ -470,7 +470,7 @@ export function makeItemDrag(root, o) {
   scope.listen(root, "pointerdown", (e) => {
     if (e.button !== 0 || o.canDrag?.() === false) return;
     const el = e.target.closest?.(".bxf-inv__item");
-    if (!el || !root.contains(el) || el.closest(".bxf-pop")) return;
+    if (!el || !root.contains(el) || el.closest(".bxf-pop") || e.target.closest("input, button")) return;
     // No focus on press: focusing a half-visible tile makes the browser scroll the sheet to it (owner 2026-11-09).
     e.preventDefault();
     // Grabbing again while the last drop is still animating: end that animation now.

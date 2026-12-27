@@ -3,14 +3,14 @@
 @layer bxf.features {
   .bxf .bxf-pt { display: flex; flex-direction: column; gap: 12px; min-height: 100%; padding: 14px; }
   .bxf .bxf-pt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .bxf .bxf-pt__cap { color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
+  .bxf .bxf-pt__cap { color: var(--bxf-text-strong); font: 700 20px/1.2 var(--bxf-font-display); letter-spacing: 0.02em; }
   .bxf .bxf-pt__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; line-height: 1.45; }
   .bxf .bxf-pt__empty { align-self: center; max-width: 420px; margin: 24px auto; padding: 20px; border: 1px dashed var(--bxf-line); color: var(--bxf-ink-muted); text-align: center; line-height: 1.5; }
 
   /* Buttons of this tab: Foundry's defaults never apply (height, width, radius, transitions). */
   .bxf .window-content button:is(.bxf-pt__add, .bxf-pt__choice, .bxf-pt__open, .bxf-pt__o, .bxf-pt__drop, .bxf-pt__back, .bxf-pt__who) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 0; margin: 0; border-radius: 0; font-family: var(--bxf-font-sans); line-height: 1; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
   .bxf .window-content button:is(.bxf-pt__add, .bxf-pt__choice, .bxf-pt__open, .bxf-pt__o, .bxf-pt__drop, .bxf-pt__back, .bxf-pt__who):focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
-  .bxf .window-content button.bxf-pt__add { height: 30px; padding: 0 12px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-display); letter-spacing: .08em; text-transform: uppercase; }
+  .bxf .window-content button.bxf-pt__add { height: 30px; padding: 0 12px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font: 600 14px/1 var(--bxf-font-body); }
   .bxf .window-content button.bxf-pt__add:hover, .bxf .window-content button.bxf-pt__add.is-on { border-color: var(--party); color: var(--party); }
 
   /* Picking a tree to assign. */
@@ -31,11 +31,11 @@
   .bxf .bxf-pt__card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
   .bxf .bxf-pt__top { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--bxf-line); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, var(--bxf-surface-1)), var(--bxf-surface-1) 75%); }
   .bxf .bxf-pt__card.is-ready .bxf-pt__nm small { color: var(--bxf-accent); }
-  .bxf .window-content button.bxf-pt__open { height: 30px; padding: 0 16px; border: 1px solid var(--party); background: var(--party); color: var(--bxf-accent-ink); font: 700 12.5px var(--bxf-font-display); letter-spacing: .06em; }
+  .bxf .window-content button.bxf-pt__open { height: 30px; padding: 0 16px; border: 1px solid var(--party); background: var(--party); color: var(--bxf-accent-ink); font: 700 14px/1 var(--bxf-font-body); }
   .bxf .window-content button.bxf-pt__open:hover { background: color-mix(in srgb, var(--party) 85%, var(--bxf-text-strong)); }
   .bxf .bxf-pt__rules { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
   .bxf .bxf-pt__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; }
-  .bxf .bxf-pt__lbl { flex: 0 0 150px; min-width: 0; padding-top: 6px; color: var(--bxf-text-body); font-size: 12.5px; }
+  .bxf .bxf-pt__lbl { flex: 0 0 150px; min-width: 0; padding-top: 5px; color: var(--bxf-ink); font: 600 13.5px/1.35 var(--bxf-font-body); }
   .bxf .bxf-pt__opts { display: flex; flex: 1 1 200px; flex-direction: column; gap: 6px; min-width: 0; }
   .bxf .bxf-pt__seg, .bxf .bxf-pt__chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
   .bxf .window-content button.bxf-pt__o { height: 26px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-text-body); font-size: 12px; font-weight: 600; white-space: nowrap; }

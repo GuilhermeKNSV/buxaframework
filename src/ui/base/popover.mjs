@@ -1,3 +1,5 @@
+import { onEscape } from "./escape-stack.mjs";
+
 /**
  * Small anchored popover inside a window (add points, roll menu, breakdown).
  * One open per window; closes on outside pointerdown, Escape, scroll or a new popover.
@@ -52,6 +54,10 @@ export function openPopover(root, anchor, html, { scope, className = "", onClick
   };
   on(document, "pointerdown", (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); }, true);
   on(document, "keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, true);
+  // One Escape closes this box, not the window it is in (a redraw may have taken it away already).
+  const offEscape = onEscape(() => { if (!pop.isConnected) { offEscape(); return false; } close(); return true; });
+  disposers.push(offEscape);
+  scope?.add?.(offEscape);
   on(host, "scroll", close);
   if (onClick) on(pop, "click", (e) => { const b = e.target.closest("button[data-pop]"); if (b && !b.disabled) onClick(b, close); });
   if (onSubmit) on(pop, "submit", (e) => { e.preventDefault(); onSubmit(e.target, close); });

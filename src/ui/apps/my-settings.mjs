@@ -1,5 +1,6 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { mySettingsView } from "./my-settings-view.mjs";
 import { MY_KEYS, bindingFromEvent, bindingLabel, sameBindings } from "../../core/prefs/keys.mjs";
 
 /**
@@ -23,15 +24,16 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openS
       id: "bxf-my-settings",
       classes: ["bxf", "bxf-my-window"],
       window: { title: "BUXA.My.Title", icon: "fa-solid fa-user-gear", resizable: true },
-      position: { width: 560, height: "auto" },
+      position: { width: 780, height: 600 },
       actions: {
         bxfMyReset: MySettings.#reset, bxfMyResetAll: MySettings.#resetAll, bxfMyKey: MySettings.#listen,
-        bxfMyKeyReset: MySettings.#keyReset, bxfMyControls: MySettings.#controls, bxfMyClose: function () { return this.close(); }, bxfMySound: function () { return openSound?.(); }
+        bxfMyKeyReset: MySettings.#keyReset, bxfMyControls: MySettings.#controls, bxfMyPage: function (_e, el) { this.page = el.dataset.page; this.listening = null; return this.render(); }, bxfMySound: function () { return openSound?.(); }
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/my-settings.hbs` } };
 
     listening = null;
+    page = "screen";
 
     async _prepareContext() {
       const rows = prefs.list().map((p) => {
@@ -46,7 +48,7 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openS
         const id = `${k.ns}.${k.action}`;
         const now = kb().get(k.ns, k.action);
         return {
-          id, ns: k.ns, action: k.action, name: L(`BUXA.My.Key.${k.label}`),
+          id, ns: k.ns, action: k.action, sidebar: k.gm === true, name: L(k.gm ? `BUXA.My.Tab.${k.tab}` : `BUXA.My.Key.${k.label}`),
           chips: now.length ? now.map((b) => bindingLabel(b, display)) : [L("BUXA.My.NoKey")],
           listening: this.listening === id, changed: !sameBindings(now, registered(k).editable)
         };
@@ -56,7 +58,7 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openS
       return {
         user: env.game.user.character?.name ?? env.game.user.name,
         sound: Boolean(openSound),
-        rows, keys, slots,
+        slots, ...mySettingsView({ rows, keys, page: this.page, L }),
         anyChanged: prefs.anyChanged() || keys.some((k) => k.changed)
       };
     }
@@ -74,7 +76,11 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openS
       });
       this.bxfScope.listen(this.element, "input", (e) => {
         const out = e.target.matches?.("input[type=range]") ? e.target.nextElementSibling : null;
-        if (out) out.textContent = `${e.target.value}%`;
+        if (!out) return;
+        out.textContent = `${e.target.value}%`;
+        // The small screen follows while the slider moves.
+        const part = { carouselSize: "--car", hotbarSize: "--bar" }[e.target.dataset.prefId];
+        if (part) this.element.querySelector(".bxf-my__view")?.style.setProperty(part, String(Number(e.target.value) / 100));
       });
       this.bxfScope.listen(this.element, "click", (e) => {
         const el = e.target.closest?.("button[data-pref-choice]");

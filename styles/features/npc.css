@@ -15,13 +15,13 @@
   .bxf .window-content button.bxf-npcq__chip { display: inline-flex; align-items: center; gap: 5px; width: auto; height: 26px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); box-shadow: none; transition: none; color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); cursor: pointer; }
   .bxf .bxf-npcq__chip b { color: var(--bxf-valid); }
   .bxf .bxf-pop--npc { width: 270px; }
+  /* A Summon's slots stand on the page, over its things: the frame says what they are. */
+  .bxf.bxf-char.is-npc .bxf-invpage > .bxf-eq .bxf-eq__title { display: none; }
   .bxf .bxf-npcpop__head { padding: 7px 10px; border-bottom: 1px solid var(--bxf-line); color: var(--bxf-accent); font: 700 12px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
   .bxf .bxf-npcpop__body { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 6px 8px; align-items: center; padding: 8px 10px; }
   .bxf .bxf-npcpop__k { color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); }
-  .bxf .bxf-npcpop__body .bxf-input { height: 28px; }
+  .bxf.application .bxf-npcpop__body input.bxf-input { height: 28px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); box-shadow: none; color: var(--bxf-text-strong); outline: none; }
+  .bxf.application .bxf-npcpop__body input.bxf-input:focus { border-color: var(--bxf-accent); }
   .bxf .bxf-npcpop__hint { grid-column: 1 / -1; margin: 0; color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); }
   .bxf .bxf-npcpop__foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--bxf-line); }
-  .bxf .bxf-npcq__worn { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
-  .bxf .bxf-npcq__wi { display: flex; width: 38px; height: 38px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--bxf-surface-1)); }
-  .bxf .bxf-npcq__wi img { width: 100%; height: 100%; border: none; object-fit: contain; }
 }

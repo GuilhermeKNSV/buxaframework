@@ -11,6 +11,7 @@ import { readTrack, TRACK_VERSION } from "../sound/tracks.mjs";
 import { thumbOf } from "../items/thumb.mjs";
 import { readStamp } from "../tokens/stamp.mjs";
 import { SWAP_MS } from "./swap-shaders.mjs";
+import { EXTRA_FIELDS, readBody, readExtras, readSongs } from "./worn.mjs";
 
 export const LOOKS_VERSION = 1;
 export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
@@ -52,7 +53,8 @@ export function readCard(c) {
     // Owner 2026-12-14: a picture of its own for the combat tracker ("" = the full body), framed by `banner`.
     tracker: path(c.tracker),
     // Owner 2026-12-12: how this look's token was stamped (core/tokens/stamp), or null.
-    stamp: readStamp(c.stamp)
+    stamp: readStamp(c.stamp),
+    ...readExtras(c)
   };
 }
 
@@ -65,15 +67,17 @@ export function readCard(c) {
 export const ORIGINAL_LOOK = "__original";
 export function readBase(b) {
   if (!isPlainObject(b)) return null;
-  const out = { token: path(b.token), art: path(b.art), name: typeof b.name === "string" ? b.name.trim().slice(0, CHAR_NAME_MAX) : "", show: path(b.show), fit: readFit(b.fit), subtitle: typeof b.subtitle === "string" ? b.subtitle.trim().slice(0, SUBTITLE_MAX) : "" };
+  const out = { token: path(b.token), art: path(b.art), name: typeof b.name === "string" ? b.name.trim().slice(0, CHAR_NAME_MAX) : "", show: path(b.show), fit: readFit(b.fit), tname: typeof b.tname === "string" ? b.tname.trim().slice(0, CHAR_NAME_MAX) : "", body: readBody(b.body), subtitle: typeof b.subtitle === "string" ? b.subtitle.trim().slice(0, SUBTITLE_MAX) : "" };
   return out.token || out.art || out.name ? out : null;
 }
 
 export function readLooks(flag) {
-  if (!isPlainObject(flag) || flag.schemaVersion !== LOOKS_VERSION || !Array.isArray(flag.cards)) return { schemaVersion: LOOKS_VERSION, worn: null, cards: [], base: null };
+  if (!isPlainObject(flag) || flag.schemaVersion !== LOOKS_VERSION || !Array.isArray(flag.cards)) return { schemaVersion: LOOKS_VERSION, worn: null, cards: [], base: null, own: readSongs(null), auto: null, since: 0 };
   const cards = flag.cards.map(readCard).filter(Boolean).slice(0, LOOK_LIMITS.cards);
   const worn = cards.some((c) => c.id === flag.worn) ? flag.worn : null;
-  return { schemaVersion: LOOKS_VERSION, worn, cards, base: readBase(flag.base) };
+  const has = (id) => id === null || cards.some((c) => c.id === id);
+  const auto = isPlainObject(flag.auto) && cards.some((c) => c.id === flag.auto.id) ? { id: flag.auto.id, back: has(flag.auto.back ?? null) ? flag.auto.back ?? null : null } : null;
+  return { schemaVersion: LOOKS_VERSION, worn, cards, base: readBase(flag.base), own: readSongs(flag.own), auto, since: Number.isFinite(flag.since) ? flag.since : 0 };
 }
 
 /**
@@ -82,6 +86,9 @@ export function readLooks(flag) {
  *   | { type: "fit", id, value: { x, y, scale, rot } } | { type: "pictures", id, value: { token?, art?, show? } } | { type: "wear", id }
  * → { ok, looks } | { ok: false, reason }
  */
+/** A change made by hand while a look came on by itself: that is the one to go back to, too. */
+const changed = (l, a, id) => ({ since: a.at ?? l.since, auto: a.auto !== undefined ? a.auto : l.auto ? { ...l.auto, back: id } : null });
+
 export function applyLook(flag, a) {
   const l = readLooks(flag);
   const cards = l.cards.map((c) => ({ ...c }));
@@ -107,7 +114,7 @@ export function applyLook(flag, a) {
     }
     case "set": {
       const c = find(a.id);
-      if (!c || !["name", "token", "art", "anim", "show", "subtitle", "charName", "tracker"].includes(a.field)) return { ok: false, reason: "missing" };
+      if (!c || !["name", "token", "art", "anim", "show", "subtitle", "charName", "tracker", ...EXTRA_FIELDS].includes(a.field)) return { ok: false, reason: "missing" };
       const next = readCard({ ...c, [a.field]: a.value });
       if (a.field === "anim" && next.anim !== a.value) return { ok: false, reason: "bad-anim" };
       Object.assign(c, next);
@@ -143,7 +150,21 @@ export function applyLook(flag, a) {
     }
     case "wear": {
       if (!find(a.id)) return { ok: false, reason: "missing" };
-      return { ok: true, looks: { ...l, worn: a.id } };
+      return { ok: true, looks: { ...l, worn: a.id, ...changed(l, a, a.id) } };
+    }
+    case "auto": return { ok: true, looks: { ...l, auto: a.auto ?? null } };
+    case "own": return { ok: true, looks: { ...l, own: readSongs({ ...l.own, ...a.value }) } };
+    case "move": {
+      // The looks in a new order (dragged in the strip); one left out keeps its place at the end.
+      const order = Array.isArray(a.order) ? a.order : [];
+      const at = (c) => { const i = order.indexOf(c.id); return i < 0 ? order.length : i; };
+      return { ok: true, looks: { ...l, cards: cards.sort((x, y) => at(x) - at(y)) } };
+    }
+    case "copy": {
+      // Looks copied from another creature. Links to that creature's own items mean nothing here.
+      const room = LOOK_LIMITS.cards - cards.length;
+      const add = (Array.isArray(a.cards) ? a.cards : []).map(readCard).filter(Boolean).slice(0, room).map((c, i) => ({ ...c, id: a.ids?.[i] ?? c.id, when: { ...c.when, forms: [], item: "" } })).filter((c) => ID.test(c.id) && !find(c.id));
+      return add.length ? { ok: true, looks: { ...l, cards: [...cards, ...add] } } : { ok: false, reason: room > 0 ? "missing" : "full" };
     }
     case "base": {
       // Owner 2026-12-02: the character's own look, saved before a look replaces it.
@@ -152,7 +173,7 @@ export function applyLook(flag, a) {
     }
     case "wearBase": {
       if (!l.base) return { ok: false, reason: "no-original" };
-      return { ok: true, looks: { ...l, worn: null } };
+      return { ok: true, looks: { ...l, worn: null, ...changed(l, a, null) } };
     }
     default: return { ok: false, reason: "unknown" };
   }

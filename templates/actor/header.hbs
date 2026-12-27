@@ -53,10 +53,7 @@
   </div>
   {{/if}}{{/unless}}
   {{#if fx.show}}
-  <div class="bxf-ps__fx{{#if fx.empty}} is-empty{{/if}}{{#if fx.quiet}} is-quiet{{/if}}{{#if fx.auto}} is-auto{{/if}}" data-fx-strip>
-    {{#each fx.chips}}<span class="bxf-fxchip-wrap" style="--c: {{color}}"><button type="button" class="bxf-fxchip{{#if harmful}} is-harmful{{/if}}" data-fx-chip="{{id}}" aria-label="{{label}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<span class="bxf-fxchip__q" aria-hidden="true">?</span>{{/if}}<span class="bxf-fxchip__tm">{{time}}</span></button>{{#if stacks}}<span class="bxf-fxchip__st" aria-hidden="true">×{{stacks}}</span>{{/if}}</span>{{/each}}
-    <span class="bxf-ps__fxdrop" data-fx-drop-hint></span>
-  </div>
+  {{> bxf-fx-strip}}
   {{/if}}
   {{#if summonAuras.length}}<div class="bxf-sumauras">{{#each summonAuras}}<span><b>{{name}}</b> · {{who}} · {{range}} · {{how}}{{#if effect}} · {{effect}}{{/if}}</span>{{/each}}</div>{{/if}}
   {{#if walletBar}}<div class="bxf-wallet">{{#each walletBar.chips}}<span class="bxf-wallet__c" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<b>{{n}}</b>{{name}}</span>{{/each}}{{#if walletBar.canExchange}}<button type="button" class="bxf-btn" data-wallet-exchange>{{localize "BUXA.Econ.Exchange"}}</button>{{/if}}</div>{{/if}}

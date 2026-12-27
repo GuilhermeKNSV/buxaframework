@@ -40,7 +40,7 @@ import { createTableShow } from "../roleplay/table-show.mjs";
  */
 import { createDnaTab } from "../dna/dna-tab.mjs";
 import { setupDna } from "../dna/dna-setup.mjs"; import { setupDnaSpecial } from "../dna/dna-special.mjs";
-import { setupForms } from "../forms/forms-setup.mjs";
+import { setupForms } from "../forms/forms-setup.mjs"; import { setupLookAuto } from "../looks/look-auto.mjs";
 import { setupUseLimits } from "../items/use-limits-setup.mjs"; import { setupItemSpecial } from "../items/special-setup.mjs"; import { setupSkillSpecial } from "../items/skill-setup.mjs"; import { defaultItemRules } from "../../core/items/rules.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupStage } from "../roleplay/stage-setup.mjs";
@@ -58,7 +58,7 @@ import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
-export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, openSlots = null, createSummonPictures = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null, follow = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, openSlots = null, createSummonPictures = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, tracks = null, treesTab = null, authority = null, follow = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   let itemSpecial = null;
@@ -368,7 +368,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks, pickMusic }) : null;
   // Owner 2026-12-12: the token stamper (Character images, Looks; sheet portrait without the ring).
   const tokenStamps = looks && registry && authority ? setupTokenStamps({ env, gateway, authority, registry, BuxaAppMixin, looks }) : null;
-  const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, tokenStamps, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
+  const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, tokenStamps, progression, tracks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
   // ADR 0017 / board 86: the DNA tab and the DNA header fields.
   const dnaTab = registry ? createDnaTab({ env, gateway, registry, cardHtml: (item) => cardHtml(item), levelOf: (a) => progression?.playedLevel?.(a) ?? 0 }) : null;
   if (dnaTab) { invTab?.setDnaDrop?.((sheet, item) => dnaTab.drop(sheet, item)); addCanvasDropGuard((data) => dnaTab.canvasDrop(data)); }
@@ -378,6 +378,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   if (itemUse && progression) setupDnaSpecial({ env, gateway, itemUse, progression });
   // Board 95: forms (a skill type that switches a state on).
   const forms = itemUse && progression ? setupForms({ env, gateway, itemUse, progression, effects, skills, looks }) : null;
+  if (forms) invTab?.setExtraMenu?.(forms.menu);
+  if (looks && progression) setupLookAuto({ env, looks, progression });
   // Owner 2026-12-22: cooldowns, combat only, level, a resource share, silences.
   const limits = itemUse && progression ? setupUseLimits({ env, gateway, itemUse, progression, effects, forms }) : null;
   // Owner 2026-12-22: sets, wear, sockets, upgrades, curses, ammo… (core/options, services/item-live).
@@ -416,7 +418,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   wireActorRowDrops({ env, invTab, actionsTab, skillsPanel, fxStrip, played: (it) => { const r = playedRulesOf(it); return !!r && (isSkillKind(r.kind) || groupsOf(r).length > 0); } });
   const companions = progression && gateway ? createCompanions({ env, authority, progression, gateway, summons }) : null;
   companions?.register();
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { openSlots, companions, actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { inventory, openSlots, companions, actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     tokenStamps, showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {

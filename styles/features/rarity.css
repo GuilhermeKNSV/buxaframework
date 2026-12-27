@@ -67,13 +67,11 @@
   .bxf.bxf-inv-ghost:has(bxf-material:where(:not(.is-solid))) { border: none; }
   .bxf .bxf-inv__item > :is(img, .bxf-inv__qty, .bxf-eq__qty), .bxf .bxf-inv__clip > :is(img, .bxf-inv__pile) { z-index: 1; }
   .bxf .bxf-eq__slot.has-item:has(bxf-material:where(:not(.is-solid))) { border-color: transparent; }
-  .bxf .bxf-npcq__wi { position: relative; }
   .bxf :is(.bxf-drops__art, .bxf-dir__art, .bxf-shop__pic):has(> bxf-material:where(:not(.is-solid))) { position: relative; overflow: hidden; }
   .bxf .bxf-dir__art:has(> bxf-material.is-painted) { border-color: transparent; }
   .bxf .bxf-dir__art > bxf-material { inset: -1px; }
   .bxf :is(.bxf-corpse__item, .bxf-drops__art, .bxf-dir__art, .bxf-shop__pic, .bxf-sk__slot):has(> bxf-material:where(:not(.is-solid))) > img { position: relative; z-index: 1; }
   .bxf .bxf-corpse__item > i { z-index: 2; }
-  .bxf .bxf-npcq__wi > img { position: relative; z-index: 1; }
   .bxf .bxf-hb__slot > bxf-material { inset: -1px; }
   .bxf .bxf-hb__slot:is(.is-wait, .is-empty, .is-off) > bxf-material { filter: grayscale(0.9) brightness(0.55); }
   .bxf .bxf-hb__slot.is-cost > bxf-material { filter: saturate(0.5) brightness(0.65); }

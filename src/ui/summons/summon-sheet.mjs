@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readSummon, readSummoned } from "../../core/summons/summon.mjs";
+import { readSummon, readSummoned, wearsLikePlayers } from "../../core/summons/summon.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 
 /** Summons (board 100): the Summon sheet, only what the GM turned on. Its settings window: summon-config.mjs. */
@@ -8,6 +8,14 @@ export const baseOf = (actor) => (actor?.isToken ? actor.baseActor ?? actor : ac
 
 /** A bound summon's summoner (owner 2026-12-13: a summon kept in a character's inventory). */
 export const boundOf = (actor) => baseOf(actor)?._source?.flags?.[MODULE_ID]?.boundTo ?? null;
+
+/** With slots and things to put in them the window opens wide enough for both side by side. → width | null */
+export function summonWidth(actor, screen) {
+  const flags = baseOf(actor)?._source?.flags?.[MODULE_ID];
+  if (actor?.type !== "npc" || !wearsLikePlayers(flags)) return null;
+  const s = readSummon(flags?.summon);
+  return !isSummon(actor) || (s.equipment && s.inventory) ? Math.max(980, Math.min(1290, screen - 60)) : null;
+}
 
 /**
  * Trims the sheet context to what this Summon uses, and adds who it belongs to.
@@ -34,7 +42,8 @@ export function summonSheet(out, actor, { env, L, F }) {
   if (!s.skills) out.sk = null;
   if (!s.effects && out.fx) out.fx = { ...out.fx, show: false };
   out.sumNoInv = !s.inventory;
-  out.sumNoEq = !s.equipment;
+  // Turned off with things still in slots: they stay in sight until taken off.
+  out.sumNoEq = !s.equipment && !out.inv?.eq?.recovery?.length;
   out.drops = null;
   // One page left (no DNA, no skill trees): no tab bar.
   out.soloPage = !out.tt && !out.dna?.show;

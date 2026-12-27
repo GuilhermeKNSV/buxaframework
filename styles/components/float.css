@@ -45,4 +45,7 @@
     .bxf.bxf-float.is-out, .bxf-float .bxf-turn__face:active { transform: none; }
     @starting-style { .bxf.bxf-float { opacity: 0; transform: none; } }
   }
+
+  /* Where a dragged item would land (services/item-ports): the same mark in a list, on the screen and in a warehouse. */
+  .is-item-over { outline: 2px solid var(--bxf-accent, gold); outline-offset: -2px; }
 }

@@ -1,6 +1,6 @@
 {{!-- NPC drop table (M10-3, board 37). GM only. Rows are copies of items; right-click a row for its rule. --}}
 <section class="bxf-drops" data-bxf-drops aria-label="{{title}}">
-  <header class="bxf-drops__head"><b>{{title}}</b><span>{{count}}</span></header>
+  <header class="bxf-drops__head"><b>{{title}}</b><span>{{count}}</span><button type="button" class="bxf-btn" data-nq-add="drops">{{localize "BUXA.Npc.Card.Add"}}</button></header>
   {{#if rows.length}}
   <div class="bxf-drops__row is-head" aria-hidden="true"><span></span><span>{{localize "BUXA.Drops.Item"}}</span><span>{{localize "BUXA.Drops.Chance"}}</span><span>{{localize "BUXA.Drops.Quantity"}}</span><span>{{localize "BUXA.Drops.Where"}}</span></div>
   {{#each rows}}

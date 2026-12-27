@@ -29,7 +29,7 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     const res = await gateway.updateFlag(token, "kill", produce, { context: { action } });
     // A write a preUpdate hook cancelled saved nothing: a failure (a step left undone, a take not recorded).
     if (!res.ok || res.cancelled) reject("write-failed");
-    events?.emit?.("kill:changed", { sceneId: token.parent?.id, tokenId: token.id });
+    events?.emit?.("kill:changed", { sceneId: token.parent?.id, tokenId: token.id, action });
     return readKill(res.value);
   }
   const mark = (token, step) => save(token, (k) => ({ ...k, done: { ...k.done, [step]: true } }), `kill-${step}`);

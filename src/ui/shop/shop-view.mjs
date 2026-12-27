@@ -44,7 +44,7 @@ function card(m, e) {
   const state = e.locked ? "locked" : e.stock === 0 ? "out" : "";
   const tag = offText(m, cost, was);
   const ends = m.gm ? m.shop.changes.filter((c) => c.item === e.id && c.until === "close") : [];
-  return `<div class="bxf-shop__card${state ? ` is-${state}` : ""}${m.sel === e.id ? " is-on" : ""}${e.hidden ? " is-hidden" : ""}" data-key="${e.id}" data-entry="${e.id}" data-uuid="${esc(e.uuid)}" style="--r:var(--bxf-rarity-${esc(t.rarity ?? e.rarity)});--rn:var(--bxf-rarity-${esc(t.rarity ?? e.rarity)}-name)">`
+  return `<div class="bxf-shop__card${state ? ` is-${state}` : ""}${m.sel === e.id ? " is-on" : ""}${e.hidden ? " is-hidden" : ""}" draggable="true" data-key="${e.id}" data-entry="${e.id}" data-uuid="${esc(e.uuid)}" style="--r:var(--bxf-rarity-${esc(t.rarity ?? e.rarity)});--rn:var(--bxf-rarity-${esc(t.rarity ?? e.rarity)}-name)">`
     + `<button type="button" class="bxf-shop__pick" data-act="pick" aria-pressed="${m.sel === e.id}"><span class="bxf-shop__pic"><bxf-material mode="tile" r="${esc(t.rarity ?? e.rarity)}" data-key="m-${esc(t.rarity ?? e.rarity)}"></bxf-material><img src="${esc(t.img)}" alt="" loading="lazy"></span><b>${esc(t.name)}</b>`
     + `<span class="bxf-shop__foot">${was ? `<s>${costHtml(m, was)}</s>` : ""}${costHtml(m, cost)}${e.stock ? `<small data-roll>${esc(m.F("BUXA.BShop.Left", { n: e.stock }))}</small>` : ""}</span></button>`
     + (state === "out" ? `<span class="bxf-shop__mark">${esc(m.L("BUXA.BShop.SoldOut"))}</span>` : "")

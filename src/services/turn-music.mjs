@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { planEnd, planTurn, readCombatMusic, readTurn, songFor, TURN_VERSION } from "../core/sound/turn-music.mjs";
+import { LOOK_THEME, LOOK_TURN, planEnd, planTurn, readCombatMusic, readTurn, songFor, TURN_VERSION } from "../core/sound/turn-music.mjs";
+import { themeOf } from "../core/looks/worn.mjs";
 import { readList } from "../core/sound/library.mjs";
 
 /**
@@ -11,9 +12,13 @@ import { readList } from "../core/sound/library.mjs";
  * A hidden creature's song stays silent (it would tell the players who is there), and so does the song of a creature
  * whose boss showcase is playing its own music.
  *
- * deps: { env, gateway, busy() (the boss showcase has music on), logger }
+ * A look or a form can bring songs too (owner 2026-12-27, core/looks/worn): its turn song goes before a linked one, and
+ * its theme fills the fight while nobody acting has a song of their own. A theme set to "always" also plays outside a
+ * fight, from the change until it is taken off; what it quieted is kept in the world setting "roamMusic".
+ *
+ * deps: { env, gateway, busy() (the boss showcase has music on), looks (services/looks: songs(actor)) | null, logger }
  */
-export function createTurnMusic({ env, gateway, busy = () => false, logger = console }) {
+export function createTurnMusic({ env, gateway, busy = () => false, looks = null, logger = console }) {
   let line = Promise.resolve();
   const mine = () => env.game.users?.activeGM?.isSelf === true;
   const flags = (doc) => doc?._source?.flags?.[MODULE_ID] ?? {};
@@ -33,7 +38,7 @@ export function createTurnMusic({ env, gateway, busy = () => false, logger = con
       const s = soundOf(uuid);
       if (!s) continue;
       const { on, ...data } = change;
-      const flag = { hush: { ms: Math.round(fade * 1000), at }, ...(on === undefined ? {} : { turn: { on } }) };
+      const flag = { hush: { ms: Math.round(fade * 1000), at }, ...(on === undefined ? {} : { hold: on, ...(readTurn(flags(s).turn) ? { turn: { on } } : {}) }) };
       if (!lists.has(s.parent)) lists.set(s.parent, []);
       lists.get(s.parent).push({ _id: s.id, ...data, flags: { [MODULE_ID]: flag } });
     }
@@ -55,8 +60,7 @@ export function createTurnMusic({ env, gateway, busy = () => false, logger = con
     for (const p of plan.resume ?? []) out.set(p.uuid, { playing: true, pausedTime: p.at || null, ...(p.uuid === plan.stop ? { on: false } : {}) });
     if (plan.play) {
       const s = soundOf(plan.play);
-      const keeps = readTurn(flags(s).turn)?.each === "resume";
-      out.set(plan.play, { playing: true, pausedTime: keeps ? s?.pausedTime ?? null : null, on: true });
+      out.set(plan.play, { playing: true, pausedTime: plan.resumes ? s?.pausedTime ?? null : null, on: true });
     }
     return out;
   }
@@ -84,22 +88,59 @@ export function createTurnMusic({ env, gateway, busy = () => false, logger = con
     return { state, opening };
   }
 
+  const songsOf = (actor) => (actor && looks?.songs ? looks.songs(actor) : null);
+  const known = (uuid) => (uuid && soundOf(uuid) ? uuid : null);
+
+  /** The song for this moment of the fight: whoever acts (their look's, then a linked track), else a theme. */
+  function songNow(combat, all) {
+    const c = combat.combatant;
+    const own = c && !c.hidden ? known(songsOf(c.actor)?.turn) : null;
+    if (own) return { uuid: own, turn: LOOK_TURN };
+    const linked = songFor(keysOf(c), all);
+    if (linked) return linked;
+    const theme = themeOf([...(combat.combatants ?? [])].filter((x) => !x.hidden && !x.isDefeated).map((x) => { const s = songsOf(x.actor); return { theme: known(s?.theme), since: s?.since ?? 0, acts: x === c }; }));
+    return theme ? { uuid: theme, turn: LOOK_THEME } : null;
+  }
+
   async function check(id) {
     const combat = env.game.combats?.get(id);
     if (!mine() || !combat?.started || combat.active === false) return;
     let state = readCombatMusic(flags(combat).music);
     let opening = null;
+    // A theme from before the fight stops first, so the fight only remembers what played under it.
+    if (!state.begun && readRoam().turn) await setRoam(null, null);
     if (!state.begun) ({ state, opening } = await begin(combat, state));
     const all = songs();
-    const song = busy() ? null : songFor(keysOf(combat.combatant), all);
+    const song = busy() ? null : songNow(combat, all);
     // The first to act has a song of their own: the playlist waits for its turn without a sound.
     if (opening && !song) await write(new Map(opening.map((p) => [p.uuid, { playing: true, pausedTime: null }])), 0);
     // A song the GM stopped, restarted or unlinked in the middle of the turn still ends with it.
-    const last = state.turn ? { uuid: state.turn, turn: all.find((t) => t.uuid === state.turn)?.turn ?? null } : null;
+    const last = state.turn ? { uuid: state.turn, turn: state.theme ? LOOK_THEME : all.find((t) => t.uuid === state.turn)?.turn ?? null } : null;
     const plan = planTurn(state, song, last, opening ?? playing());
     if (!plan) return;
-    await save(combat, plan.state);
-    await write(changesOf(plan), plan.fade);
+    const { theme: _was, ...next } = plan.state;
+    await save(combat, { ...next, theme: song?.turn === LOOK_THEME });
+    await write(changesOf({ ...plan, resumes: song?.turn?.each === "resume" }), plan.fade);
+  }
+
+  /* ---- Outside a fight: the theme of the look that changed last ---- */
+  const ROAM = "roamMusic";
+  const readRoam = () => { const f = env.game.settings?.get(MODULE_ID, ROAM); return { ...readCombatMusic(f), who: typeof f?.who === "string" ? f.who : null }; };
+  const fighting = () => [...(env.game.combats ?? [])].some((c) => c.started && c.active !== false);
+  async function setRoam(song, who) {
+    const { who: _w, ...state } = readRoam();
+    const plan = planTurn(state, song ? { uuid: song, turn: LOOK_THEME } : null, state.turn ? { uuid: state.turn, turn: LOOK_THEME } : null, playing());
+    if (!plan) return;
+    await env.game.settings.set(MODULE_ID, ROAM, { schemaVersion: TURN_VERSION, ...plan.state, who: song ? who : null });
+    await write(changesOf({ ...plan, resumes: true }), plan.fade);
+  }
+  /** A look or a form changed on this creature: its theme starts, or stops and what played before comes back. */
+  async function roam(actor) {
+    if (!mine() || fighting()) return;
+    const s = songsOf(actor);
+    const theme = s?.in === "always" ? known(s.theme) : null;
+    if (theme) return void (await setRoam(theme, actor.uuid));
+    if (readRoam().who === actor.uuid) await setRoam(null, null);
   }
 
   async function end(combat) {
@@ -124,6 +165,16 @@ export function createTurnMusic({ env, gateway, busy = () => false, logger = con
   }
 
   function start() {
+    env.game.settings?.register(MODULE_ID, ROAM, { scope: "world", config: false, type: Object, default: {} });
+    // A look or a form changed: its songs count from now on.
+    env.Hooks.on("updateActor", (actor, changed) => {
+      const f = changed?.flags?.[MODULE_ID];
+      if (!mine() || (f?.looks === undefined && f?.forms === undefined)) return;
+      const combat = env.game.combats?.active;
+      if (combat?.started) soon(combat); else queue(() => roam(actor));
+    });
+    env.Hooks.on("deleteActor", (actor) => { if (mine() && readRoam().who === actor.uuid) queue(() => setRoam(null, null)); });
+    env.Hooks.on("deleteToken", (doc) => { if (mine() && doc.actor?.isToken && readRoam().who === doc.actor.uuid) queue(() => setRoam(null, null)); });
     env.Hooks.on("combatTurnChange", soon);
     // Initiative rolled or reset after the start moves the turn without combatTurnChange.
     env.Hooks.on("updateCombat", (combat, changed) => { if (["turn", "round", "started", "active"].some((k) => k in (changed ?? {}))) soon(combat); });

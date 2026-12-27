@@ -1,4 +1,5 @@
 import { esc } from "../../core/html.mjs";
+import { onEscape } from "./escape-stack.mjs";
 /**
  * The one right-click menu (owner pick board 34 B, without the icon square): a small card that names the item
  * (rarity colour, type) above its actions. Used by the inventory, the hotbar and items on the ground.
@@ -100,6 +101,7 @@ export function openItemMenu({ doc = globalThis.document, anchor, title = "", su
       if (current !== done) return;
       current = null;
       ring?.classList.remove("bxf-imenu-focus");
+      offEscape();
       doc.removeEventListener("pointerdown", outside, true);
       doc.removeEventListener("keydown", keys, true);
       doc.removeEventListener("pointermove", carry, true);
@@ -113,6 +115,8 @@ export function openItemMenu({ doc = globalThis.document, anchor, title = "", su
       resolve(key);
     };
     const close = () => done(null);
+    // One Escape closes the menu, not the window under it.
+    const offEscape = onEscape(() => { done(null); return true; });
     const outside = (e) => { if (!m.contains(e.target)) done(null); };
     // Scrolling a long list inside the menu keeps it open.
     const scrolled = (e) => { if (!m.contains(e.target)) done(null); };

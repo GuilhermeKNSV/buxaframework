@@ -1,6 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { createForms } from "../../services/forms.mjs";
 import { notices } from "../base/notices.mjs";
+import { explainUse } from "../base/use-why.mjs";
+import { readPlayedRules } from "../../core/items/played.mjs";
 
 /**
  * Forms at play time (board 95 A): wires the forms service to item use (using a form starts it, using it again ends
@@ -26,6 +28,7 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
   const svc = createForms({
     gateway, moduleId: MODULE_ID, resources, effects, skills, isGM: () => env.game.user.isGM === true,
     paint: (actor, look) => (looks?.paint ? looks.paint(actor, look) : Promise.resolve({ ok: false })),
+    cardOf: (actor, id, rules) => looks?.formCard?.(actor, id, rules) ?? null,
     removeItems: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "forms" } }),
     logger: { warn: (...a) => console.warn("Buxa |", ...a), error: (...a) => console.error("Buxa |", ...a) },
     announce: (actor, kind, d) => {
@@ -56,5 +59,18 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
   });
   env.Hooks.on("deleteItem", (item, _o, userId) => { if (userId === env.game.user.id && item.parent?.isOwner) svc.check(item.parent).catch(() => {}); });
 
-  return { ...svc, warnBlocked: (r) => { if (r?.reason === "form-blocked") notices.warn(F("BUXA.Form.Blocked", { form: r.form })); } };
+  /** On an item list (the NPC sheet has no skills tab): right-click a form to put it on, or to end it (owner 2026-12-27). */
+  const menu = {
+    entries: (sheet, item) => {
+      const rules = readPlayedRules(item?._source?.flags?.[MODULE_ID]);
+      if (rules?.kind !== "form" || !sheet.actor?.isOwner) return [];
+      return [svc.isOn(item) ? { key: "form:end", label: L("BUXA.Form.Menu.End") } : { key: "form:use", label: L("BUXA.Inv.Menu.Use"), icon: "use" }];
+    },
+    run: async (_sheet, key, item) => {
+      if (key === "form:end") return svc.end(item.actor, item.id);
+      if (key === "form:use") return explainUse(await itemUse.use(item, readPlayedRules(item._source?.flags?.[MODULE_ID])), L);
+      return undefined;
+    }
+  };
+  return { ...svc, menu, warnBlocked: (r) => { if (r?.reason === "form-blocked") notices.warn(F("BUXA.Form.Blocked", { form: r.form })); } };
 }

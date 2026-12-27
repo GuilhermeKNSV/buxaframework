@@ -14,6 +14,8 @@ import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgress
 import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
 import { readGiveIcons } from "../core/gives/catalog.mjs";
+import { readWork } from "../core/npc/card.mjs";
+import { readRange } from "../core/scene/places.mjs";
 import { readCategories } from "../core/categories/categories.mjs";
 import { readEconomy } from "../core/economy/economy.mjs";
 import { ALBUMS_VERSION, emptyAlbums, readAlbums } from "../core/media/albums.mjs";
@@ -284,6 +286,24 @@ export const SETTING_DEFINITIONS = {
     versions: [1],
     default: () => readCategories(null),
     normalize: (raw) => ({ value: readCategories(raw), errors: [] })
+  },
+  // The GM's list of what NPCs can be good at (smithing, farming…); cities ask for them.
+  npcWork: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => readWork(null),
+    normalize: (raw) => ({ value: readWork(raw), errors: [] })
+  },
+  // How far a token sees the outlines of city places while Alt is held, in the scene's units; a place may have its own.
+  placeRange: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => ({ schemaVersion: 1, range: readRange(null) }),
+    normalize: (raw) => ({ value: { schemaVersion: 1, range: readRange(raw?.range) }, errors: [] })
   },
   giveIcons: {
     scope: "world",

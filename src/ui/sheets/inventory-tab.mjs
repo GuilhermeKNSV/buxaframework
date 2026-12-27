@@ -1,6 +1,7 @@
 import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { wearsLikePlayers } from "../../core/summons/summon.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { createInventoryBags } from "./inventory-bags.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
@@ -20,6 +21,7 @@ import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { buildTooltipContext } from "./item-tooltip-context.mjs";
+import { lightPort, portAt } from "../../services/item-ports.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -60,21 +62,21 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
   const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
+  const slotted = (actor) => wearsLikePlayers(((actor.isToken ? actor.baseActor : null) ?? actor)._source?.flags?.[MODULE_ID]);
+
   function context(actor, sheet = null) {
     const inv = buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
     inv.bags = bagsUi.context(actor, sheet);
     // NPCs (owner 2026-11-14): no equipment slots; "Equip" in the right-click menu only sets the item's own equipped
-    // flag (bonuses and "while equipped" effects follow it), and the grid marks it.
-    if (actor.type === "npc") {
-      for (const it of inv.items ?? []) it.worn = isEquippedSource(actor.items.get(it.id)?._source);
-      return inv;
-    }
+    // flag (bonuses and "while equipped" effects follow it), and the grid marks it. What players play has slots (2026-12-27).
+    if (actor.type === "npc") for (const it of inv.items ?? []) it.worn = isEquippedSource(actor.items.get(it.id)?._source);
+    if (actor.type === "npc" && !slotted(actor)) return inv;
     if (!equipment) return inv;
     // Equipment panel on top of the Inventory tab (design m5/Sheet).
     const ctx = inventory.context(actor);
     const tab = sheet?.bxfEqTab ?? ctx.layout.tabs[0]?.id;
     // Pop-out inventory (inventory-float.mjs): the sheet shows a "bring it back" note while it floats.
-    inv.canFloat = Boolean(floating) && actor.isOwner;
+    inv.canFloat = Boolean(floating) && actor.isOwner && actor.type !== "npc";
     inv.floating = Boolean(floating?.isOpen(actor));
     inv.eq = buildEquipmentContext(ctx.layout, equipment.state(actor), ctx.items, { tab, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
     return inv;
@@ -261,6 +263,10 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (drop.target?.closest?.(".bxf-bag-win.is-ground") && outside.groundBag) return outside.groundBag(sheet, drop);
         // Onto the Buxa hotbar (M8): a shortcut to this item in that slot.
         if (drop.target?.closest?.(".bxf-hotbar") && outside.hotbar) { outside.hotbar.hover?.(null); return outside.hotbar.dropFromSheet(sheet, drop); }
+        // Any other place that takes items: a name in a list, a city's warehouse (services/item-ports).
+        const port = portAt(drop.target);
+        if (port?.actor) return port.actor === sheet.actor ? false : outside.sheet(sheet, { ...drop, actor: port.actor });
+        if (port) return (await port.put(sheet.actor.items.get(drop.id), { x: drop.clientX, y: drop.clientY })) !== false;
         const board = env.document.getElementById("board");
         const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
           : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
@@ -268,8 +274,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (!where || !outside[where]) return false;
         return outside[where](sheet, drop);
       },
-      onOutside: (drag) => { outside.rangeShow?.(sheet, drag); outside.hotbar?.hover?.(drag.target); dropsHover(drag.target); },
-      onOutsideEnd: () => { outside.rangeHide?.(); outside.hotbar?.hover?.(null); dropsHover(null); },
+      onOutside: (drag) => { outside.rangeShow?.(sheet, drag); outside.hotbar?.hover?.(drag.target); dropsHover(drag.target); lightPort(drag.target); },
+      onOutsideEnd: () => { outside.rangeHide?.(); outside.hotbar?.hover?.(null); dropsHover(null); lightPort(null); },
       onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onMenu: (id, el) => menu(sheet, id, el)
     });
@@ -320,7 +326,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
     const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length || rules.stacks?.length);
     const hasScene = Boolean(env.canvas?.scene);
-    const npcWorn = actor.type === "npc" ? doc._source.system?.equipped === true : null;
+    // What players play is put on through its slots; something on it from before it had slots can still come off.
+    const flagged = doc._source.system?.equipped === true;
+    const npcWorn = actor.type === "npc" && (!slotted(actor) || (flagged && !eqTab?.worn(actor, id))) ? flagged : null;
     const equipEntry = npcWorn === null ? eqTab?.menuEntry(actor, id, model) ?? null
       : actor.isOwner && "equipped" in (doc._source.system ?? {}) ? { key: npcWorn ? "unequip" : "equip", label: L(npcWorn ? "BUXA.Equip.Menu.TakeOff" : "BUXA.Equip.Menu.Equip"), detail: L(npcWorn ? "BUXA.Npc.UnequipDetail" : "BUXA.Npc.EquipDetail") } : null;
     // Its rolls stand for "Use" (boards 113 A, 127): each one a row with Adv · Dis · + beside it.
@@ -477,7 +485,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: item.uuid } };
     const res = await inventory.receive(actor, data, { prefer });
     if (!res.ok) { warn(res.reason); return land(null); }
-    const slotEl = event.target?.closest?.("[data-eq-slot]");
+    const slotEl = event?.target?.closest?.("[data-eq-slot]");
     if (slotEl && eqTab) {
       await eqTab.equipTo(sheet, res.id, slotEl.dataset.eqSlot, Number(slotEl.dataset.eqPos) || 0);
       return land(slotEl);

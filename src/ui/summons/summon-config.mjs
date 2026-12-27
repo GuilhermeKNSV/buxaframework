@@ -108,6 +108,7 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway, p
       const tiles = statTiles(s, cfg, { L, words: formulaWords, sel: this.#sel });
       const picked = tiles.find((t) => t.sel && t.on) ?? tiles.find((t) => t.on) ?? null;
       const parts = PARTS.map((f) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: s[f] }));
+      const slots = s.equipment ? (env.game.settings.get(MODULE_ID, "equipment")?.slots ?? []).map((x) => ({ id: x.id, label: x.label || x.id, on: !s.noSlots.includes(x.id) })) : [];
       const cats = readCategories(env.game.settings.get(MODULE_ID, "categories")).list;
       const categories = cats.map((x) => ({ id: x.id, label: x.name, on: s.categories.includes(x.id) }));
       const callers = this.#callers(cfg.resources ?? []);
@@ -126,7 +127,7 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway, p
         body: BODIES.map((v) => ({ value: v, label: L(`BUXA.Summon.Body.${v}`), on: v === s.body, image: v === "image" })), host: by ? stillOf(by.prototypeToken?.texture?.src, by.img) : "",
         stage: isImage ? stageView(s, s.picture || this.#tokenArt()) : null,
         tiles: tiles.map((t) => ({ ...t, sel: t === picked })), stat: statDetail(picked, cfg, { L, F, writing: this.#writing }), growPh: L("BUXA.Summon.GrowPh"),
-        parts, categories, callers, ...this.#auras(s, cats),
+        parts, slots, categories, callers, ...this.#auras(s, cats),
         live: { ...live, of: bound ? F("BUXA.Summon.Cfg.of", { name: bound }) : L("BUXA.Npc.Kind.summon"), auras: s.auras.map((a) => ({ name: auraName(a), who: `${this.#who(a, cats)} · ${a.range} ${L("BUXA.Summon.Squares")}`, gives: [nameOf(a.effect), L(`BUXA.Summon.How.${a.how}`)].filter(Boolean).join(" · ") })) }
       };
     }
